@@ -268,7 +268,7 @@ step('delete_word removes it; missing ids reported as errors');
   const page = (path, headers = {}) => fetch(`${BASE}${path}`, { headers, redirect: 'manual' });
   const landing = await page('/');
   assert.equal(landing.status, 200);
-  assert.match(await landing.text(), /Empieza gratis/);
+  assert.match(await landing.text(), /Crear cuenta gratis/);
   const app = await page('/app/');
   assert.equal(app.status, 200);
   assert.match(await app.text(), /<div id="root">/);

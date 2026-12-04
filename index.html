@@ -4,122 +4,167 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>Lacuna · Aprende el inglés que te falta, hablando con Claude</title>
+    <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)" />
+    <title>Lacuna · Vocabulario de inglés para practicar hablando con Claude</title>
     <meta
       name="description"
-      content="Practica inglés conversando con Claude. Cuando no sabes cómo decir algo, Lacuna lo anota y Claude te lo vuelve a preguntar justo antes de que lo olvides. Gratis, sin anuncios y de código abierto."
+      content="Cuando no sabes cómo decir algo en inglés, Claude te da la palabra y la guarda en Lacuna. En las siguientes conversaciones te la vuelve a preguntar. Gratis y sin anuncios."
     />
     <link rel="canonical" href="https://lacuna-app.com/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lacuna" />
     <meta property="og:url" content="https://lacuna-app.com/" />
-    <meta property="og:title" content="Lacuna · Aprende el inglés que te falta, hablando con Claude" />
+    <meta property="og:title" content="Lacuna · Vocabulario de inglés para practicar hablando con Claude" />
     <meta property="og:image" content="https://lacuna-app.com/demo/lacuna-demo-poster.jpg" />
     <meta
       property="og:description"
-      content="Claude anota las palabras que te faltan mientras hablas y te las vuelve a preguntar en el momento justo."
+      content="Claude guarda las palabras que te faltan mientras hablas y te las vuelve a preguntar cuando toca."
     />
     <link rel="stylesheet" href="/src/landing/landing.css" />
   </head>
   <body>
+    <a class="skip" href="#main">Saltar al contenido</a>
+
     <header class="nav">
       <a class="brand" href="/" aria-label="Lacuna, inicio">
-        <img src="/favicon.svg" alt="" width="26" height="26" />
+        <img src="/favicon.svg" alt="" width="28" height="28" />
         Lacuna
       </a>
-      <a class="nav-link" href="/app/">Entrar</a>
+      <nav class="nav-actions" aria-label="Cuenta">
+        <a class="nav-link" href="/app/">Entrar</a>
+        <a class="button small nav-cta" href="/auth/google/start?return=/app/">Crear cuenta gratis</a>
+      </nav>
     </header>
 
-    <main>
+    <main id="main">
       <section class="hero">
         <div class="hero-text">
-          <h1>Habla inglés con Claude. <span class="accent">Lacuna recuerda las palabras que te faltan.</span></h1>
+          <h1>Vocabulario de inglés para practicar <span class="accent">hablando con Claude</span></h1>
           <p class="lead">
-            Practicas conversando con Claude, por voz o por escrito. Cuando no sabes cómo decir algo, Claude te da la
-            palabra y la anota en Lacuna. En las siguientes conversaciones te la vuelve a sacar, justo cuando estás a
-            punto de olvidarla.
+            Cuando no sabes cómo decir algo, Claude te da la palabra y la guarda en Lacuna. En las siguientes
+            conversaciones te la vuelve a preguntar, justo antes de que la olvides.
           </p>
           <div class="actions">
-            <a class="button" href="/auth/google/start?return=/app/">Empieza gratis</a>
-            <a class="button secondary" href="#como-funciona">Ver cómo funciona</a>
+            <a class="button" href="/auth/google/start?return=/app/">Crear cuenta gratis</a>
+            <a class="button secondary" href="#pasos">Ver los pasos</a>
           </div>
-          <p class="fine">Gratis, sin anuncios y de código abierto. Entras con tu cuenta de Google.</p>
+          <p class="fine">Gratis y sin anuncios. Entras con tu cuenta de Google.</p>
         </div>
 
-        <figure class="video">
-          <video controls playsinline preload="none" width="720" height="900" poster="/demo/lacuna-demo-poster.jpg" aria-describedby="video-desc">
+        <div class="video">
+          <video
+            controls
+            playsinline
+            preload="none"
+            width="720"
+            height="900"
+            poster="/demo/lacuna-demo-poster.jpg"
+            aria-label="Vídeo de 45 segundos con subtítulos"
+            aria-describedby="video-desc"
+          >
             <source src="/demo/lacuna-demo.mp4" type="video/mp4" />
           </video>
-          <figcaption id="video-desc">
-            Una conversación real con Claude en modo voz: cómo se dice «descansar un poco», Claude lo guarda en Lacuna
-            y después lo repasa. 45 segundos, con subtítulos.
-          </figcaption>
-        </figure>
+          <p id="video-desc" class="sr-only">
+            Una conversación real con Claude en modo voz: se pregunta cómo se dice «descansar un poco», Claude guarda
+            «take a breather» en Lacuna y después lo repasa.
+          </p>
+        </div>
       </section>
 
-      <section id="como-funciona" class="section">
-        <h2>Cómo funciona</h2>
+      <section id="pasos" class="section">
+        <h2>Tres pasos para empezar</h2>
         <ol class="steps">
           <li>
             <h3>Crea tu cuenta</h3>
-            <p>Entra con Google y cuéntanos tu idioma y tu nivel de inglés. Es un minuto.</p>
+            <p>Entras con Google y eliges tu idioma nativo, tu nivel de inglés y cuántas palabras nuevas quieres al día.</p>
           </li>
           <li>
             <h3>Conecta Lacuna a Claude</h3>
-            <p>Lo haces una sola vez, en la app de Claude: pegas un enlace y das permiso. Te guiamos paso a paso.</p>
+            <p>Una sola vez, en la app de Claude: añades Lacuna como conector y aceptas los permisos.</p>
           </li>
           <li>
-            <h3>Habla</h3>
-            <p>Abre una conversación con Claude y practica. Lacuna se encarga de recordar.</p>
+            <h3>Practica hablando</h3>
+            <p>Abre una conversación con Claude, por voz o por escrito, y pídele practicar inglés.</p>
           </li>
         </ol>
       </section>
 
       <section class="section">
-        <h2>Lo que hace por ti</h2>
-        <div class="features">
-          <div class="feature">
-            <h3>Anota lo que te falta</h3>
+        <h2>Lo que hace Lacuna en cada conversación</h2>
+
+        <div class="row">
+          <div class="row-text">
+            <h3>Guarda las palabras que te faltan</h3>
             <p>
-              Las palabras que no te salen, los phrasal verbs que no conoces y las frases que traduces al pie de la
-              letra, como <i>“I have 34 years”</i>. Sin que tengas que apuntar nada.
+              Las que no te salen, los phrasal verbs que no conoces y las frases que traduces al pie de la letra, como
+              «I have 34 years». Claude las guarda con su traducción a tu idioma.
             </p>
           </div>
-          <div class="feature">
-            <h3>Te lo pregunta en el momento justo</h3>
+          <img
+            class="shot"
+            src="/demo/save.png"
+            width="790"
+            height="405"
+            loading="lazy"
+            decoding="async"
+            alt="Claude responde que ha añadido «take a breather» y «take a short break» a Lacuna, traducidas como «descansar un poco», y debajo aparece dos veces «Used Save a word or expression»."
+          />
+        </div>
+
+        <div class="row flip">
+          <div class="row-text">
+            <h3>Te las pregunta cuando toca</h3>
             <p>
-              Usa repetición espaciada, el método de las tarjetas de memoria: lo que te cuesta vuelve pronto y lo que ya
-              dominas, cada vez más tarde. Pero sin tarjetas: dentro de la conversación.
+              Con repetición espaciada, el método de las tarjetas de memoria: lo que te cuesta vuelve pronto y lo que
+              dominas, cada vez más tarde. Claude lo saca en la conversación.
             </p>
           </div>
-          <div class="feature">
-            <h3>Se adapta a ti</h3>
-            <p>
-              Te explica en tu idioma y ajusta el ritmo a tu nivel, de principiante a avanzado. Tú decides cuántas
-              palabras nuevas quieres al día.
-            </p>
+          <img
+            class="shot"
+            src="/demo/review.png"
+            width="790"
+            height="290"
+            loading="lazy"
+            decoding="async"
+            alt="Tras la frase «I'm just taking a breather», Claude responde que sonó natural y que Lacuna no lo volverá a preguntar en 52 días; debajo, «Used Record how a word went»."
+          />
+        </div>
+
+        <div class="pair">
+          <div>
+            <h3>Explica en tu idioma, a tu nivel</h3>
+            <p>Traducciones y explicaciones en tu idioma nativo, al ritmo de tu nivel: principiante, intermedio o avanzado.</p>
           </div>
-          <div class="feature">
-            <h3>Ves cómo avanzas</h3>
+          <div>
+            <h3>Muestra tu progreso</h3>
             <p>Un panel con tus palabras, lo que toca repasar, tu porcentaje de aciertos y tu racha de días.</p>
           </div>
         </div>
       </section>
 
       <section class="section faq">
-        <h2>Preguntas</h2>
+        <h2>Preguntas frecuentes</h2>
         <details>
           <summary>¿Qué necesito?</summary>
           <p>
-            Una cuenta de Google para entrar en Lacuna y una cuenta de Claude (claude.ai) en la que puedas añadir
-            conectores. La guía de conexión te explica cómo comprobarlo.
+            Una cuenta de Google para entrar en Lacuna y una cuenta de Claude (claude.ai) que permita añadir
+            conectores personalizados.
+          </p>
+        </details>
+        <details>
+          <summary>¿Funciona en modo voz?</summary>
+          <p>
+            Sí. La primera vez que Claude quiera guardar una palabra te pedirá permiso. Apruébalo tocando el aviso en
+            la pantalla, porque por voz no se puede; si eliges «Always allow», no volverá a preguntar.
           </p>
         </details>
         <details>
           <summary>¿Tengo que saber de tecnología?</summary>
           <p>
-            No. Conectar Lacuna a Claude consiste en pegar un enlace en la app de Claude y aceptar. La guía te lleva
-            con capturas, en el ordenador y en el móvil.
+            No. Conectar Lacuna a Claude consiste en añadir un enlace en los ajustes de Claude y aceptar los permisos,
+            y se hace una sola vez.
           </p>
         </details>
         <details>
@@ -140,7 +185,7 @@
           <summary>¿Solo sirve para inglés?</summary>
           <p>
             Por ahora, sí: Lacuna es para practicar inglés. Tu idioma nativo puede ser español, portugués, francés,
-            italiano, alemán y muchos más.
+            italiano, alemán y 13 idiomas más.
           </p>
         </details>
         <details>
@@ -150,13 +195,13 @@
       </section>
 
       <section class="closing">
-        <h2>Tu próxima conversación en inglés empieza aquí.</h2>
-        <a class="button" href="/auth/google/start?return=/app/">Empieza gratis</a>
+        <h2>Empieza a guardar las palabras que te faltan</h2>
+        <a class="button" href="/auth/google/start?return=/app/">Crear cuenta gratis</a>
       </section>
     </main>
 
     <footer class="footer">
-      <p>Lacuna · Gratis, sin anuncios y de código abierto (AGPL-3.0).</p>
+      <p>© 2026 Lacuna · Código abierto (AGPL-3.0) · <a href="/app/">Entrar</a></p>
       <p>Lacuna no está afiliado a Anthropic. Claude es una marca de Anthropic.</p>
     </footer>
   </body>
