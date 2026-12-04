@@ -138,6 +138,16 @@ button:disabled { opacity: .6; cursor: default; }
   display: block; width: 100%; max-width: 480px; height: auto; margin: 10px 0 12px; border-radius: 10px;
   border: 1px solid var(--border); background: #fff;
 }
+.guide-shot.narrow { max-width: 300px; background: #0b0b0b; }
+.device-switch {
+  display: inline-flex; gap: 2px; padding: 3px; margin: 14px 0 2px; border-radius: 10px;
+  background: var(--wash); border: 1px solid var(--border);
+}
+.device-switch button {
+  padding: 6px 14px; border-radius: 7px; font-size: 13px; font-weight: 600;
+  background: transparent; color: var(--ink-2); transition: background-color 150ms ease, color 150ms ease;
+}
+.device-switch button[aria-pressed='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--border); }
 .guide-project { margin-top: 12px; }
 .guide-project summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .guide-project p { margin: 8px 0 10px; }
