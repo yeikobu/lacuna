@@ -129,14 +129,17 @@ pnpm test:e2e
 ```
 
 Run it against the deployed Worker with `BASE_URL=https://… OWNER_PASSWORD=… pnpm test:e2e`
-(it creates and then deletes one test word).
+(it creates and then deletes one test word, and its rate-limit checks lock your IP out of the password
+pages for a minute).
 
 ## Security notes
 
 - One user. Anyone with the password can connect a client, so make it long and random.
 - Tokens, codes and client secrets are stored only as hashes in KV; access tokens refresh while in use and
   the grant expires after 90 idle days.
-- Wrong passwords wait 1.5 s before answering. There is no lockout.
+- Password attempts are rate limited per IP: 5 a minute on the dashboard login and 5 a minute on the
+  connector's authorize page (Cloudflare's rate limiting binding, `LOGIN_LIMITER`). Wrong passwords also
+  wait 1.5 s before answering. MCP calls are not limited.
 
 ## License
 

@@ -1,11 +1,13 @@
 import type { StatsResponse, WordFilter, WordStatus, WordView, WordsResponse } from '../shared/types';
 import type { WordRow } from './db';
+import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
 import { clearedCookie, guessDelay, hasSession, passwordMatches, sessionCookie } from './session';
 import { parseCard } from './srs';
 
 interface ApiEnv {
   DB: D1Database;
   OWNER_PASSWORD: string;
+  LOGIN_LIMITER: RateLimit;
 }
 
 const WORD_LIMIT = 300;
@@ -19,6 +21,9 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
   if (request.method === 'POST' && !sameOrigin(request)) return json({ error: 'forbidden' }, 403);
 
   if (route === 'POST /api/login') {
+    if (!(await allowAttempt(env.LOGIN_LIMITER, request, 'login'))) {
+      return json({ error: 'too_many_attempts' }, 429, { 'Retry-After': String(RETRY_AFTER_SECONDS) });
+    }
     const body = (await request.json().catch(() => ({}))) as { password?: unknown };
     if (!(await passwordMatches(String(body.password ?? ''), env.OWNER_PASSWORD))) {
       await guessDelay();
@@ -43,10 +48,10 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
   return json({ error: 'not_found' }, 404);
 }
 
-function json(body: unknown, status = 200): Response {
+function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers },
   });
 }
 

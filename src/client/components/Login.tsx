@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { api, UnauthorizedError } from '../api';
+import { api, RateLimitedError, UnauthorizedError } from '../api';
 
 export function Login({ onSignedIn }: { onSignedIn: () => Promise<boolean> }) {
   const [password, setPassword] = useState('');
@@ -17,7 +17,13 @@ export function Login({ onSignedIn }: { onSignedIn: () => Promise<boolean> }) {
         setError('La contraseña es correcta, pero el navegador no guardó la sesión. Revisa que acepte cookies de este sitio.');
       }
     } catch (err) {
-      setError(err instanceof UnauthorizedError ? 'Contraseña incorrecta.' : 'No se pudo entrar. Inténtalo de nuevo.');
+      setError(
+        err instanceof UnauthorizedError
+          ? 'Contraseña incorrecta.'
+          : err instanceof RateLimitedError
+            ? 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.'
+            : 'No se pudo entrar. Inténtalo de nuevo.',
+      );
     } finally {
       setBusy(false);
     }

@@ -7,6 +7,7 @@ import {
 } from '@cloudflare/workers-oauth-provider';
 import { createMcpHandler } from 'agents/mcp/server';
 import { createServer } from './mcp';
+import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
 import { guessDelay, passwordMatches } from './session';
 import { handleApi } from './api';
 
@@ -16,6 +17,8 @@ export interface Env {
   OAUTH_PROVIDER: OAuthHelpers;
   /** The only person who can connect: typed on the authorize page. */
   OWNER_PASSWORD: string;
+  /** Password attempts per IP: see wrangler.jsonc. */
+  LOGIN_LIMITER: RateLimit;
 }
 
 const OWNER = 'owner';
@@ -82,6 +85,10 @@ async function authorize(request: Request, env: Env): Promise<Response> {
     if (form.get('decision') !== 'approve') {
       const denied = await oauth.denyConsent(request, handle);
       return new Response(null, { status: 302, headers: denied.headers });
+    }
+    if (!(await allowAttempt(env.LOGIN_LIMITER, request, 'authorize'))) {
+      const headers = new Headers({ 'Retry-After': String(RETRY_AFTER_SECONDS) });
+      return page(passwordForm(handle, '<p class="warn">Too many attempts. Wait a minute and try again.</p>'), 429, headers);
     }
     if (!(await passwordMatches(String(form.get('password') ?? ''), env.OWNER_PASSWORD))) {
       // The handle is consumed only on approval, so the same form can be tried again.
