@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { api, UnauthorizedError } from '../api';
 
-export function Login({ onSignedIn }: { onSignedIn: () => void }) {
+export function Login({ onSignedIn }: { onSignedIn: () => Promise<boolean> }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -12,9 +12,13 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
     setError('');
     try {
       await api.login(password);
-      onSignedIn();
+      // The password was right; if the dashboard still says signed out, the browser dropped the cookie.
+      if (!(await onSignedIn())) {
+        setError('La contraseña es correcta, pero el navegador no guardó la sesión. Revisa que acepte cookies de este sitio.');
+      }
     } catch (err) {
       setError(err instanceof UnauthorizedError ? 'Contraseña incorrecta.' : 'No se pudo entrar. Inténtalo de nuevo.');
+    } finally {
       setBusy(false);
     }
   };

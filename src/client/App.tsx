@@ -13,13 +13,16 @@ type State =
 export function App() {
   const [state, setState] = useState<State>({ kind: 'loading' });
 
-  const load = useCallback(async (signal?: AbortSignal) => {
+  /** Loads the dashboard; resolves to whether the browser has a valid session. */
+  const load = useCallback(async (signal?: AbortSignal): Promise<boolean> => {
     try {
       setState({ kind: 'ready', stats: await api.stats(signal) });
+      return true;
     } catch (error) {
-      if (signal?.aborted) return;
+      if (signal?.aborted) return false;
       if (error instanceof UnauthorizedError) setState({ kind: 'signed-out' });
       else setState({ kind: 'error', message: 'No se pudieron cargar tus datos. Inténtalo de nuevo.' });
+      return false;
     }
   }, []);
 
@@ -40,7 +43,7 @@ export function App() {
     case 'loading':
       return null;
     case 'signed-out':
-      return <Login onSignedIn={() => void load()} />;
+      return <Login onSignedIn={() => load()} />;
     case 'error':
       return (
         <main className="narrow">

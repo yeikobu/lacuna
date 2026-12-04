@@ -24,11 +24,11 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
       await guessDelay();
       return json({ error: 'wrong_password' }, 401);
     }
-    return new Response(null, { status: 204, headers: { 'Set-Cookie': await sessionCookie(env.OWNER_PASSWORD) } });
+    return new Response(null, { status: 204, headers: { 'Set-Cookie': await sessionCookie(request, env.OWNER_PASSWORD) } });
   }
 
   if (route === 'POST /api/logout') {
-    return new Response(null, { status: 204, headers: { 'Set-Cookie': clearedCookie() } });
+    return new Response(null, { status: 204, headers: { 'Set-Cookie': clearedCookie(request) } });
   }
 
   if (!(await hasSession(request, env.OWNER_PASSWORD))) return json({ error: 'unauthorized' }, 401);
