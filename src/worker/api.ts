@@ -1,3 +1,4 @@
+import type { OAuthHelpers } from '@cloudflare/workers-oauth-provider';
 import type { AuthOptions, MeResponse, WordFilter } from '../shared/types';
 import { Deck, OWNER_ID } from './deck';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
@@ -12,6 +13,8 @@ interface ApiEnv {
   GOOGLE_CLIENT_SECRET?: string;
   /** Optional fallback that signs in the owner; unset it to allow Google sign-in only. */
   OWNER_PASSWORD?: string;
+  /** Set by the OAuth provider: lets /api/me tell whether Claude is connected. */
+  OAUTH_PROVIDER?: Pick<OAuthHelpers, 'listUserGrants'>;
 }
 
 /** JSON API for the React dashboard. Returns null for paths outside /api. */
@@ -58,6 +61,7 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
       name: user.name,
       settings: settings.settings,
       needsSetup: !settings.saved,
+      claude: await claudeConnection(env.OAUTH_PROVIDER, userId),
     } satisfies MeResponse);
   }
 
@@ -90,4 +94,24 @@ function json(body: unknown, status = 200, headers: Record<string, string> = {})
 function sameOrigin(request: Request): boolean {
   const origin = request.headers.get('Origin');
   return !origin || origin === new URL(request.url).origin;
+}
+
+/**
+ * Whether this user has connected Claude: an authorization grant from /authorize that is still active.
+ * The oldest one says since when. A failure here never breaks /api/me: it reads as not connected.
+ */
+export async function claudeConnection(
+  oauth: Pick<OAuthHelpers, 'listUserGrants'> | undefined,
+  userId: string,
+): Promise<MeResponse['claude']> {
+  if (!oauth) return { connected: false, since: null };
+  try {
+    const { items } = await oauth.listUserGrants(userId, { limit: 100 });
+    if (items.length === 0) return { connected: false, since: null };
+    const first = Math.min(...items.map((g) => g.createdAt));
+    // Grants carry Unix seconds; keep milliseconds like the rest of the API.
+    return { connected: true, since: first < 1e12 ? first * 1000 : first };
+  } catch {
+    return { connected: false, since: null };
+  }
 }

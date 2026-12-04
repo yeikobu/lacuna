@@ -117,3 +117,106 @@ button:disabled { opacity: .6; cursor: default; }
 .choice-title { font-weight: 600; }
 .choice-hint { color: var(--ink-2); font-size: 12px; line-height: 1.4; }
 .settings-actions { display: flex; align-items: center; gap: 16px; }
+
+/* Connection guide (task 4.4) */
+.alert { margin-bottom: 16px; }
+.guide-status { color: var(--ink-2); margin: 0 0 4px; }
+.guide-status.ok::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--s-ok); margin-right: 8px; vertical-align: 1px; }
+.guide-steps { list-style: none; counter-reset: guide; padding: 0; margin: 18px 0 0; display: flex; flex-direction: column; gap: 18px; }
+.guide-steps > li { counter-increment: guide; position: relative; padding: 2px 0 0 44px; max-width: 680px; }
+.guide-steps > li::before {
+  content: counter(guide); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;
+  background: var(--wash); border: 1px solid var(--border); font-variant-numeric: tabular-nums;
+}
+.guide-steps > li.highlight { background: var(--wash); border-radius: 12px; padding: 12px 14px 12px 56px; margin-left: -12px; }
+.guide-steps > li.highlight::before { left: 12px; top: 12px; background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.guide-steps h3 { font-size: 15px; font-weight: 600; margin: 3px 0 6px; }
+.guide-steps p { margin: 0; color: var(--ink-2); line-height: 1.55; }
+.guide-steps a { color: var(--accent); }
+.guide-shot {
+  display: block; width: 100%; max-width: 480px; height: auto; margin: 10px 0 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: #fff;
+}
+.guide-project { margin-top: 12px; }
+.guide-project summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.guide-project p { margin: 8px 0 10px; }
+.guide-note { margin: 20px 0 0; font-size: 13px; color: var(--ink-2); max-width: 680px; }
+.copy { display: flex; gap: 8px; align-items: stretch; margin-top: 4px; max-width: 560px; }
+.copy input { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+.copy.multiline { flex-direction: column; align-items: flex-start; max-width: 680px; }
+.copy textarea {
+  width: 100%; resize: vertical; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: inherit;
+  background: var(--page); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+}
+.copy button { flex: none; min-width: 92px; }
+.alert { display: flex; align-items: center; justify-content: space-between; gap: 20px; border-color: color-mix(in srgb, var(--s-fail) 45%, var(--border)); }
+.alert h2 { margin-bottom: 4px; }
+.alert p { margin: 0; color: var(--ink-2); max-width: 640px; }
+.alert button { flex: none; }
+@media (max-width: 640px) {
+  .top { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .top .account { flex-wrap: wrap; gap: 4px 14px; }
+  .alert { flex-direction: column; align-items: flex-start; }
+  .guide-steps > li { padding-left: 40px; }
+  .copy { flex-direction: column; }
+  .copy button { align-self: flex-start; }
+}
+
+/* Windows over the page (Settings, the connection guide). Enter: rises a few pixels from 97% with a soft blur
+   on a strong ease-out; exit: faster, so the page answers at once. On a phone it is a sheet from the bottom. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+html { scrollbar-gutter: stable; }
+html:has(dialog.modal[open]) { overflow: hidden; }
+.modal {
+  padding: 0; border: 0; margin: auto; color: var(--ink); background: var(--surface);
+  width: min(720px, calc(100vw - 32px)); max-width: none; max-height: min(86vh, 920px);
+  border-radius: 18px; overflow: hidden;
+  box-shadow: 0 0 0 1px var(--border), 0 32px 80px -24px rgba(0, 0, 0, 0.45);
+}
+.modal::backdrop { background: rgba(11, 11, 11, 0.42); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.modal-panel { display: flex; flex-direction: column; max-height: inherit; }
+.modal-head {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 16px 16px 12px 24px; border-bottom: 1px solid var(--border);
+}
+.modal-head h2 { font-size: 17px; margin: 0; }
+.modal-close {
+  display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0;
+  border-radius: 8px; background: transparent; color: var(--ink-2);
+  transition: background-color 150ms ease, color 150ms ease, transform 150ms var(--ease-out);
+}
+.modal-close:active { transform: scale(0.94); }
+@media (hover: hover) and (pointer: fine) { .modal-close:hover { background: var(--wash); color: var(--ink); } }
+.modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 24px; }
+.modal-body .settings { margin-top: 0; }
+
+.modal[data-state='open'] { animation: modal-in 340ms var(--ease-drawer) both; }
+.modal[data-state='closing'] { animation: modal-out 180ms var(--ease-out) both; }
+.modal[data-state='open']::backdrop { animation: backdrop-in 340ms ease both; }
+.modal[data-state='closing']::backdrop { animation: backdrop-out 180ms ease both; }
+@keyframes modal-in { from { opacity: 0; transform: translateY(12px) scale(0.97); filter: blur(3px); } }
+@keyframes modal-out { to { opacity: 0; transform: translateY(6px) scale(0.985); filter: blur(2px); } }
+@keyframes backdrop-in { from { opacity: 0; } }
+@keyframes backdrop-out { to { opacity: 0; } }
+
+@media (max-width: 640px) {
+  .modal {
+    width: 100%; margin: auto 0 0; max-height: 92vh; border-radius: 18px 18px 0 0;
+    box-shadow: 0 0 0 1px var(--border), 0 -20px 60px -24px rgba(0, 0, 0, 0.45);
+  }
+  .modal-head { padding-left: 20px; }
+  .modal-body { padding: 16px 20px 28px; }
+  .modal[data-state='open'] { animation: sheet-in 420ms var(--ease-drawer) both; }
+  .modal[data-state='closing'] { animation: sheet-out 240ms var(--ease-out) both; }
+  @keyframes sheet-in { from { transform: translateY(100%); } }
+  @keyframes sheet-out { to { transform: translateY(100%); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal[data-state='open'], .modal[data-state='open']::backdrop { animation: backdrop-in 160ms ease both; }
+  .modal[data-state='closing'], .modal[data-state='closing']::backdrop { animation: backdrop-out 120ms ease both; }
+}

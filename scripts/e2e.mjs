@@ -246,6 +246,9 @@ step('delete_word removes it; missing ids reported as errors');
   const me = await (await fetch(`${BASE}/api/me`, { headers: { Cookie: session } })).json();
   assert.equal(typeof me.needsSetup, 'boolean');
   assert.equal(me.settings.targetLanguage, 'en');
+  // This run connected the owner through /authorize above, so Claude reads as connected (task 4.4).
+  assert.equal(me.claude.connected, true);
+  assert.equal(typeof me.claude.since, 'number');
   const put = (body, origin = BASE) =>
     fetch(`${BASE}/api/settings`, {
       method: 'PUT',

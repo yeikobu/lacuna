@@ -2,30 +2,11 @@
 // (task 4.1), so a Portuguese speaker gets translations and explanations in Portuguese, a beginner gets
 // slower, simpler English, and so on. Written in English: it is read by the model, not by the learner.
 
-import type { Level, NativeLanguage, TargetLanguage, UserSettings } from '../shared/types';
+import { LANGUAGE_NAMES } from '../shared/languages';
+import type { Level, UserSettings } from '../shared/types';
 
-/** English names, so the instructions read the same whatever the server's locale data. */
-export const LANGUAGE_NAMES: Record<NativeLanguage | TargetLanguage, string> = {
-  en: 'English',
-  es: 'Spanish',
-  pt: 'Portuguese',
-  fr: 'French',
-  it: 'Italian',
-  de: 'German',
-  ca: 'Catalan',
-  nl: 'Dutch',
-  pl: 'Polish',
-  ru: 'Russian',
-  uk: 'Ukrainian',
-  tr: 'Turkish',
-  ar: 'Arabic',
-  hi: 'Hindi',
-  zh: 'Chinese',
-  ja: 'Japanese',
-  ko: 'Korean',
-  vi: 'Vietnamese',
-  id: 'Indonesian',
-};
+export { LANGUAGE_NAMES };
+
 
 const LEVEL_GUIDANCE: Record<Level, (target: string, native: string) => string> = {
   beginner: (target, native) => `The learner is a beginner (CEFR A1–A2).

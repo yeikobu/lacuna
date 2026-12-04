@@ -52,6 +52,8 @@ export interface MeResponse {
   settings: UserSettings;
   /** True until the user has saved their settings once: the dashboard shows the welcome screen. */
   needsSetup: boolean;
+  /** Whether Claude is connected to this account (an OAuth grant exists), and since when (ms). */
+  claude: { connected: boolean; since: number | null };
 }
 
 // ---------------------------------------------------------------------------------------------

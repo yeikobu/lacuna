@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import type { MeResponse, StatsResponse, UserSettings } from '../../shared/types';
 import { addDays, DAY, plural, startOfDay } from '../lib/days';
 import { ChartTable, ColumnChart, type Column, type Series } from './ColumnChart';
+import { ConnectGuide } from './ConnectGuide';
+import { Modal } from './Modal';
 import { StatusBar } from './StatusBar';
 import { TooltipProvider } from './Tooltip';
 import { SettingsForm } from './SettingsForm';
@@ -23,8 +25,19 @@ interface Props {
 
 export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved }: Props) {
   const derived = useMemo(() => derive(stats), [stats]);
-  const [editingSettings, setEditingSettings] = useState(false);
   const { counts } = stats;
+  // Settings and the connection guide open as windows over the page.
+  // Someone who hasn't connected Claude and has no words yet gets the guide open: it is their next step.
+  const [panel, setPanel] = useState<'settings' | 'guide' | null>(
+    !me.claude.connected && counts.total === 0 ? 'guide' : null,
+  );
+  const [guideAtPermission, setGuideAtPermission] = useState(false);
+  const openGuide = (atPermission: boolean) => {
+    setGuideAtPermission(atPermission);
+    setPanel('guide');
+  };
+  // Connected but nothing saved: most likely the permission was never approved (it can't be by voice).
+  const savesBlocked = me.claude.connected && counts.total === 0;
 
   return (
     <TooltipProvider>
@@ -33,7 +46,10 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
           <h1>Lacuna</h1>
           <div className="account">
             <span className="muted">{me.email ?? 'Administrador'}</span>
-            <button className="link" onClick={() => setEditingSettings((v) => !v)} aria-expanded={editingSettings}>
+            <button className="link" onClick={() => openGuide(false)} aria-haspopup="dialog">
+              Conectar Claude
+            </button>
+            <button className="link" onClick={() => setPanel('settings')} aria-haspopup="dialog">
               Ajustes
             </button>
             <button className="link" onClick={onLogout}>
@@ -42,19 +58,33 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
           </div>
         </header>
 
-        {editingSettings && (
-          <section className="card" aria-label="Ajustes">
-            <h2>Ajustes</h2>
-            <SettingsForm
-              initial={me.settings}
-              submitLabel="Guardar"
-              onSaved={(settings) => {
-                onSettingsSaved(settings);
-                setEditingSettings(false);
-              }}
-              onCancel={() => setEditingSettings(false)}
-              onUnauthorized={onUnauthorized}
-            />
+        <Modal open={panel === 'settings'} title="Ajustes" onClose={() => setPanel(null)}>
+          <SettingsForm
+            initial={me.settings}
+            submitLabel="Guardar"
+            onSaved={(settings) => {
+              onSettingsSaved(settings);
+              setPanel(null);
+            }}
+            onCancel={() => setPanel(null)}
+            onUnauthorized={onUnauthorized}
+          />
+        </Modal>
+
+        <Modal open={panel === 'guide'} title="Conecta Lacuna a Claude" onClose={() => setPanel(null)}>
+          <ConnectGuide me={me} focusPermission={guideAtPermission} />
+        </Modal>
+
+        {savesBlocked && (
+          <section className="card alert" role="status">
+            <div>
+              <h2>Claude está conectado, pero aún no ha guardado ninguna palabra</h2>
+              <p>
+                Si se lo pediste y no aparece nada, lo más probable son los permisos: en modo voz hay que aprobarlos tocando el
+                aviso en la pantalla, o dejar Lacuna en «Always allow».
+              </p>
+            </div>
+            <button onClick={() => openGuide(true)}>Ver cómo dar el permiso</button>
           </section>
         )}
 
@@ -126,7 +156,8 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
         <WordList onUnauthorized={onUnauthorized} />
 
         <footer className="foot">
-          Lacuna es software libre (AGPL-3.0) · <a href="https://github.com/yeikobu/lacuna">Código fuente</a>
+          Lacuna es software libre (AGPL-3.0) · <a href="https://github.com/yeikobu/lacuna">Código fuente</a> · Hecho con
+          cariño por <a href="https://yeikobu.dev">Yeikobu</a>
         </footer>
       </div>
     </TooltipProvider>
