@@ -11,6 +11,7 @@ import { handleApi } from '../src/worker/api';
 import { asUserId, Deck, type UserId } from '../src/worker/deck';
 import { createServer } from '../src/worker/mcp';
 import { sessionCookie } from '../src/worker/session';
+import { getSettings } from '../src/worker/users';
 
 const SECRET = 'isolation-test-session-secret-0123456789';
 const ALICE = asUserId('alice');
@@ -91,7 +92,8 @@ describe('Deck', () => {
 describe('MCP tools', () => {
   async function connect(userId: UserId) {
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-    await createServer(new Deck(db, userId)).connect(serverSide);
+    const { settings } = (await getSettings(db, userId))!;
+    await createServer(new Deck(db, userId), settings).connect(serverSide);
     const client = new Client({ name: 'isolation-test', version: '1' });
     await client.connect(clientSide);
     const call = async (name: string, args: Record<string, unknown> = {}) => {

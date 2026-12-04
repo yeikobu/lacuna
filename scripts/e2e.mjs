@@ -174,10 +174,15 @@ const init = await rpc('initialize', {
   clientInfo: { name: 'e2e', version: '1' },
 });
 assert.ok(init.instructions?.includes('get_practice_words'));
+// Generated from the owner's settings (task 4.2): either their language or the "not set yet" wording.
+const learnerLine = /a (\w+) speaker practising spoken English|native language is not set/.exec(init.instructions);
+assert.ok(learnerLine, 'instructions describe the learner');
 const { tools } = await rpc('tools/list', {});
 const names = tools.map((t) => t.name).sort();
 assert.deepEqual(names, ['add_word', 'delete_word', 'get_practice_words', 'get_stats', 'review_word', 'search_words', 'update_word']);
-step(`initialize + tools/list (${names.length} tools, instructions included)`);
+const translationField = tools.find((t) => t.name === 'add_word').inputSchema.properties.translation.description;
+if (learnerLine[1]) assert.equal(translationField, `${learnerLine[1]} equivalent(s).`);
+step(`initialize + tools/list (${names.length} tools; instructions for ${learnerLine[1] ? `a ${learnerLine[1]} speaker` : 'a learner without settings'})`);
 
 const term = `run out of ${Date.now()}`;
 const added = await call('add_word', {

@@ -12,7 +12,7 @@ import { asUserId, Deck, OWNER_ID, type UserId } from './deck';
 import { createServer } from './mcp';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
 import { guessDelay, passwordMatches, sessionUser } from './session';
-import { getUser, type UserRow } from './users';
+import { getSettings, getUser, type UserRow } from './users';
 
 export interface Env {
   DB: D1Database;
@@ -47,9 +47,13 @@ const mcpApi = {
     // The OAuth provider verified the bearer token; its props say whose deck this is.
     const userId = (ctx.props as Partial<TokenProps> | undefined)?.userId;
     if (!userId) return Response.json({ error: 'invalid_token' }, { status: 401 });
-    const deck = new Deck(env.DB, asUserId(userId));
+    const id = asUserId(userId);
+    // A token can outlive its user (deleted account): then it is no longer valid.
+    const user = await getSettings(env.DB, id);
+    if (!user) return Response.json({ error: 'invalid_token' }, { status: 401 });
+    const deck = new Deck(env.DB, id);
     // A fresh server per request: stateless, so nothing has to live between calls.
-    return createMcpHandler(() => createServer(deck), { route: '/mcp' })(request, env, ctx);
+    return createMcpHandler(() => createServer(deck, user.settings), { route: '/mcp' })(request, env, ctx);
   },
 };
 
