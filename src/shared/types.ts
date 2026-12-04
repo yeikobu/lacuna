@@ -30,6 +30,18 @@ export interface WordView {
   createdAt: number;
 }
 
+/** What the dashboard can change in a word (task 4.5). Only the fields given change. */
+export interface WordEdit {
+  term?: string;
+  kind?: string;
+  meaning?: string;
+  translation?: string;
+  example?: string;
+  context?: string;
+  notes?: string;
+  suspended?: boolean;
+}
+
 export interface WordsResponse {
   now: number;
   words: WordView[];

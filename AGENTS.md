@@ -30,8 +30,12 @@ design language. A change to how something looks is made so that it holds everyw
   accent. Text contrast at least 4.5:1 (3:1 for large text). Light and dark follow the system and both
   must look finished.
 - **Buttons and links.** Buttons: 10px radius (12px for large landing buttons), weight 600, step up 1px on
-  hover (fine pointers only) and press to `scale(0.97)`. Text links and header links: no underline at
-  rest, a 1px underline that draws on hover. Focus: a 2px accent outline, never removed.
+  hover (fine pointers only) and press to `scale(0.97)`. Three kinds and no more: primary (`--cta` fill),
+  secondary (surface fill with a 1px inset border: `.secondary` / `.button-secondary` in the app,
+  `.button.secondary` on the landing) and destructive (`--danger`, `#c42b1c`, white text at 5.6:1).
+  Deleting always asks first, in a small window that names what goes and offers the gentler option.
+  Text links and header links: no underline at rest, a 1px underline that draws on hover. Focus: a 2px
+  accent outline, never removed.
 - **Motion.** Purposeful and quick: `--ease-out` for hover, press and exits, `--ease-enter` for things
   settling on load, `--ease-drawer` for windows coming in. Exits are faster than entrances. Animate
   transform and opacity (plus a small blur on entrances), never layout. Everything has a

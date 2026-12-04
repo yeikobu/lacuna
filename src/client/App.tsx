@@ -80,6 +80,7 @@ export function App() {
           onLogout={logout}
           onUnauthorized={signOut}
           onSettingsSaved={(settings) => setState({ ...state, me: { ...state.me, settings } })}
+          onDataChanged={() => void load()}
         />
       );
   }

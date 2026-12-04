@@ -1,9 +1,10 @@
 import type { OAuthHelpers } from '@cloudflare/workers-oauth-provider';
 import type { AuthOptions, MeResponse, WordFilter } from '../shared/types';
-import { Deck, OWNER_ID } from './deck';
+import { Deck, OWNER_ID, view } from './deck';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
 import { clearedSessionCookie, guessDelay, passwordMatches, sessionCookie, sessionUser } from './session';
 import { getSettings, getUser, parseSettings, saveSettings } from './users';
+import { parseWordPatch, wordsCsv } from './words';
 
 interface ApiEnv {
   DB: D1Database;
@@ -23,7 +24,8 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
   if (!url.pathname.startsWith('/api/')) return null;
   const route = `${request.method} ${url.pathname}`;
 
-  if (request.method === 'POST' && !sameOrigin(request)) return json({ error: 'forbidden' }, 403);
+  // Every change must come from this site (SameSite=Lax already withholds the cookie from others).
+  if (request.method !== 'GET' && request.method !== 'HEAD' && !sameOrigin(request)) return json({ error: 'forbidden' }, 403);
 
   if (route === 'GET /api/auth') {
     return json({ google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), password: Boolean(env.OWNER_PASSWORD) } satisfies AuthOptions);
@@ -80,6 +82,41 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
     const q = (url.searchParams.get('q') ?? '').trim().slice(0, 120);
     return json(await deck.dashboardWords(q, filter));
   }
+  // CSV of the whole deck (task 4.6). sep=semicolon for locales whose Excel expects it; tz for the dates.
+  if (route === 'GET /api/words.csv') {
+    const separator = url.searchParams.get('sep') === 'semicolon' ? ';' : ',';
+    const timeZone = (url.searchParams.get('tz') ?? 'UTC').slice(0, 64);
+    const csv = wordsCsv(await deck.exportRows(), { separator, timeZone });
+    const day = new Date().toISOString().slice(0, 10);
+    return new Response(csv, {
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': `attachment; filename="lacuna-palabras-${day}.csv"`,
+        'Cache-Control': 'no-store',
+      },
+    });
+  }
+
+  // One word: edit, pause or resume (PATCH) and delete (DELETE), task 4.5. Only the user's own words.
+  const wordRoute = /^\/api\/words\/(\d{1,15})$/.exec(url.pathname);
+  if (wordRoute && (request.method === 'PATCH' || request.method === 'DELETE')) {
+    const id = Number(wordRoute[1]);
+    const word = await deck.get(id);
+    if (!word) return json({ error: 'not_found' }, 404);
+    if (request.method === 'DELETE') {
+      await deck.delete(id);
+      return new Response(null, { status: 204 });
+    }
+    const patch = parseWordPatch(await request.json().catch(() => null));
+    if (typeof patch === 'string') return json({ error: 'invalid_word', message: patch }, 400);
+    if (patch.term) {
+      const clash = await deck.findByTerm(patch.term);
+      if (clash && clash.id !== id) return json({ error: 'duplicate_term', message: `"${clash.term}" is already saved.` }, 409);
+    }
+    const updated = await deck.update(id, patch);
+    return updated ? json(view(updated)) : json({ error: 'not_found' }, 404);
+  }
+
   return json({ error: 'not_found' }, 404);
 }
 

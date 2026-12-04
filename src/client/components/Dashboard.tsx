@@ -22,9 +22,11 @@ interface Props {
   onLogout: () => void;
   onUnauthorized: () => void;
   onSettingsSaved: (settings: UserSettings) => void;
+  /** Words changed from the list: reload the totals and charts. */
+  onDataChanged: () => void;
 }
 
-export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved }: Props) {
+export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved, onDataChanged }: Props) {
   const derived = useMemo(() => derive(stats), [stats]);
   const { counts } = stats;
   // Settings and the connection guide open as windows over the page.
@@ -156,7 +158,7 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
           </section>
         )}
 
-        <WordList onUnauthorized={onUnauthorized} />
+        <WordList onUnauthorized={onUnauthorized} onChanged={onDataChanged} />
 
         <footer className="foot">
           Lacuna es software libre (AGPL-3.0) · <a href="https://github.com/yeikobu/lacuna">Código fuente</a> · Hecho con

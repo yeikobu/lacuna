@@ -8,6 +8,8 @@ import type { StatsResponse, WordFilter, WordStatus, WordView, WordsResponse } f
 import { humanInterval, newCard, parseCard, reviewCard, STATE_NAMES, type RatingValue } from './srs';
 
 /** A user's id, only obtainable from a verified identity (OAuth token props or a signed session). */
+import type { ExportRow } from './words';
+
 export type UserId = string & { readonly __brand: 'UserId' };
 
 /** For identities already verified by the caller: token props, signed session cookies, tests. */
@@ -332,6 +334,21 @@ export class Deck {
     };
   }
 
+  /** Every word with its last review, oldest first: the CSV export (task 4.6). */
+  async exportRows(): Promise<ExportRow[]> {
+    const { results } = await this.db
+      .prepare(
+        `SELECT w.*, (SELECT MAX(r.reviewed_at) FROM reviews r WHERE r.word_id = w.id AND r.user_id = ?1) AS last_reviewed_at
+         FROM words w WHERE w.user_id = ?1 ORDER BY w.created_at, w.id`,
+      )
+      .bind(this.userId)
+      .all<WordRow & { last_reviewed_at: number | null }>();
+    return results.map((row) => {
+      const v = view(row);
+      return { ...v, lastReviewedAt: row.last_reviewed_at };
+    });
+  }
+
   private hardestQuery() {
     return this.db
       .prepare(
@@ -371,7 +388,7 @@ export function present(row: WordRow, now = Date.now()) {
 }
 
 /** What the dashboard shows for a word. */
-function view(row: WordRow): WordView {
+export function view(row: WordRow): WordView {
   const card = parseCard(row.srs);
   const status: WordStatus = row.suspended ? 'suspended' : row.state === 0 ? 'new' : row.state === 2 ? 'review' : 'learning';
   return {

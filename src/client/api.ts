@@ -1,15 +1,38 @@
-import type { AuthOptions, MeResponse, SettingsInput, StatsResponse, UserSettings, WordFilter, WordsResponse } from '../shared/types';
+import type {
+  AuthOptions,
+  MeResponse,
+  SettingsInput,
+  StatsResponse,
+  UserSettings,
+  WordEdit,
+  WordFilter,
+  WordsResponse,
+  WordView,
+} from '../shared/types';
 
 export class UnauthorizedError extends Error {}
 
 /** Too many password attempts from this connection; try again in a minute. */
 export class RateLimitedError extends Error {}
 
+/** The server refused the request with a reason (for example a term that is already saved). */
+export class RequestError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+  ) {
+    super(`${status} ${code}`);
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, { credentials: 'same-origin', ...init });
   if (res.status === 401) throw new UnauthorizedError();
   if (res.status === 429) throw new RateLimitedError();
-  if (!res.ok) throw new Error(`Error ${res.status}`);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new RequestError(res.status, body.error ?? 'error');
+  }
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
@@ -26,6 +49,19 @@ export const api = {
   logout: () => request<void>('/api/logout', { method: 'POST' }),
   authOptions: () => request<AuthOptions>('/api/auth'),
   me: (signal?: AbortSignal) => request<MeResponse>('/api/me', { signal }),
+  updateWord: (id: number, patch: WordEdit) =>
+    request<WordView>(`/api/words/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+    }),
+  deleteWord: (id: number) => request<void>(`/api/words/${id}`, { method: 'DELETE' }),
+  /** The CSV download link: the separator Excel expects in this locale, dates in this time zone. */
+  csvUrl: () => {
+    const decimalComma = (1.5).toLocaleString(navigator.language).includes(',');
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return `/api/words.csv?${new URLSearchParams({ sep: decimalComma ? 'semicolon' : 'comma', tz })}`;
+  },
   saveSettings: (input: SettingsInput) =>
     request<UserSettings>('/api/settings', {
       method: 'PUT',

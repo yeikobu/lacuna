@@ -266,6 +266,23 @@ step('delete_word removes it; missing ids reported as errors');
   }
   step(`settings: /api/me answers; bad values and other sites refused${isLocal ? '; saving works' : ''}`);
 
+  // Words from the dashboard (tasks 4.5 and 4.6): a CSV of the deck, and edits only on the user's own words
+  // from this site. Nothing is changed: the id below does not exist.
+  const csv = await fetch(`${BASE}/api/words.csv?sep=semicolon&tz=UTC`, { headers: { Cookie: session } });
+  assert.equal(csv.status, 200);
+  assert.match(csv.headers.get('Content-Type') ?? '', /^text\/csv/);
+  assert.deepEqual([...new Uint8Array(await csv.arrayBuffer()).slice(0, 3)], [0xef, 0xbb, 0xbf]);
+  const edit = (method, origin = BASE) =>
+    fetch(`${BASE}/api/words/999999999999`, {
+      method,
+      headers: { 'Content-Type': 'application/json', Origin: origin, Cookie: session },
+      body: method === 'PATCH' ? JSON.stringify({ notes: 'x' }) : undefined,
+    });
+  assert.equal((await edit('PATCH')).status, 404);
+  assert.equal((await edit('DELETE')).status, 404);
+  assert.equal((await edit('DELETE', 'https://evil.example')).status, 403);
+  step('words: CSV export with BOM; edits and deletes only on own words, only from this site');
+
   // Pages (task 4.3): the landing for visitors, the dashboard at /app/, a real 404, and the home page
   // sending someone signed in straight to their dashboard.
   const page = (path, headers = {}) => fetch(`${BASE}${path}`, { headers, redirect: 'manual' });

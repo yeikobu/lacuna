@@ -6,6 +6,8 @@ interface Props {
   /** Called once the window has finished closing (after its exit animation). */
   onClose: () => void;
   children: ReactNode;
+  /** A narrow window, for a short question such as a confirmation. */
+  small?: boolean;
 }
 
 /** Longest exit animation plus a margin: closes anyway if no animationend arrives (reduced motion, hidden tab). */
@@ -15,7 +17,7 @@ const EXIT_FALLBACK_MS = 400;
  * A window over the page: the native <dialog> (focus kept inside, Esc to close, focus back to the button that
  * opened it), with an entrance and an exit animation. Closing first plays the exit, then closes the dialog.
  */
-export function Modal({ open, title, onClose, children }: Props) {
+export function Modal({ open, title, onClose, children, small }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [state, setState] = useState<'closed' | 'open' | 'closing'>('closed');
@@ -50,7 +52,7 @@ export function Modal({ open, title, onClose, children }: Props) {
   return (
     <dialog
       ref={ref}
-      className="modal"
+      className={`modal${small ? ' modal-small' : ''}`}
       data-state={state}
       aria-labelledby={titleId}
       onCancel={(e) => {
