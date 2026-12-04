@@ -183,14 +183,14 @@ function page(body: string, status: number, headers = new Headers()): Response {
   // the client's redirect URI (https://claude.ai/..., or a local app on localhost), so allow those targets.
   headers.set(
     'Content-Security-Policy',
-    "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https: http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'",
+    "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; form-action 'self' https: http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'",
   );
   headers.set('Cache-Control', 'no-store');
   return new Response(layout(body), { status, headers });
 }
 
 function message(text: string): string {
-  return `<h1>Lacuna</h1><p>${escape(text)}</p>`;
+  return `<p>${escape(text)}</p>`;
 }
 
 function consentPage(
@@ -252,24 +252,48 @@ function passwordForm(handle: string, notice = ''): string {
 </form>`;
 }
 
+/**
+ * The page Claude opens to connect (consent, sign-in, errors). It follows the app's design language
+ * (AGENTS.md, "Design language"; values from src/client/tokens.css and brand.css), copied inline because
+ * this page is served by the Worker under a strict CSP rather than built by Vite.
+ */
 function layout(body: string): string {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Lacuna</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
-  body { max-width: 26rem; margin: 12vh auto; padding: 0 1.25rem; line-height: 1.5; }
-  h1 { font-size: 1.4rem; }
-  label { display: block; margin: 1.25rem 0; }
-  input[type=password] { display: block; width: 100%; box-sizing: border-box; margin-top: .35rem; padding: .7rem; font-size: 1rem; border-radius: .5rem; border: 1px solid #8888; }
-  .actions { display: flex; gap: .75rem; }
-  button { padding: .7rem 1.2rem; font-size: 1rem; border-radius: .5rem; border: 0; background: #2563eb; color: white; cursor: pointer; }
-  button.secondary { background: transparent; color: inherit; border: 1px solid #8888; }
-  .warn { padding: .75rem; border-radius: .5rem; background: #f59e0b22; }
-  a.button { display: inline-block; padding: .7rem 1.2rem; border-radius: .5rem; background: #2563eb; color: white; text-decoration: none; font-weight: 500; }
+  @font-face { font-family: 'Bricolage Grotesque'; src: url('/fonts/bricolage-grotesque-latin.woff2') format('woff2'); font-weight: 600 800; font-display: swap; }
+  :root { --page: #f9f9f9; --surface: #fff; --ink: #191919; --ink-2: #666; --border: rgba(11,11,11,.1); --wash: rgba(11,11,11,.04); --accent: #2370cd; --cta: #2370cd; }
+  @media (prefers-color-scheme: dark) { :root { --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --border: rgba(255,255,255,.1); --wash: rgba(255,255,255,.05); --accent: #338ced; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 28rem; margin: 10vh auto; padding: 0 1.25rem; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 28px; font: 700 20px/1 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -0.01em; }
+  .brand svg { width: 28px; height: 28px; flex: none; }
+  h1 { font: 700 1.6rem/1.15 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -0.02em; margin: 0 0 .75rem; text-wrap: balance; }
+  p { margin: 0 0 1rem; color: var(--ink-2); text-wrap: pretty; }
+  p strong { color: var(--ink); }
+  a { color: var(--accent); text-underline-offset: .2em; }
+  label { display: block; margin: 1.25rem 0; color: var(--ink-2); font-size: .9rem; }
+  input[type=password] { display: block; width: 100%; margin-top: .35rem; padding: .7rem .8rem; font: inherit; color: inherit; background: var(--surface); border-radius: 10px; border: 1px solid var(--border); }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+  button, a.button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .7rem 1.25rem; font: 600 1rem system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; border-radius: 10px; border: 0; background: var(--cta); color: #fff; text-decoration: none; cursor: pointer; transition: transform 150ms cubic-bezier(.23,1,.32,1), background-color 150ms ease; }
+  button.secondary { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--border); }
+  button:active, a.button:active { transform: scale(.97); }
+  @media (hover: hover) and (pointer: fine) {
+    button:hover, a.button:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--cta) 86%, #000); }
+    button.secondary:hover { background: var(--wash); }
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .warn { padding: .75rem .9rem; border-radius: 10px; background: color-mix(in srgb, #f47230 14%, transparent); color: var(--ink); }
   .account a { margin-left: .25rem; }
-  details { margin: 1rem 0; }
-  summary { cursor: pointer; color: #888; }
-  form.cancel { margin-top: 1.5rem; }
-</style></head><body>${body}</body></html>`;
+  details { margin: 1.25rem 0; }
+  summary { cursor: pointer; color: var(--ink-2); }
+  form.cancel { margin-top: 1.25rem; }
+</style></head><body><main>
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2370cd"/><rect x="9" y="6" width="5.5" height="13" rx="2" fill="#fff"/><rect x="9" y="20.5" width="5.5" height="5.5" rx="2" fill="#f47230"/><rect x="16" y="20.5" width="8.5" height="5.5" rx="2" fill="#fff"/></svg>Lacuna</div>
+${body}
+</main></body></html>`;
 }

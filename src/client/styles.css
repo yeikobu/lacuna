@@ -1,17 +1,30 @@
-@import './tokens.css';
+@import './brand.css';
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 24px 16px 64px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 var(--text); padding: 24px 16px 64px; }
 .page { max-width: 960px; margin: 0 auto; }
 .narrow { max-width: 380px; margin: 14vh auto 0; }
+.narrow h1 { margin-bottom: 14px; }
 h1 { font-size: 22px; font-weight: 600; margin: 0; }
 h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
 .sub, .muted { color: var(--ink-2); }
-.home-link { color: inherit; text-decoration: none; }
 .sub { margin: 0 0 12px; font-size: 13px; }
-button { font: inherit; transition: opacity .15s; padding: 9px 16px; border-radius: 8px; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; font-weight: 500; }
-button.link { background: none; color: var(--ink-2); padding: 6px 0; }
-button.link:hover { color: var(--ink); }
+/* Buttons: the landing's look (the cta blue, a 1px step up on hover, a press at 0.97). */
+button {
+  font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 10px; border: 0; cursor: pointer;
+  background: var(--cta); color: #fff;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease, color 150ms ease, opacity 150ms ease;
+}
+button:active:not(:disabled) { transform: scale(0.97); transition-duration: 90ms; }
+button.link {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(100% - 2px) / 0 1px;
+  color: var(--ink-2); padding: 6px 0; font-weight: 500; border-radius: 0;
+  transition: color 150ms ease, background-size 150ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  button:not(.link):not(.modal-close):not([aria-pressed]):not(:disabled):hover { transform: translateY(-1px); background: var(--cta-hover); }
+  button.link:hover { color: var(--ink); background-size: 100% 1px; }
+}
 input, select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; }
 input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .login label { display: block; margin: 20px 0 16px; color: var(--ink-2); font-size: 13px; }
@@ -23,12 +36,12 @@ input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-v
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-top: 16px; }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; align-items: stretch; }
 .hero-figure { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; justify-content: center; }
-.hero-value { font-size: 52px; font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; }
+.hero-value { font-family: var(--display); font-size: 52px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
 .hero-label { color: var(--ink-2); font-size: 13px; margin-top: 6px; }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
 .tile-label { color: var(--ink-2); font-size: 13px; }
-.tile-value { font-size: 24px; font-weight: 600; }
+.tile-value { font-family: var(--display); font-size: 24px; font-weight: 700; }
 @media (max-width: 640px) { .hero { grid-template-columns: 1fr; } .hero-value { font-size: 48px; } }
 
 .segbar { display: flex; gap: 2px; height: 28px; margin: 12px 0 10px; }
@@ -95,13 +108,14 @@ input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-v
 .foot a { color: inherit; }
 @media (max-width: 560px) { .word summary { flex-direction: column; gap: 6px; } .word-meta { align-items: flex-start; flex-direction: row; gap: 10px; } }
 button:disabled { opacity: .6; cursor: default; }
-.google-button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 11px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-weight: 500; text-decoration: none; margin-top: 20px; }
+.google-button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 11px 16px; border-radius: 10px; transition: background-color 150ms ease, transform 150ms var(--ease-out); border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-weight: 600; text-decoration: none; margin-top: 20px; }
 .google-button:hover { background: var(--wash); }
+.google-button:active { transform: scale(0.97); }
 .password-login { margin-top: 20px; font-size: 13px; color: var(--ink-2); }
 .password-login summary { cursor: pointer; }
 .top .account { display: flex; align-items: center; gap: 14px; font-size: 13px; }
 .welcome { max-width: 560px; margin: 8vh auto 0; }
-.welcome h1 { font-size: 26px; }
+.welcome h1 { font-size: 28px; margin-top: 28px; }
 .settings { display: flex; flex-direction: column; gap: 22px; margin-top: 16px; }
 .field { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .field-label { font-weight: 600; font-size: 14px; }
@@ -147,6 +161,7 @@ button:disabled { opacity: .6; cursor: default; }
   padding: 6px 14px; border-radius: 7px; font-size: 13px; font-weight: 600;
   background: transparent; color: var(--ink-2); transition: background-color 150ms ease, color 150ms ease;
 }
+.device-switch button:hover { color: var(--ink); }
 .device-switch button[aria-pressed='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--border); }
 .guide-project { margin-top: 12px; }
 .guide-project summary { cursor: pointer; font-weight: 600; font-size: 14px; }
@@ -175,10 +190,6 @@ button:disabled { opacity: .6; cursor: default; }
 
 /* Windows over the page (Settings, the connection guide). Enter: rises a few pixels from 97% with a soft blur
    on a strong ease-out; exit: faster, so the page answers at once. On a phone it is a sheet from the bottom. */
-:root {
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-}
 html { scrollbar-gutter: stable; }
 html:has(dialog.modal[open]) { overflow: hidden; }
 .modal {

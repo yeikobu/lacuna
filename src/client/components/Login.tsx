@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { AuthOptions } from '../../shared/types';
 import { api, RateLimitedError, UnauthorizedError } from '../api';
+import { Brand } from './Brand';
 
 export function Login({ onSignedIn }: { onSignedIn: () => Promise<boolean> }) {
   const [password, setPassword] = useState('');
@@ -41,9 +42,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => Promise<boolean> }) {
   return (
     <main className="narrow">
       <h1>
-        <a href="/" className="home-link">
-          Lacuna
-        </a>
+        <Brand href="/" />
       </h1>
       <p className="sub">Entra para ver tu progreso.</p>
       {error && (

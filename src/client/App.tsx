@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { MeResponse, StatsResponse } from '../shared/types';
 import { api, UnauthorizedError } from './api';
+import { Brand } from './components/Brand';
 import { Dashboard } from './components/Dashboard';
 import { Login } from './components/Login';
 import { SettingsForm } from './components/SettingsForm';
@@ -50,6 +51,7 @@ export function App() {
     case 'setup':
       return (
         <main className="welcome">
+          <Brand />
           <h1>Te damos la bienvenida a Lacuna</h1>
           <p className="sub">Tres preguntas para que Claude se adapte a ti. Puedes cambiarlas cuando quieras en Ajustes.</p>
           <SettingsForm
@@ -63,7 +65,9 @@ export function App() {
     case 'error':
       return (
         <main className="narrow">
-          <h1>Lacuna</h1>
+          <h1>
+            <Brand />
+          </h1>
           <p className="notice">{state.message}</p>
           <button onClick={() => void load()}>Reintentar</button>
         </main>

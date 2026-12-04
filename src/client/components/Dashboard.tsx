@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { MeResponse, StatsResponse, UserSettings } from '../../shared/types';
 import { addDays, DAY, plural, startOfDay } from '../lib/days';
 import { ChartTable, ColumnChart, type Column, type Series } from './ColumnChart';
+import { Brand } from './Brand';
 import { ConnectGuide } from './ConnectGuide';
 import { Modal } from './Modal';
 import { StatusBar } from './StatusBar';
@@ -43,7 +44,9 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
     <TooltipProvider>
       <div className="page">
         <header className="top">
-          <h1>Lacuna</h1>
+          <h1>
+            <Brand />
+          </h1>
           <div className="account">
             <span className="muted">{me.email ?? 'Administrador'}</span>
             <button className="link" onClick={() => openGuide(false)} aria-haspopup="dialog">
