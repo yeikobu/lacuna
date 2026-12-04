@@ -13,6 +13,7 @@
     "deploy": "vite build && wrangler deploy",
     "deploy:staging": "CLOUDFLARE_ENV=staging vite build && wrangler deploy",
     "typecheck": "tsc --noEmit -p tsconfig.worker.json && tsc --noEmit -p tsconfig.client.json",
+    "test": "vitest run",
     "db:migrate:local": "wrangler d1 migrations apply vocab --local",
     "db:migrate:remote": "wrangler d1 migrations apply vocab --remote",
     "db:migrate:staging": "wrangler d1 migrations apply lacuna-staging --remote --env staging",
@@ -34,11 +35,13 @@
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.60.0",
     "@cloudflare/workers-types": "^5.20261101.0",
+    "@modelcontextprotocol/client": "2.4.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
+    "vitest": "^5.1.2",
     "wrangler": "^4.150.0"
   },
   "packageManager": "pnpm@11.24.0",

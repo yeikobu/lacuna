@@ -207,6 +207,10 @@ step('delete_word removes it; missing ids reported as errors');
 // Locally a second fake IP keeps these attempts apart from the flow above. Remotely this section counts
 // against your real IP and locks it out of both password pages for a minute; wait before rerunning.
 const testIp = `203.0.113.${Math.floor(Math.random() * 254) + 1}`;
+// Locally (and in CI) the limiter is exact, so the counts are asserted. On a real Cloudflare domain it is
+// approximate and applies with a delay: a burst can pass before the count catches up, and a rerun within
+// a minute starts out limited. There every response must still be a 401 or a 429 with Retry-After, and the
+// outcome is reported rather than asserted.
 async function attemptsUntilLimited(attempt) {
   for (let i = 1; i <= 12; i++) {
     const r = await attempt();
@@ -216,7 +220,19 @@ async function attemptsUntilLimited(attempt) {
     }
     assert.equal(r.status, 401, `attempt ${i} should be a plain wrong password`);
   }
-  assert.fail('never rate limited after 12 wrong passwords');
+  if (isLocal) assert.fail('never rate limited after 12 wrong passwords');
+  return null;
+}
+
+function reportLimit(what, limitedAt, minimum) {
+  if (isLocal) {
+    assert.ok(limitedAt >= minimum, `limited too early, at attempt ${limitedAt}`);
+    step(`${what}: 429 with Retry-After at attempt ${limitedAt}`);
+  } else if (limitedAt === null) {
+    step(`${what}: not limited within 12 attempts (Cloudflare's limiter applies with a delay; see README)`);
+  } else {
+    step(`${what}: 429 with Retry-After at attempt ${limitedAt}`);
+  }
 }
 
 const loginLimitedAt = await attemptsUntilLimited(() =>
@@ -226,16 +242,17 @@ const loginLimitedAt = await attemptsUntilLimited(() =>
     body: JSON.stringify({ password: 'wrong-password' }),
   }),
 );
-assert.ok(loginLimitedAt >= 6, `limited too early, at attempt ${loginLimitedAt}`);
-step(`dashboard login: 429 with Retry-After at attempt ${loginLimitedAt}`);
+reportLimit('dashboard login', loginLimitedAt, 6);
 
-const limited = await fetch(`${BASE}/api/login`, {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json', Origin: BASE, ...ipHeader(testIp) },
-  body: JSON.stringify({ password: PASSWORD }),
-});
-assert.equal(limited.status, 429);
-step('while limited, even the right password is refused');
+if (loginLimitedAt !== null) {
+  const limited = await fetch(`${BASE}/api/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: BASE, ...ipHeader(testIp) },
+    body: JSON.stringify({ password: PASSWORD }),
+  });
+  assert.equal(limited.status, 429);
+  step('while limited, even the right password is refused');
+}
 
 res = await fetch(authUrl, { headers: ipHeader(testIp) });
 assert.equal(res.status, 200);
@@ -249,11 +266,8 @@ const authorizeLimitedAt = await attemptsUntilLimited(() =>
     body: new URLSearchParams({ handle: handle2, password: 'wrong-password', decision: 'approve' }),
   }),
 );
-// Attempt 1 here must be a 401 although this IP is limited on the dashboard: separate counters.
-// Remotely the flow above already spent 2 attempts on this IP's /authorize counter.
-const authorizeMinimum = isLocal ? 6 : 4;
-assert.ok(authorizeLimitedAt >= authorizeMinimum, `limited too early, at attempt ${authorizeLimitedAt}`);
-step(`authorize page: its own counter, 429 at attempt ${authorizeLimitedAt}`);
+// Locally attempt 1 here must be a 401 although this IP is limited on the dashboard: separate counters.
+reportLimit('authorize page (own counter)', authorizeLimitedAt, 6);
 
 const stillWorks = await rpc('tools/list', {});
 assert.ok(stillWorks.tools.length === 7);

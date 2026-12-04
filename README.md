@@ -37,10 +37,11 @@ the browser's timezone.
 
 | Path | Contents |
 | --- | --- |
-| `src/worker` | The Cloudflare Worker: OAuth, MCP server and tools, JSON API (`/api/*`), FSRS scheduling |
+| `src/worker` | The Cloudflare Worker: OAuth, MCP server and tools, JSON API (`/api/*`), FSRS scheduling. All SQL on words and reviews lives in `deck.ts`, scoped to one user |
 | `src/client` | The React app (Vite), served as static assets by the same Worker |
 | `src/shared` | Types shared by both: the `/api` contracts |
-| `migrations` | D1 schema |
+| `migrations` | D1 schema: `0001` words and reviews, `0002` users (every word and review belongs to one) |
+| `tests` | Vitest: isolation between users |
 | `scripts/e2e.mjs` | End-to-end check of the OAuth flow and every MCP tool |
 
 Every request reaches the Worker first (`run_worker_first` in `wrangler.jsonc`): it redirects
@@ -187,6 +188,13 @@ exercises every tool:
 pnpm test:e2e
 ```
 
+Isolation between users (each deck only ever sees its own words, through the MCP tools and the dashboard
+API) is covered by tests against an in-memory D1 with the real migrations:
+
+```bash
+pnpm test
+```
+
 GitHub Actions runs the same checks on every push to `main` and every pull request
 (`.github/workflows/ci.yml`): typecheck, build, then the end-to-end check against a local server.
 
@@ -201,7 +209,8 @@ pages for a minute).
   the grant expires after 90 idle days.
 - Password attempts are rate limited per IP: 5 a minute on the dashboard login and 5 a minute on the
   connector's authorize page (Cloudflare's rate limiting binding, `LOGIN_LIMITER`). Wrong passwords also
-  wait 1.5 s before answering. MCP calls are not limited.
+  wait 1.5 s before answering. MCP calls are not limited. Cloudflare's limiter is approximate and applies
+  with a short delay, so a quick burst can get a few more tries before it blocks; sustained guessing is blocked.
 
 ## License
 

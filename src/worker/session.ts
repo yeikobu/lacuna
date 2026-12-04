@@ -1,5 +1,7 @@
-// Browser session for the dashboard: one signed cookie, keyed off OWNER_PASSWORD,
-// so changing the password signs every browser out.
+// Browser session for the dashboard: one signed cookie that says which user is signed in. The signing
+// key comes from OWNER_PASSWORD, so changing the password signs every browser out.
+
+import { asUserId, type UserId } from './deck';
 
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
@@ -23,11 +25,16 @@ async function key(password: string): Promise<CryptoKey> {
 const toHex = (buf: ArrayBuffer) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 const fromHex = (hex: string) => new Uint8Array(hex.match(/../g)?.map((h) => parseInt(h, 16)) ?? []);
 
-export async function sessionCookie(request: Request, password: string): Promise<string> {
+/** User ids are UUIDs or 'owner': no dots, so they can sit in the dot-separated cookie value. */
+const USER_ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** Cookie value: `<userId>.<expires>.<hmac(userId.expires)>`. */
+export async function sessionCookie(request: Request, password: string, userId: UserId): Promise<string> {
+  if (!USER_ID.test(userId)) throw new Error('Unexpected user id format.');
   const { name, attributes } = cookieFor(request);
-  const expires = String(Math.floor(Date.now() / 1000) + MAX_AGE);
-  const sig = toHex(await crypto.subtle.sign('HMAC', await key(password), new TextEncoder().encode(expires)));
-  return `${name}=${expires}.${sig}; Max-Age=${MAX_AGE}; ${attributes}`;
+  const payload = `${userId}.${Math.floor(Date.now() / 1000) + MAX_AGE}`;
+  const sig = toHex(await crypto.subtle.sign('HMAC', await key(password), new TextEncoder().encode(payload)));
+  return `${name}=${payload}.${sig}; Max-Age=${MAX_AGE}; ${attributes}`;
 }
 
 export function clearedCookie(request: Request): string {
@@ -35,18 +42,26 @@ export function clearedCookie(request: Request): string {
   return `${name}=; Max-Age=0; ${attributes}`;
 }
 
-export async function hasSession(request: Request, password: string | undefined): Promise<boolean> {
-  if (!password) return false;
+/** The signed-in user, or null when there is no valid, unexpired session cookie. */
+export async function sessionUser(request: Request, password: string | undefined): Promise<UserId | null> {
+  if (!password) return null;
   const { name } = cookieFor(request);
   const value = request.headers
     .get('Cookie')
     ?.split(/;\s*/)
     .find((part) => part.startsWith(`${name}=`))
     ?.slice(name.length + 1);
-  const [expires, sig] = value?.split('.') ?? [];
-  if (!expires || !sig || !/^\d+$/.test(expires) || Number(expires) < Date.now() / 1000) return false;
+  const [userId, expires, sig] = value?.split('.') ?? [];
+  if (!userId || !USER_ID.test(userId) || !expires || !/^\d+$/.test(expires) || !sig) return null;
+  if (Number(expires) < Date.now() / 1000) return null;
   // crypto.subtle.verify compares in constant time.
-  return crypto.subtle.verify('HMAC', await key(password), fromHex(sig), new TextEncoder().encode(expires));
+  const valid = await crypto.subtle.verify(
+    'HMAC',
+    await key(password),
+    fromHex(sig),
+    new TextEncoder().encode(`${userId}.${expires}`),
+  );
+  return valid ? asUserId(userId) : null;
 }
 
 /** Constant-time password check (both sides hashed to the same length first). */

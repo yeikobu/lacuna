@@ -6,6 +6,7 @@ import {
   type OAuthHelpers,
 } from '@cloudflare/workers-oauth-provider';
 import { createMcpHandler } from 'agents/mcp/server';
+import { asUserId, Deck, OWNER_ID } from './deck';
 import { createServer } from './mcp';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
 import { guessDelay, passwordMatches } from './session';
@@ -23,15 +24,23 @@ export interface Env {
   ASSETS: Fetcher;
 }
 
+/** What a Claude connection's access token carries, set when the user approves on /authorize. */
+interface TokenProps {
+  userId: string;
+}
+
 /** The one public origin; www.lacuna-app.com redirects here. */
 const CANONICAL_HOST = 'lacuna-app.com';
 
-const OWNER = 'owner';
 
 const mcpApi = {
-  fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    // The OAuth provider verified the bearer token; its props say whose deck this is.
+    const userId = (ctx.props as Partial<TokenProps> | undefined)?.userId;
+    if (!userId) return Response.json({ error: 'invalid_token' }, { status: 401 });
+    const deck = new Deck(env.DB, asUserId(userId));
     // A fresh server per request: stateless, so nothing has to live between calls.
-    return createMcpHandler(() => createServer(env.DB), { route: '/mcp' })(request, env, ctx);
+    return createMcpHandler(() => createServer(deck), { route: '/mcp' })(request, env, ctx);
   },
 };
 
@@ -108,10 +117,10 @@ async function authorize(request: Request, env: Env): Promise<Response> {
     const approved = await oauth.approveConsent(request, handle);
     const { redirectTo } = await oauth.completeAuthorization({
       request: approved.request,
-      userId: OWNER,
+      userId: OWNER_ID,
       metadata: {},
       scope: approved.request.scope,
-      props: { userId: OWNER },
+      props: { userId: OWNER_ID } satisfies TokenProps,
     });
     approved.headers.set('Location', redirectTo);
     return new Response(null, { status: 302, headers: approved.headers });

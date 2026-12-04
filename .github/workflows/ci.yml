@@ -32,13 +32,16 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: pnpm
 
       # Exactly the lockfile; pnpm-workspace.yaml keeps dependency install scripts blocked.
       - run: pnpm install --frozen-lockfile
 
       - run: pnpm typecheck
+
+      # Isolation between users, against a real in-memory D1 with the migrations applied.
+      - run: pnpm test
 
       # Before the build: after it, plain wrangler commands follow the built config.
       - name: Create the local database

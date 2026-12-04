@@ -1,17 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import {
-  addWord,
-  deleteWord,
-  findByTerm,
-  getWord,
-  practiceQueue,
-  present,
-  recordReview,
-  searchWords,
-  stats,
-  updateWord,
-} from './db';
+import { type Deck, present } from './deck';
 
 const INSTRUCTIONS = `
 This server is the learner's personal English vocabulary deck, with FSRS spaced repetition.
@@ -55,7 +44,8 @@ const wordFields = {
   notes: optionalText(500, 'Pronunciation tips, register, false friends or common mistakes.'),
 };
 
-export function createServer(db: D1Database): McpServer {
+/** An MCP server bound to one user's deck: every tool reads and writes only that deck. */
+export function createServer(deck: Deck): McpServer {
   const server = new McpServer(
     { name: 'lacuna', title: 'Lacuna: vocabulary trainer', version: '0.1.0' },
     { instructions: INSTRUCTIONS },
@@ -73,7 +63,7 @@ export function createServer(db: D1Database): McpServer {
       }),
       annotations: { readOnlyHint: true },
     },
-    async ({ limit, new_words }) => text(await practiceQueue(db, limit, new_words)),
+    async ({ limit, new_words }) => text(await deck.practiceQueue(limit, new_words)),
   );
 
   server.registerTool(
@@ -88,7 +78,7 @@ export function createServer(db: D1Database): McpServer {
       }),
     },
     async (fields) => {
-      const { row, created } = await addWord(db, fields);
+      const { row, created } = await deck.add(fields);
       return text({ already_saved: !created, word: present(row) });
     },
   );
@@ -111,7 +101,7 @@ export function createServer(db: D1Database): McpServer {
       annotations: { idempotentHint: false },
     },
     async ({ id, rating, mode, note }) => {
-      const result = await recordReview(db, id, rating, mode, note);
+      const result = await deck.review(id, rating, mode, note);
       return result ? text(result) : failure(`No word with id ${id}.`);
     },
   );
@@ -128,7 +118,7 @@ export function createServer(db: D1Database): McpServer {
       }),
       annotations: { readOnlyHint: true },
     },
-    async ({ query, limit }) => text(await searchWords(db, query, limit)),
+    async ({ query, limit }) => text(await deck.search(query, limit)),
   );
 
   server.registerTool(
@@ -151,10 +141,10 @@ export function createServer(db: D1Database): McpServer {
     },
     async ({ id, ...patch }) => {
       if (patch.term) {
-        const clash = await findByTerm(db, patch.term);
+        const clash = await deck.findByTerm(patch.term);
         if (clash && clash.id !== id) return failure(`"${clash.term}" is already saved with id ${clash.id}.`);
       }
-      const row = await updateWord(db, id, patch);
+      const row = await deck.update(id, patch);
       return row ? text(present(row)) : failure(`No word with id ${id}.`);
     },
   );
@@ -168,9 +158,9 @@ export function createServer(db: D1Database): McpServer {
       annotations: { destructiveHint: true },
     },
     async ({ id }) => {
-      const word = await getWord(db, id);
+      const word = await deck.get(id);
       if (!word) return failure(`No word with id ${id}.`);
-      await deleteWord(db, id);
+      await deck.delete(id);
       return text(`Deleted "${word.term}".`);
     },
   );
@@ -183,7 +173,7 @@ export function createServer(db: D1Database): McpServer {
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true },
     },
-    async () => text(await stats(db)),
+    async () => text(await deck.stats()),
   );
 
   return server;
