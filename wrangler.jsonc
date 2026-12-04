@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vocab-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vocab",
+      "database_id": "d96320b1-7668-40a1-a9ed-018ff0651c51",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "ba9e94f06ef741928a777a9614bc0525"
+    }
+  ]
+  // Secrets (not in this file): OWNER_PASSWORD, CONSENT_SECRET. Locally they live in .dev.vars.
+}

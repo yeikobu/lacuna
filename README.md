@@ -1,0 +1,117 @@
+# Lacuna
+
+Fill the gaps in your spoken vocabulary. Lacuna is a personal vocabulary deck with FSRS spaced repetition, exposed as a remote MCP server so Claude can
+collect the words you're missing while you talk, and bring them back in later voice conversations.
+
+- **Runtime:** one Cloudflare Worker (free plan is enough).
+- **Data:** Cloudflare D1 (SQLite): `words` and `reviews`.
+- **Scheduling:** [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs), FSRS-7, 90% target retention.
+- **MCP:** official TypeScript SDK v2, stateless Streamable HTTP at `/mcp`.
+- **Auth:** OAuth 2.1 (`@cloudflare/workers-oauth-provider`) with dynamic client registration, so it can be
+  added as a **custom connector in claude.ai**. The authorize page asks for one password: yours.
+
+## Tools
+
+| Tool | What Claude uses it for |
+| --- | --- |
+| `get_practice_words` | At the start of a conversation: words due now + a few new ones |
+| `add_word` | Save a word/expression you were missing (deduplicated) |
+| `review_word` | Rate how you did (1 forgot · 2 hard · 3 good · 4 easy), production or recognition |
+| `search_words` | Look up what's saved |
+| `update_word` | Fix an entry or suspend it |
+| `delete_word` | Remove an entry (only when you ask) |
+| `get_stats` | Progress: totals, reviews, success rate, most-forgotten words |
+
+The server also sends Claude usage instructions (see `INSTRUCTIONS` in `src/mcp.ts`), so it knows how to
+weave the words into conversation and when to capture new ones.
+
+## Dashboard
+
+The Worker's home page (`/`) is a small dashboard behind the same password: totals, words due, reviews
+per day, upcoming reviews, the words you forget most, and a searchable list of everything saved.
+Day buckets use the browser's timezone.
+
+## Deploy
+
+You need a Cloudflare account (free). Every command runs from this folder.
+
+```bash
+npx wrangler login
+```
+
+```bash
+npx wrangler d1 create vocab
+```
+
+```bash
+npx wrangler kv namespace create OAUTH_KV
+```
+
+Copy the two ids those commands print into `wrangler.jsonc` (`database_id` and the KV `id`). Then:
+
+```bash
+npm run db:migrate:remote
+```
+
+```bash
+npx wrangler secret put OWNER_PASSWORD
+```
+
+Use a long random password (a password manager can generate one); it's the only thing protecting your deck.
+
+```bash
+npm run deploy
+```
+
+The deploy prints your URL, e.g. `https://vocab-mcp.<your-subdomain>.workers.dev` (the Worker keeps its original name, `vocab-mcp`, set in `wrangler.jsonc`).
+
+## Connect it to Claude
+
+1. In claude.ai (web or desktop): **Settings → Connectors → Add custom connector** (in newer apps: **Plugins → Add → Custom connector**).
+2. URL: `https://vocab-mcp.<your-subdomain>.workers.dev/mcp`. Leave the OAuth fields empty.
+3. Click **Connect**: a page asks for your password. Enter it and press **Connect**.
+4. Open the mobile app, start a chat with the connector enabled and try voice mode.
+
+**First test (voice, phone):** say *"What words do I have to practise?"*. If Claude calls
+`get_practice_words`, voice mode can use the connector. If it works in typed chat but not in voice, that is
+a known Claude app issue ([anthropics/claude-ai-mcp#1368](https://github.com/anthropics/claude-ai-mcp/issues/1368)),
+not this server.
+
+### Recommended: a Claude Project
+
+Create a Project (e.g. "English speaking practice"), enable the connector in it and paste
+[`docs/project-instructions.md`](docs/project-instructions.md) as its instructions. Start your voice
+conversations inside that Project.
+
+## Local development
+
+```bash
+npm install
+```
+
+```bash
+npm run db:migrate:local
+```
+
+Create `.dev.vars` with `OWNER_PASSWORD="local-dev-password-123"` (git-ignored), then:
+
+```bash
+npm run dev
+```
+
+With the dev server running, the end-to-end check walks the whole OAuth flow the way claude.ai does and
+exercises every tool:
+
+```bash
+npm run test:e2e
+```
+
+Run it against the deployed Worker with `BASE_URL=https://… OWNER_PASSWORD=… npm run test:e2e`
+(it creates and then deletes one test word).
+
+## Security notes
+
+- One user. Anyone with the password can connect a client, so make it long and random.
+- Tokens, codes and client secrets are stored only as hashes in KV; access tokens refresh while in use and
+  the grant expires after 90 idle days.
+- Wrong passwords wait 1.5 s before answering. There is no lockout.
