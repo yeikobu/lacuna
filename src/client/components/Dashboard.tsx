@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
-import type { StatsResponse } from '../../shared/types';
+import { useEffect, useMemo, useState } from 'react';
+import type { MeResponse, StatsResponse } from '../../shared/types';
+import { api } from '../api';
 import { addDays, DAY, plural, startOfDay } from '../lib/days';
 import { ChartTable, ColumnChart, type Column, type Series } from './ColumnChart';
 import { StatusBar } from './StatusBar';
@@ -20,6 +21,12 @@ interface Props {
 
 export function Dashboard({ stats, onLogout, onUnauthorized }: Props) {
   const derived = useMemo(() => derive(stats), [stats]);
+  const [me, setMe] = useState<MeResponse | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    api.me(controller.signal).then(setMe).catch(() => {});
+    return () => controller.abort();
+  }, []);
   const { counts } = stats;
 
   return (
@@ -27,9 +34,12 @@ export function Dashboard({ stats, onLogout, onUnauthorized }: Props) {
       <div className="page">
         <header className="top">
           <h1>Lacuna</h1>
-          <button className="link" onClick={onLogout}>
-            Cerrar sesión
-          </button>
+          <div className="account">
+            {me && <span className="muted">{me.email ?? 'Administrador'}</span>}
+            <button className="link" onClick={onLogout}>
+              Cerrar sesión
+            </button>
+          </div>
         </header>
 
         <section className="hero" aria-label="Resumen">

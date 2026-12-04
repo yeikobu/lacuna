@@ -18,6 +18,11 @@
     "run_worker_first": true
   },
   "compatibility_date": "2026-11-30",
+  // Public settings. Secrets (wrangler secret put … --name lacuna): SESSION_SECRET, GOOGLE_CLIENT_SECRET,
+  // OWNER_EMAIL and, while it is still on, OWNER_PASSWORD. Locally they all live in .dev.vars.
+  "vars": {
+    "GOOGLE_CLIENT_ID": "855237011755-8t1ts2hh0i7s8iiag43hgokj323rb1va.apps.googleusercontent.com"
+  },
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "observability": { "enabled": true },
   "d1_databases": [
@@ -38,7 +43,6 @@
       "id": "ba9e94f06ef741928a777a9614bc0525"
     }
   ],
-  // Secret (not in this file): OWNER_PASSWORD. Locally it lives in .dev.vars.
 
   "env": {
     // Staging: its own Worker, domain, database, KV and rate-limit counters, so it can be connected to
@@ -46,6 +50,10 @@
     // Bindings and routes are not inherited from the top level, so each is declared again here.
     "staging": {
       "name": "lacuna-staging",
+      // The "Lacuna dev" Google client (also used on localhost through .dev.vars).
+      "vars": {
+        "GOOGLE_CLIENT_ID": "855237011755-a9si71h1ih7no89nbk8fa9f7h53r8cil.apps.googleusercontent.com"
+      },
       "workers_dev": false,
       "preview_urls": false,
       "routes": [{ "pattern": "staging.lacuna-app.com", "custom_domain": true }],
@@ -66,7 +74,7 @@
           "id": "d78346a392254f2283f159abe422359b"
         }
       ]
-      // Secret: OWNER_PASSWORD, set with `pnpm wrangler secret put OWNER_PASSWORD --name lacuna-staging`.
+      // Secrets, as for production but with --name lacuna-staging (the staging password is in .staging.vars).
     }
   }
 }

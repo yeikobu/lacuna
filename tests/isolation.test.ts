@@ -13,7 +13,7 @@ import { asUserId, Deck, type UserId } from '../src/worker/deck';
 import { createServer } from '../src/worker/mcp';
 import { sessionCookie } from '../src/worker/session';
 
-const PASSWORD = 'isolation-test-password';
+const SECRET = 'isolation-test-session-secret-0123456789';
 const ALICE = asUserId('alice');
 const BOB = asUserId('bob');
 
@@ -152,12 +152,12 @@ describe('MCP tools', () => {
 describe('Dashboard API', () => {
   const env = () => ({
     DB: db,
-    OWNER_PASSWORD: PASSWORD,
+    SESSION_SECRET: SECRET,
     LOGIN_LIMITER: { limit: async () => ({ success: true }) } as RateLimit,
   });
 
   async function cookieFor(userId: UserId) {
-    const header = await sessionCookie(new Request('https://lacuna.test/'), PASSWORD, userId);
+    const header = await sessionCookie(new Request('https://lacuna.test/'), SECRET, userId);
     return header.split(';')[0]!;
   }
 

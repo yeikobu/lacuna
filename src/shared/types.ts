@@ -36,3 +36,17 @@ export interface WordsResponse {
   /** True when more words matched than were returned. */
   truncated: boolean;
 }
+
+/** Which sign-in methods this server offers. */
+export interface AuthOptions {
+  google: boolean;
+  /** The owner's password fallback, while OWNER_PASSWORD is set. */
+  password: boolean;
+}
+
+/** The signed-in user. The owner may have no email until they first sign in with Google. */
+export interface MeResponse {
+  id: string;
+  email: string | null;
+  name: string | null;
+}

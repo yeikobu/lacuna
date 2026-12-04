@@ -70,6 +70,29 @@ const handle = /name="handle" value="([^"]+)"/.exec(html)?.[1];
 assert.ok(handle && html.includes('E2E Claude') && html.includes('claude.ai'));
 step('authorize page shows client and redirect host');
 
+// Sign-in options, and the Google flow up to the point where a real Google account would be needed.
+const authOptions = await (await fetch(`${BASE}/api/auth`)).json();
+if (authOptions.google) {
+  assert.ok(html.includes('Continue with Google'), 'authorize page offers Google');
+  const start = await fetch(`${BASE}/auth/google/start?return=%2F`, { redirect: 'manual' });
+  assert.equal(start.status, 302);
+  const google = new URL(start.headers.get('Location'));
+  assert.equal(google.origin + google.pathname, 'https://accounts.google.com/o/oauth2/v2/auth');
+  assert.equal(google.searchParams.get('redirect_uri'), `${BASE}/auth/google/callback`);
+  assert.ok(google.searchParams.get('client_id')?.endsWith('.apps.googleusercontent.com'));
+  assert.equal(google.searchParams.get('code_challenge_method'), 'S256');
+  const flowCookie = start.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  const forged = await fetch(`${BASE}/auth/google/callback?state=forged&code=x`, {
+    headers: { Cookie: flowCookie },
+    redirect: 'manual',
+  });
+  assert.equal(forged.status, 400);
+  step('Google sign-in: start redirects to Google with PKCE; a forged callback is refused');
+} else {
+  assert.ok(!html.includes('Continue with Google'));
+  step('Google sign-in not configured on this server (no client secret): not offered');
+}
+
 const submit = (password) =>
   fetch(`${BASE}/authorize`, {
     method: 'POST',

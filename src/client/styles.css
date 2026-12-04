@@ -120,3 +120,8 @@ input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-v
 .foot a { color: inherit; }
 @media (max-width: 560px) { .word summary { flex-direction: column; gap: 6px; } .word-meta { align-items: flex-start; flex-direction: row; gap: 10px; } }
 button:disabled { opacity: .6; cursor: default; }
+.google-button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 11px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-weight: 500; text-decoration: none; margin-top: 20px; }
+.google-button:hover { background: var(--wash); }
+.password-login { margin-top: 20px; font-size: 13px; color: var(--ink-2); }
+.password-login summary { cursor: pointer; }
+.top .account { display: flex; align-items: center; gap: 14px; font-size: 13px; }

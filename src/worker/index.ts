@@ -6,18 +6,27 @@ import {
   type OAuthHelpers,
 } from '@cloudflare/workers-oauth-provider';
 import { createMcpHandler } from 'agents/mcp/server';
-import { asUserId, Deck, OWNER_ID } from './deck';
+import { handleApi } from './api';
+import { handleAuth } from './auth';
+import { asUserId, Deck, OWNER_ID, type UserId } from './deck';
 import { createServer } from './mcp';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
-import { guessDelay, passwordMatches } from './session';
-import { handleApi } from './api';
+import { guessDelay, passwordMatches, sessionUser } from './session';
+import { getUser, type UserRow } from './users';
 
 export interface Env {
   DB: D1Database;
   OAUTH_KV: KVNamespace;
   OAUTH_PROVIDER: OAuthHelpers;
-  /** The only person who can connect: typed on the authorize page. */
-  OWNER_PASSWORD: string;
+  /** Signs the dashboard session and the Google sign-in cookie: 32+ random characters. */
+  SESSION_SECRET: string;
+  /** Google OAuth client ("Lacuna production" or "Lacuna dev"); the id is public, the secret is not. */
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  /** The email whose first Google sign-in claims the pre-multi-user deck. */
+  OWNER_EMAIL?: string;
+  /** Optional fallback that signs in the owner with a password; unset it for Google sign-in only. */
+  OWNER_PASSWORD?: string;
   /** Password attempts per IP: see wrangler.jsonc. */
   LOGIN_LIMITER: RateLimit;
   /** The built React app. */
@@ -48,8 +57,8 @@ const site = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/authorize') return authorize(request, env);
-    // Everything that isn't the API is the React app (unknown paths get index.html).
-    return (await handleApi(request, env)) ?? env.ASSETS.fetch(request);
+    // Everything that isn't sign-in or the API is the React app (unknown paths get index.html).
+    return (await handleAuth(request, env)) ?? (await handleApi(request, env)) ?? env.ASSETS.fetch(request);
   },
 };
 
@@ -86,7 +95,8 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 // ---------------------------------------------------------------------------------------------
-// /authorize: one person, one password. GET shows the page, POST checks the password.
+// /authorize: connect a client (Claude) to the signed-in user's deck.
+// GET shows who is signed in (or a "Continue with Google" button); POST approves or cancels.
 
 async function authorize(request: Request, env: Env): Promise<Response> {
   const oauth = env.OAUTH_PROVIDER;
@@ -95,7 +105,14 @@ async function authorize(request: Request, env: Env): Promise<Response> {
       const authRequest = await oauth.parseAuthRequest(request);
       const details = await oauth.describeConsent(authRequest);
       const consent = await oauth.beginConsent(authRequest);
-      return page(consentPage(details, consent.handle), 200, consent.headers);
+      const userId = await sessionUser(request, env.SESSION_SECRET);
+      const user = userId ? await getUser(env.DB, userId) : null;
+      const url = new URL(request.url);
+      const googleStart = env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+        ? `/auth/google/start?return=${encodeURIComponent(url.pathname + url.search)}`
+        : null;
+      const body = consentPage(details, consent.handle, { user, googleStart, password: Boolean(env.OWNER_PASSWORD) });
+      return page(body, 200, consent.headers);
     }
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
 
@@ -105,22 +122,33 @@ async function authorize(request: Request, env: Env): Promise<Response> {
       const denied = await oauth.denyConsent(request, handle);
       return new Response(null, { status: 302, headers: denied.headers });
     }
-    if (!(await allowAttempt(env.LOGIN_LIMITER, request, 'authorize'))) {
-      const headers = new Headers({ 'Retry-After': String(RETRY_AFTER_SECONDS) });
-      return page(passwordForm(handle, '<p class="warn">Too many attempts. Wait a minute and try again.</p>'), 429, headers);
+
+    let userId: UserId | null;
+    if (form.has('password')) {
+      // Owner password fallback.
+      if (!env.OWNER_PASSWORD) return page(message('Password sign-in is turned off. Continue with Google.'), 400);
+      if (!(await allowAttempt(env.LOGIN_LIMITER, request, 'authorize'))) {
+        const headers = new Headers({ 'Retry-After': String(RETRY_AFTER_SECONDS) });
+        return page(passwordForm(handle, '<p class="warn">Too many attempts. Wait a minute and try again.</p>'), 429, headers);
+      }
+      if (!(await passwordMatches(String(form.get('password') ?? ''), env.OWNER_PASSWORD))) {
+        // The handle is consumed only on approval, so the same form can be tried again.
+        await guessDelay();
+        return page(passwordForm(handle, '<p class="warn">Wrong password. Try again.</p>'), 401);
+      }
+      userId = OWNER_ID;
+    } else {
+      userId = await sessionUser(request, env.SESSION_SECRET);
+      if (!userId) return page(message('Your session expired. Go back to the app and connect again.'), 401);
     }
-    if (!(await passwordMatches(String(form.get('password') ?? ''), env.OWNER_PASSWORD))) {
-      // The handle is consumed only on approval, so the same form can be tried again.
-      await guessDelay();
-      return page(passwordForm(handle, '<p class="warn">Wrong password. Try again.</p>'), 401);
-    }
+
     const approved = await oauth.approveConsent(request, handle);
     const { redirectTo } = await oauth.completeAuthorization({
       request: approved.request,
-      userId: OWNER_ID,
+      userId,
       metadata: {},
       scope: approved.request.scope,
-      props: { userId: OWNER_ID } satisfies TokenProps,
+      props: { userId } satisfies TokenProps,
     });
     approved.headers.set('Location', redirectTo);
     return new Response(null, { status: 302, headers: approved.headers });
@@ -133,7 +161,6 @@ async function authorize(request: Request, env: Env): Promise<Response> {
     throw error;
   }
 }
-
 
 const escape = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
@@ -154,7 +181,11 @@ function message(text: string): string {
   return `<h1>Lacuna</h1><p>${escape(text)}</p>`;
 }
 
-function consentPage(details: ConsentDescription, handle: string): string {
+function consentPage(
+  details: ConsentDescription,
+  handle: string,
+  options: { user: UserRow | null; googleStart: string | null; password: boolean },
+): string {
   const name = escape(details.clientName);
   const origin = details.clientDomain
     ? `Published by <strong>${escape(details.clientDomain)}</strong>.`
@@ -162,12 +193,39 @@ function consentPage(details: ConsentDescription, handle: string): string {
   const loopback = details.redirectIsLoopback
     ? '<p class="warn">This sends access to an app on your computer. Continue only if you just started connecting from it.</p>'
     : '';
-  return `
+  const intro = `
 <h1>Connect ${name}?</h1>
 <p>${name} wants to read and change your Lacuna vocabulary deck. ${origin}
 Access will be sent to <strong>${escape(details.redirectHost)}</strong>.</p>
-${loopback}
-${passwordForm(handle)}`;
+${loopback}`;
+
+  const { user, googleStart, password } = options;
+  if (user) {
+    const who = escape(user.email ?? user.name ?? 'your account');
+    return `${intro}
+<p class="account">Signed in as <strong>${who}</strong>.${
+      googleStart ? ` <a href="${escape(googleStart)}">Use another Google account</a>` : ''
+    }</p>
+<form method="post" action="/authorize">
+  <input type="hidden" name="handle" value="${escape(handle)}">
+  <div class="actions">
+    <button name="decision" value="approve" autofocus>Connect</button>
+    <button name="decision" value="deny" class="secondary">Cancel</button>
+  </div>
+</form>`;
+  }
+
+  const google = googleStart
+    ? `<p><a class="button" href="${escape(googleStart)}">Continue with Google</a></p>`
+    : '';
+  const fallback = password
+    ? `<details${googleStart ? '' : ' open'}><summary>Owner password</summary>${passwordForm(handle)}</details>`
+    : '';
+  const cancel = `<form method="post" action="/authorize" class="cancel">
+  <input type="hidden" name="handle" value="${escape(handle)}">
+  <button name="decision" value="deny" class="secondary">Cancel</button>
+</form>`;
+  return `${intro}${google}${fallback}${cancel}`;
 }
 
 function passwordForm(handle: string, notice = ''): string {
@@ -196,5 +254,10 @@ function layout(body: string): string {
   button { padding: .7rem 1.2rem; font-size: 1rem; border-radius: .5rem; border: 0; background: #2563eb; color: white; cursor: pointer; }
   button.secondary { background: transparent; color: inherit; border: 1px solid #8888; }
   .warn { padding: .75rem; border-radius: .5rem; background: #f59e0b22; }
+  a.button { display: inline-block; padding: .7rem 1.2rem; border-radius: .5rem; background: #2563eb; color: white; text-decoration: none; font-weight: 500; }
+  .account a { margin-left: .25rem; }
+  details { margin: 1rem 0; }
+  summary { cursor: pointer; color: #888; }
+  form.cancel { margin-top: 1.5rem; }
 </style></head><body>${body}</body></html>`;
 }

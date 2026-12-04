@@ -1,12 +1,17 @@
-import type { WordFilter } from '../shared/types';
+import type { AuthOptions, MeResponse, WordFilter } from '../shared/types';
 import { Deck, OWNER_ID } from './deck';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
-import { clearedCookie, guessDelay, passwordMatches, sessionCookie, sessionUser } from './session';
+import { clearedSessionCookie, guessDelay, passwordMatches, sessionCookie, sessionUser } from './session';
+import { getUser } from './users';
 
 interface ApiEnv {
   DB: D1Database;
-  OWNER_PASSWORD: string;
+  SESSION_SECRET: string;
   LOGIN_LIMITER: RateLimit;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  /** Optional fallback that signs in the owner; unset it to allow Google sign-in only. */
+  OWNER_PASSWORD?: string;
 }
 
 /** JSON API for the React dashboard. Returns null for paths outside /api. */
@@ -17,7 +22,12 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
 
   if (request.method === 'POST' && !sameOrigin(request)) return json({ error: 'forbidden' }, 403);
 
+  if (route === 'GET /api/auth') {
+    return json({ google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), password: Boolean(env.OWNER_PASSWORD) } satisfies AuthOptions);
+  }
+
   if (route === 'POST /api/login') {
+    if (!env.OWNER_PASSWORD) return json({ error: 'password_login_disabled' }, 404);
     if (!(await allowAttempt(env.LOGIN_LIMITER, request, 'login'))) {
       return json({ error: 'too_many_attempts' }, 429, { 'Retry-After': String(RETRY_AFTER_SECONDS) });
     }
@@ -26,18 +36,24 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
       await guessDelay();
       return json({ error: 'wrong_password' }, 401);
     }
-    // The password signs in the owner; Google sign-in (task 2.2) will sign in everyone else.
-    const cookie = await sessionCookie(request, env.OWNER_PASSWORD, OWNER_ID);
+    // The password signs in the owner only; everyone else signs in with Google.
+    const cookie = await sessionCookie(request, env.SESSION_SECRET, OWNER_ID);
     return new Response(null, { status: 204, headers: { 'Set-Cookie': cookie } });
   }
 
   if (route === 'POST /api/logout') {
-    return new Response(null, { status: 204, headers: { 'Set-Cookie': clearedCookie(request) } });
+    return new Response(null, { status: 204, headers: { 'Set-Cookie': clearedSessionCookie(request) } });
   }
 
-  const userId = await sessionUser(request, env.OWNER_PASSWORD);
+  const userId = await sessionUser(request, env.SESSION_SECRET);
   if (!userId) return json({ error: 'unauthorized' }, 401);
   const deck = new Deck(env.DB, userId);
+
+  if (route === 'GET /api/me') {
+    const user = await getUser(env.DB, userId);
+    if (!user) return json({ error: 'unauthorized' }, 401); // the account was deleted
+    return json({ id: user.id, email: user.email, name: user.name } satisfies MeResponse);
+  }
 
   if (route === 'GET /api/stats') return json(await deck.dashboardStats());
   if (route === 'GET /api/words') {

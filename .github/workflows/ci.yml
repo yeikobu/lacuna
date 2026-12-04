@@ -52,6 +52,7 @@ jobs:
       - name: Start the local server (Vite + Worker in workerd)
         run: |
           echo 'OWNER_PASSWORD="ci-only-password-123"' > .dev.vars
+          echo "SESSION_SECRET=\"$(openssl rand -hex 32)\"" >> .dev.vars
           pnpm dev --port 5173 --strictPort > dev.log 2>&1 &
           for i in $(seq 1 60); do
             curl -sf http://localhost:5173/ > /dev/null && exit 0
