@@ -40,7 +40,11 @@ export function Login({ onSignedIn }: { onSignedIn: () => Promise<boolean> }) {
 
   return (
     <main className="narrow">
-      <h1>Lacuna</h1>
+      <h1>
+        <a href="/" className="home-link">
+          Lacuna
+        </a>
+      </h1>
       <p className="sub">Entra para ver tu progreso.</p>
       {error && (
         <p className="notice" role="alert">
@@ -48,7 +52,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => Promise<boolean> }) {
         </p>
       )}
       {options?.google && (
-        <a className="google-button" href="/auth/google/start?return=/">
+        <a className="google-button" href="/auth/google/start?return=/app/">
           <GoogleMark />
           Continuar con Google
         </a>

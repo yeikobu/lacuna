@@ -10,11 +10,12 @@
     { "pattern": "lacuna-app.com", "custom_domain": true },
     { "pattern": "www.lacuna-app.com", "custom_domain": true }
   ],
-  // The React app (built by Vite) is static assets. Every request reaches the Worker first, so it
-  // can redirect www and route /mcp, /api, OAuth; anything else it hands to ASSETS.
+  // The pages (built by Vite) are static assets: the landing at /, the dashboard at /app/ and 404.html.
+  // Every request reaches the Worker first, so it can redirect www and route /mcp, /api, OAuth; anything
+  // else it hands to ASSETS.
   "assets": {
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
+    "not_found_handling": "404-page",
     "run_worker_first": true
   },
   "compatibility_date": "2026-11-30",

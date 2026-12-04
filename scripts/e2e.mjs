@@ -262,6 +262,21 @@ step('delete_word removes it; missing ids reported as errors');
     assert.equal(after.settings.level, 'intermediate');
   }
   step(`settings: /api/me answers; bad values and other sites refused${isLocal ? '; saving works' : ''}`);
+
+  // Pages (task 4.3): the landing for visitors, the dashboard at /app/, a real 404, and the home page
+  // sending someone signed in straight to their dashboard.
+  const page = (path, headers = {}) => fetch(`${BASE}${path}`, { headers, redirect: 'manual' });
+  const landing = await page('/');
+  assert.equal(landing.status, 200);
+  assert.match(await landing.text(), /Empieza gratis/);
+  const app = await page('/app/');
+  assert.equal(app.status, 200);
+  assert.match(await app.text(), /<div id="root">/);
+  assert.equal((await page('/no-such-page')).status, 404);
+  const home = await page('/', { Cookie: session });
+  assert.equal(home.status, 302);
+  assert.equal(home.headers.get('Location'), '/app/');
+  step('pages: landing at /, dashboard at /app/, 404 for unknown paths, signed-in home → /app/');
 }
 
 // 8. Password attempts are limited per IP (5 a minute), separately for the dashboard and /authorize,

@@ -61,7 +61,11 @@ const site = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/authorize') return authorize(request, env);
-    // Everything that isn't sign-in or the API is the React app (unknown paths get index.html).
+    // Someone already signed in who opens the home page goes straight to their dashboard.
+    if (url.pathname === '/' && (await sessionUser(request, env.SESSION_SECRET))) {
+      return new Response(null, { status: 302, headers: { Location: '/app/', 'Cache-Control': 'no-store' } });
+    }
+    // Everything that isn't sign-in or the API is a page: the landing (/), the dashboard (/app/), or 404.html.
     return (await handleAuth(request, env)) ?? (await handleApi(request, env)) ?? env.ASSETS.fetch(request);
   },
 };

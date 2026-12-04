@@ -1,0 +1,28 @@
+/* Palette: chart roles from the dataviz reference palette (light + dark selected separately).
+   Word stages use an ordinal blue ramp (validated: light 250/450/650, dark 600/400/200). */
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --accent: #2370cd; --accent-ink: #ffffff;
+  --s-ok: #257de0; --s-fail: #f47230;
+  --st-new: #84b9f3; --st-new-ink: #0b0b0b;
+  --st-learning: #257de0; --st-learning-ink: #ffffff;
+  --st-review: #0f4a96; --st-review-ink: #ffffff;
+  --st-suspended: #c2c2c2;
+  --wash: rgba(11,11,11,0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --accent: #338ced; --accent-ink: #ffffff;
+    --s-ok: #338ced; --s-fail: #e76624;
+    --st-new: #1757ac; --st-new-ink: #ffffff;
+    --st-learning: #338ced; --st-learning-ink: #ffffff;
+    --st-review: #9dc8f7; --st-review-ink: #0b0b0b;
+    --st-suspended: #474747;
+    --wash: rgba(255,255,255,0.05);
+  }
+}

@@ -30,11 +30,14 @@ and bring them back in later voice conversations.
 The server also sends Claude usage instructions (see `INSTRUCTIONS` in `src/mcp.ts`), so it knows how to
 weave the words into conversation and when to capture new ones.
 
-## Dashboard
+## Pages
 
-The home page (`/`) is a React dashboard, after signing in with Google: totals, words due, reviews per day,
-upcoming reviews, the words you forget most, and a searchable list of everything saved. Day buckets use
-the browser's timezone.
+- `/` is the landing page: plain HTML and CSS (`index.html`, `src/landing/`), readable without JavaScript.
+  Someone already signed in who opens it is sent to `/app/`.
+- `/app/` is the React dashboard, after signing in with Google: totals, words due, reviews per day, upcoming
+  reviews, the words you forget most, a searchable list of everything saved, and Settings. Day buckets use
+  the browser's timezone.
+- Any other unknown path gets `404.html`.
 
 ## Project layout
 
