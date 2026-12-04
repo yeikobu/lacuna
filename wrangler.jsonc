@@ -37,6 +37,36 @@
       "binding": "OAUTH_KV",
       "id": "ba9e94f06ef741928a777a9614bc0525"
     }
-  ]
+  ],
   // Secret (not in this file): OWNER_PASSWORD. Locally it lives in .dev.vars.
+
+  "env": {
+    // Staging: its own Worker, domain, database, KV and rate-limit counters, so it can be connected to
+    // Claude and tested without touching production. Build with CLOUDFLARE_ENV=staging (see package.json).
+    // Bindings and routes are not inherited from the top level, so each is declared again here.
+    "staging": {
+      "name": "lacuna-staging",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "staging.lacuna-app.com", "custom_domain": true }],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "lacuna-staging",
+          "database_id": "26501c2c-91f4-45be-8438-c04f451bc1b0",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "ratelimits": [
+        { "name": "LOGIN_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "OAUTH_KV",
+          "id": "d78346a392254f2283f159abe422359b"
+        }
+      ]
+      // Secret: OWNER_PASSWORD, set with `pnpm wrangler secret put OWNER_PASSWORD --name lacuna-staging`.
+    }
+  }
 }

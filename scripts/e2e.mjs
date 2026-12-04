@@ -11,8 +11,11 @@ const PASSWORD = process.env.OWNER_PASSWORD ?? 'local-dev-password-123';
 const REDIRECT = 'https://claude.ai/api/mcp/auth_callback';
 const b64url = (buf) => buf.toString('base64url');
 const step = (name) => console.log(`✓ ${name}`);
-// Password attempts are rate limited per IP. Locally, each run gets its own test IP so reruns don't
-// share counters; in production Cloudflare overwrites this header with the real IP.
+// Password attempts are rate limited per IP. Locally, each run sends its own fake client IP so reruns
+// don't share counters. Against a real Cloudflare domain that header is refused (403), so remote runs
+// send none and every attempt counts against your real IP.
+const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(BASE).hostname);
+const ipHeader = (ip) => (isLocal ? { 'CF-Connecting-IP': ip } : {});
 const runIp = `198.51.100.${Math.floor(Math.random() * 254) + 1}`;
 
 // 1. Unauthenticated MCP call → 401 pointing at the protected resource metadata.
@@ -71,7 +74,7 @@ const submit = (password) =>
   fetch(`${BASE}/authorize`, {
     method: 'POST',
     redirect: 'manual',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Cookie: cookies, 'CF-Connecting-IP': runIp },
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Cookie: cookies, ...ipHeader(runIp) },
     body: new URLSearchParams({ handle, password, decision: 'approve' }),
   });
 
@@ -201,8 +204,8 @@ step('delete_word removes it; missing ids reported as errors');
 // 7. Password attempts are limited per IP (5 a minute), separately for the dashboard and /authorize,
 // and the limit never touches MCP calls. Cloudflare's limiter counts in time windows and is approximate
 // by design, so a run that straddles a window boundary is limited a little later than the 6th attempt.
-// A second test IP keeps these attempts apart from the flow above; in production Cloudflare overwrites
-// CF-Connecting-IP, so this section counts against your real IP and locks it out for a minute.
+// Locally a second fake IP keeps these attempts apart from the flow above. Remotely this section counts
+// against your real IP and locks it out of both password pages for a minute; wait before rerunning.
 const testIp = `203.0.113.${Math.floor(Math.random() * 254) + 1}`;
 async function attemptsUntilLimited(attempt) {
   for (let i = 1; i <= 12; i++) {
@@ -219,7 +222,7 @@ async function attemptsUntilLimited(attempt) {
 const loginLimitedAt = await attemptsUntilLimited(() =>
   fetch(`${BASE}/api/login`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Origin: BASE, 'CF-Connecting-IP': testIp },
+    headers: { 'Content-Type': 'application/json', Origin: BASE, ...ipHeader(testIp) },
     body: JSON.stringify({ password: 'wrong-password' }),
   }),
 );
@@ -228,13 +231,13 @@ step(`dashboard login: 429 with Retry-After at attempt ${loginLimitedAt}`);
 
 const limited = await fetch(`${BASE}/api/login`, {
   method: 'POST',
-  headers: { 'Content-Type': 'application/json', Origin: BASE, 'CF-Connecting-IP': testIp },
+  headers: { 'Content-Type': 'application/json', Origin: BASE, ...ipHeader(testIp) },
   body: JSON.stringify({ password: PASSWORD }),
 });
 assert.equal(limited.status, 429);
 step('while limited, even the right password is refused');
 
-res = await fetch(authUrl, { headers: { 'CF-Connecting-IP': testIp } });
+res = await fetch(authUrl, { headers: ipHeader(testIp) });
 assert.equal(res.status, 200);
 const cookies2 = res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
 const handle2 = /name="handle" value="([^"]+)"/.exec(await res.text())?.[1];
@@ -242,12 +245,14 @@ const authorizeLimitedAt = await attemptsUntilLimited(() =>
   fetch(`${BASE}/authorize`, {
     method: 'POST',
     redirect: 'manual',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Cookie: cookies2, 'CF-Connecting-IP': testIp },
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Cookie: cookies2, ...ipHeader(testIp) },
     body: new URLSearchParams({ handle: handle2, password: 'wrong-password', decision: 'approve' }),
   }),
 );
 // Attempt 1 here must be a 401 although this IP is limited on the dashboard: separate counters.
-assert.ok(authorizeLimitedAt >= 6, `limited too early, at attempt ${authorizeLimitedAt}`);
+// Remotely the flow above already spent 2 attempts on this IP's /authorize counter.
+const authorizeMinimum = isLocal ? 6 : 4;
+assert.ok(authorizeLimitedAt >= authorizeMinimum, `limited too early, at attempt ${authorizeLimitedAt}`);
 step(`authorize page: its own counter, 429 at attempt ${authorizeLimitedAt}`);
 
 const stillWorks = await rpc('tools/list', {});

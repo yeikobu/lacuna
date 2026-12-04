@@ -11,9 +11,11 @@
   "scripts": {
     "dev": "vite",
     "deploy": "vite build && wrangler deploy",
+    "deploy:staging": "CLOUDFLARE_ENV=staging vite build && wrangler deploy",
     "typecheck": "tsc --noEmit -p tsconfig.worker.json && tsc --noEmit -p tsconfig.client.json",
     "db:migrate:local": "wrangler d1 migrations apply vocab --local",
     "db:migrate:remote": "wrangler d1 migrations apply vocab --remote",
+    "db:migrate:staging": "wrangler d1 migrations apply lacuna-staging --remote --env staging",
     "test:e2e": "node scripts/e2e.mjs",
     "build": "vite build",
     "preview": "vite preview"

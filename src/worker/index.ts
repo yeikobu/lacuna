@@ -131,7 +131,12 @@ const escape = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.
 function page(body: string, status: number, headers = new Headers()): Response {
   headers.set('Content-Type', 'text/html; charset=utf-8');
   headers.set('X-Frame-Options', 'DENY');
-  headers.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'");
+  // form-action also governs where a submitted form may be redirected: approving sends the browser back to
+  // the client's redirect URI (https://claude.ai/..., or a local app on localhost), so allow those targets.
+  headers.set(
+    'Content-Security-Policy',
+    "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https: http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'",
+  );
   headers.set('Cache-Control', 'no-store');
   return new Response(layout(body), { status, headers });
 }

@@ -68,7 +68,7 @@ pnpm db:migrate:remote
 ```
 
 ```bash
-pnpm wrangler secret put OWNER_PASSWORD
+pnpm wrangler secret put OWNER_PASSWORD --name lacuna
 ```
 
 Use a long random password (a password manager can generate one); it's the only thing protecting your deck.
@@ -80,6 +80,31 @@ pnpm run deploy
 This builds the React app and the Worker with Vite, then deploys both. The official instance is the
 `lacuna` Worker on `lacuna-app.com` (`routes` in `wrangler.jsonc`). To run your own, put your domain in
 `routes`, or replace `routes` with `"workers_dev": true` to get a `lacuna.<your-subdomain>.workers.dev` URL.
+
+Always pass `--name lacuna` (or `--name lacuna-staging`) to one-off `wrangler` commands such as `secret put`:
+after a build, plain `wrangler` commands follow the last build's configuration, which may be staging.
+
+## Staging
+
+`staging.lacuna-app.com` is a separate Worker, `lacuna-staging`, with its own D1 database
+(`lacuna-staging`), OAuth KV and rate-limit counters (`env.staging` in `wrangler.jsonc`). Use it to try
+changes with Claude, voice mode included, without touching production data. Add it in Claude as its own
+connector: `https://staging.lacuna-app.com/mcp`.
+
+```bash
+pnpm db:migrate:staging
+```
+
+```bash
+pnpm run deploy:staging
+```
+
+Its password lives in the git-ignored `.staging.vars` (`OWNER_PASSWORD="..."`); set it on the Worker with
+`pnpm wrangler secret put OWNER_PASSWORD --name lacuna-staging`. To run the end-to-end check against staging:
+
+```bash
+set -a; . ./.staging.vars; set +a; BASE_URL=https://staging.lacuna-app.com pnpm test:e2e
+```
 
 ## Connect it to Claude
 
