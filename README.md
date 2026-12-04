@@ -108,6 +108,35 @@ Its password lives in the git-ignored `.staging.vars` (`OWNER_PASSWORD="..."`); 
 set -a; . ./.staging.vars; set +a; BASE_URL=https://staging.lacuna-app.com pnpm test:e2e
 ```
 
+## Backups and restore
+
+**Time Travel** (built into D1, nothing to set up) can put a database back to any minute of the last
+7 days on the Workers Free plan, or 30 days on Workers Paid. A restore is reversible: it prints the
+bookmark to go back to. Try it on staging first.
+
+```bash
+pnpm wrangler d1 time-travel info vocab --timestamp 2026-12-04T06:00:00Z
+```
+
+```bash
+pnpm wrangler d1 time-travel restore vocab --bookmark <bookmark from the command above>
+```
+
+Use `lacuna-staging --env staging` instead of `vocab` for staging. Restoring cancels in-flight queries.
+
+**File backups** cover longer than Time Travel. This exports the production database to
+`backups/lacuna-<date>.sql` (git-ignored: it holds personal data):
+
+```bash
+pnpm db:backup
+```
+
+To load an export into a database, empty or new:
+
+```bash
+pnpm wrangler d1 execute vocab --remote --file backups/lacuna-<date>.sql
+```
+
 ## Connect it to Claude
 
 1. In claude.ai (web or desktop): **Settings → Connectors → Add custom connector** (in newer apps: **Plugins → Add → Custom connector**).

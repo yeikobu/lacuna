@@ -16,6 +16,7 @@
     "db:migrate:local": "wrangler d1 migrations apply vocab --local",
     "db:migrate:remote": "wrangler d1 migrations apply vocab --remote",
     "db:migrate:staging": "wrangler d1 migrations apply lacuna-staging --remote --env staging",
+    "db:backup": "mkdir -p backups && wrangler d1 export vocab --remote --output \"backups/lacuna-$(date -u +%Y-%m-%dT%H%MZ).sql\"",
     "test:e2e": "node scripts/e2e.mjs",
     "build": "vite build",
     "preview": "vite preview"
