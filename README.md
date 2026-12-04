@@ -2,15 +2,18 @@
 
 [![CI](https://github.com/yeikobu/lacuna/actions/workflows/ci.yml/badge.svg)](https://github.com/yeikobu/lacuna/actions/workflows/ci.yml)
 
-Fill the gaps in your spoken vocabulary. Lacuna is a personal vocabulary deck with FSRS spaced repetition, exposed as a remote MCP server so Claude can
-collect the words you're missing while you talk, and bring them back in later voice conversations.
+Fill the gaps in your spoken vocabulary. Lacuna gives everyone their own vocabulary deck with FSRS spaced
+repetition, exposed as a remote MCP server so Claude can collect the words you're missing while you talk,
+and bring them back in later voice conversations.
 
 - **Runtime:** one Cloudflare Worker (free plan is enough).
-- **Data:** Cloudflare D1 (SQLite): `words` and `reviews`.
+- **Data:** Cloudflare D1 (SQLite): `users`, and their `words` and `reviews`.
 - **Scheduling:** [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs), FSRS-7, 90% target retention.
 - **MCP:** official TypeScript SDK v2, stateless Streamable HTTP at `/mcp`.
-- **Auth:** OAuth 2.1 (`@cloudflare/workers-oauth-provider`) with dynamic client registration, so it can be
-  added as a **custom connector in claude.ai**. The authorize page asks for one password: yours.
+- **Accounts:** sign in with Google (OpenID Connect). Each Google account is a Lacuna user with its own deck.
+- **Auth for Claude:** OAuth 2.1 (`@cloudflare/workers-oauth-provider`) with dynamic client registration, so it
+  can be added as a **custom connector in claude.ai**. Connecting asks you to sign in with Google, and the
+  connection only ever sees your deck.
 
 ## Tools
 
@@ -29,7 +32,7 @@ weave the words into conversation and when to capture new ones.
 
 ## Dashboard
 
-The home page (`/`) is a React dashboard behind the same password: totals, words due, reviews per day,
+The home page (`/`) is a React dashboard, after signing in with Google: totals, words due, reviews per day,
 upcoming reviews, the words you forget most, and a searchable list of everything saved. Day buckets use
 the browser's timezone.
 
@@ -70,11 +73,21 @@ Copy the two ids those commands print into `wrangler.jsonc` (`database_id` and t
 pnpm db:migrate:remote
 ```
 
+Sign-in needs a Google OAuth client (Google Cloud Console → Google Auth Platform → Clients → Web
+application) with `https://<your domain>/auth/google/callback` as an authorized redirect URI. Put its client
+id in `vars.GOOGLE_CLIENT_ID` in `wrangler.jsonc`, then set the secrets:
+
 ```bash
-pnpm wrangler secret put OWNER_PASSWORD --name lacuna
+pnpm wrangler secret put GOOGLE_CLIENT_SECRET --name lacuna
 ```
 
-Use a long random password (a password manager can generate one); it's the only thing protecting your deck.
+```bash
+openssl rand -hex 32 | pnpm wrangler secret put SESSION_SECRET --name lacuna
+```
+
+Optionally, `OWNER_EMAIL` (the first Google sign-in with that email takes over the deck from before
+accounts existed) and `OWNER_PASSWORD` (a password fallback that signs in that owner; production runs
+without it).
 
 ```bash
 pnpm run deploy
@@ -142,7 +155,8 @@ pnpm wrangler d1 execute vocab --remote --file backups/lacuna-<date>.sql
 
 1. In claude.ai (web or desktop): **Settings → Connectors → Add custom connector** (in newer apps: **Plugins → Add → Custom connector**).
 2. URL: `https://lacuna-app.com/mcp` (or your own domain followed by `/mcp`). Leave the OAuth fields empty.
-3. Click **Connect**: a page asks for your password. Enter it and press **Connect**.
+3. Click **Connect**: a Lacuna page asks you to **Continue with Google** (or shows the account you're signed
+   in with). Press **Connect**.
 4. Open the mobile app, start a chat with the connector enabled and try voice mode.
 
 **First test (voice, phone):** say *"What words do I have to practise?"*. If Claude calls
@@ -170,8 +184,11 @@ pnpm install
 pnpm db:migrate:local
 ```
 
-Create `.dev.vars` with `OWNER_PASSWORD="local-dev-password-123"` (git-ignored), then start Vite, which also
-runs the Worker in workerd with local D1 and KV, at http://localhost:5173:
+Create `.dev.vars` (git-ignored) with `SESSION_SECRET="<32+ random characters>"` and
+`OWNER_PASSWORD="local-dev-password-123"` (the e2e check signs in with it). For Google sign-in locally, add
+`GOOGLE_CLIENT_ID` of the dev client and run `sh scripts/set-dev-google.sh`, which stores its secret and
+`OWNER_EMAIL`. Then start Vite, which also runs the Worker in workerd with local D1 and KV, at
+http://localhost:5173:
 
 ```bash
 pnpm dev
@@ -204,10 +221,14 @@ pages for a minute).
 
 ## Security notes
 
-- One user. Anyone with the password can connect a client, so make it long and random.
+- Accounts come from Google; Lacuna stores no passwords. Every query on words and reviews is scoped to the
+  signed-in user (`src/worker/deck.ts`), and `pnpm test` checks that no user can reach another's deck.
+- While the Google app is in "Testing", only the test users added in Google Cloud can sign in.
+- Sessions are signed cookies (HMAC with `SESSION_SECRET`), 30 days; the Google sign-in uses PKCE, state and
+  nonce, and only ever returns to a path on the same site.
 - Tokens, codes and client secrets are stored only as hashes in KV; access tokens refresh while in use and
   the grant expires after 90 idle days.
-- Password attempts are rate limited per IP: 5 a minute on the dashboard login and 5 a minute on the
+- Where the owner password fallback is on (local, staging), attempts are rate limited per IP: 5 a minute on the dashboard login and 5 a minute on the
   connector's authorize page (Cloudflare's rate limiting binding, `LOGIN_LIMITER`). Wrong passwords also
   wait 1.5 s before answering. MCP calls are not limited. Cloudflare's limiter is approximate and applies
   with a short delay, so a quick burst can get a few more tries before it blocks; sustained guessing is blocked.
