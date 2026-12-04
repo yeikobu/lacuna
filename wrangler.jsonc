@@ -1,11 +1,21 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "vocab-mcp",
+  "name": "lacuna",
   "main": "src/worker/index.ts",
-  // The React app (built by Vite) is served as static assets; these paths reach the Worker first.
+  // Served only on the custom domains below: lacuna-app.com (web, panel, API and /mcp) and
+  // www.lacuna-app.com, which the Worker redirects to the apex. No workers.dev URL.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "lacuna-app.com", "custom_domain": true },
+    { "pattern": "www.lacuna-app.com", "custom_domain": true }
+  ],
+  // The React app (built by Vite) is static assets. Every request reaches the Worker first, so it
+  // can redirect www and route /mcp, /api, OAuth; anything else it hands to ASSETS.
   "assets": {
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/mcp", "/mcp/*", "/api/*", "/authorize", "/token", "/register", "/.well-known/*"]
+    "run_worker_first": true
   },
   "compatibility_date": "2026-11-30",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -28,5 +38,5 @@
       "id": "ba9e94f06ef741928a777a9614bc0525"
     }
   ]
-  // Secrets (not in this file): OWNER_PASSWORD, CONSENT_SECRET. Locally they live in .dev.vars.
+  // Secret (not in this file): OWNER_PASSWORD. Locally it lives in .dev.vars.
 }

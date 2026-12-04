@@ -41,8 +41,9 @@ the browser's timezone.
 | `migrations` | D1 schema |
 | `scripts/e2e.mjs` | End-to-end check of the OAuth flow and every MCP tool |
 
-`/mcp`, `/api/*`, `/authorize`, `/token`, `/register` and `/.well-known/*` reach the Worker; every other path
-is served by the React app (see `assets` in `wrangler.jsonc`).
+Every request reaches the Worker first (`run_worker_first` in `wrangler.jsonc`): it redirects
+`www.lacuna-app.com` to `lacuna-app.com`, handles `/mcp`, `/api/*` and the OAuth routes (`/authorize`, `/token`,
+`/register`, `/.well-known/*`), and hands every other path to the React app (`ASSETS`).
 
 ## Deploy
 
@@ -76,12 +77,14 @@ Use a long random password (a password manager can generate one); it's the only 
 pnpm run deploy
 ```
 
-This builds the React app and the Worker with Vite, then deploys both. The deploy prints your URL, e.g. `https://vocab-mcp.<your-subdomain>.workers.dev` (the Worker keeps its original name, `vocab-mcp`, set in `wrangler.jsonc`).
+This builds the React app and the Worker with Vite, then deploys both. The official instance is the
+`lacuna` Worker on `lacuna-app.com` (`routes` in `wrangler.jsonc`). To run your own, put your domain in
+`routes`, or replace `routes` with `"workers_dev": true` to get a `lacuna.<your-subdomain>.workers.dev` URL.
 
 ## Connect it to Claude
 
 1. In claude.ai (web or desktop): **Settings → Connectors → Add custom connector** (in newer apps: **Plugins → Add → Custom connector**).
-2. URL: `https://vocab-mcp.<your-subdomain>.workers.dev/mcp`. Leave the OAuth fields empty.
+2. URL: `https://lacuna-app.com/mcp` (or your own domain followed by `/mcp`). Leave the OAuth fields empty.
 3. Click **Connect**: a page asks for your password. Enter it and press **Connect**.
 4. Open the mobile app, start a chat with the connector enabled and try voice mode.
 

@@ -19,7 +19,12 @@ export interface Env {
   OWNER_PASSWORD: string;
   /** Password attempts per IP: see wrangler.jsonc. */
   LOGIN_LIMITER: RateLimit;
+  /** The built React app. */
+  ASSETS: Fetcher;
 }
+
+/** The one public origin; www.lacuna-app.com redirects here. */
+const CANONICAL_HOST = 'lacuna-app.com';
 
 const OWNER = 'owner';
 
@@ -34,8 +39,8 @@ const site = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/authorize') return authorize(request, env);
-    // Everything else (the React app) is served from static assets before the Worker runs.
-    return (await handleApi(request, env)) ?? new Response('Not found', { status: 404 });
+    // Everything that isn't the API is the React app (unknown paths get index.html).
+    return (await handleApi(request, env)) ?? env.ASSETS.fetch(request);
   },
 };
 
@@ -61,8 +66,13 @@ function providerFor(origin: string): OAuthProvider<Env> {
 }
 
 export default {
-  fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    return providerFor(new URL(request.url).origin).fetch(request, env, ctx);
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.hostname === `www.${CANONICAL_HOST}`) {
+      url.hostname = CANONICAL_HOST;
+      return Response.redirect(url.toString(), 301); // keeps path and query
+    }
+    return providerFor(url.origin).fetch(request, env, ctx);
   },
 } satisfies ExportedHandler<Env>;
 
