@@ -158,8 +158,12 @@ h3 { font-size: 19px; font-weight: 650; margin-bottom: 8px; }
 .closing { text-align: center; padding: 72px 0 104px; }
 .closing h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; margin: 0 auto 28px; max-width: 16em; }
 
-.footer { border-top: 1px solid var(--border); padding-top: 24px; padding-bottom: 48px; color: var(--ink-2); font-size: 14px; }
-.footer p { margin: 4px 0; }
+/* The line sits on the content's edges (inside the gutter), like the section lines above it. */
+.footer { color: var(--ink-2); font-size: 14px; text-align: center; }
+.footer-inner { border-top: 1px solid var(--border); padding: 28px 0 48px; }
+.footer p { margin: 4px auto; max-width: none; text-wrap: balance; }
+.footer .footer-note { font-size: 13px; }
+.footer p > span { white-space: nowrap; }
 
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; gap: 48px; padding-top: 16px; }
