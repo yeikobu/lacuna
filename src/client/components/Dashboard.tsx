@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
-import type { MeResponse, StatsResponse } from '../../shared/types';
-import { api } from '../api';
+import { useMemo, useState } from 'react';
+import type { MeResponse, StatsResponse, UserSettings } from '../../shared/types';
 import { addDays, DAY, plural, startOfDay } from '../lib/days';
 import { ChartTable, ColumnChart, type Column, type Series } from './ColumnChart';
 import { StatusBar } from './StatusBar';
 import { TooltipProvider } from './Tooltip';
+import { SettingsForm } from './SettingsForm';
 import { WordList } from './WordList';
 
 const REVIEW_SERIES: Series[] = [
@@ -14,19 +14,16 @@ const REVIEW_SERIES: Series[] = [
 const UPCOMING_SERIES: Series[] = [{ key: 'due', label: 'Palabras', className: 's-ok' }];
 
 interface Props {
+  me: MeResponse;
   stats: StatsResponse;
   onLogout: () => void;
   onUnauthorized: () => void;
+  onSettingsSaved: (settings: UserSettings) => void;
 }
 
-export function Dashboard({ stats, onLogout, onUnauthorized }: Props) {
+export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved }: Props) {
   const derived = useMemo(() => derive(stats), [stats]);
-  const [me, setMe] = useState<MeResponse | null>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    api.me(controller.signal).then(setMe).catch(() => {});
-    return () => controller.abort();
-  }, []);
+  const [editingSettings, setEditingSettings] = useState(false);
   const { counts } = stats;
 
   return (
@@ -35,12 +32,31 @@ export function Dashboard({ stats, onLogout, onUnauthorized }: Props) {
         <header className="top">
           <h1>Lacuna</h1>
           <div className="account">
-            {me && <span className="muted">{me.email ?? 'Administrador'}</span>}
+            <span className="muted">{me.email ?? 'Administrador'}</span>
+            <button className="link" onClick={() => setEditingSettings((v) => !v)} aria-expanded={editingSettings}>
+              Ajustes
+            </button>
             <button className="link" onClick={onLogout}>
               Cerrar sesión
             </button>
           </div>
         </header>
+
+        {editingSettings && (
+          <section className="card" aria-label="Ajustes">
+            <h2>Ajustes</h2>
+            <SettingsForm
+              initial={me.settings}
+              submitLabel="Guardar"
+              onSaved={(settings) => {
+                onSettingsSaved(settings);
+                setEditingSettings(false);
+              }}
+              onCancel={() => setEditingSettings(false)}
+              onUnauthorized={onUnauthorized}
+            />
+          </section>
+        )}
 
         <section className="hero" aria-label="Resumen">
           <div className="hero-figure">

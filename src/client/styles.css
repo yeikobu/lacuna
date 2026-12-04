@@ -125,3 +125,20 @@ button:disabled { opacity: .6; cursor: default; }
 .password-login { margin-top: 20px; font-size: 13px; color: var(--ink-2); }
 .password-login summary { cursor: pointer; }
 .top .account { display: flex; align-items: center; gap: 14px; font-size: 13px; }
+.welcome { max-width: 560px; margin: 8vh auto 0; }
+.welcome h1 { font-size: 26px; }
+.settings { display: flex; flex-direction: column; gap: 22px; margin-top: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.field-label { font-weight: 600; font-size: 14px; }
+.field-hint { color: var(--ink-2); font-size: 13px; }
+.field select { max-width: 320px; }
+.field input[type=range] { width: 100%; max-width: 420px; accent-color: var(--accent); }
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+@media (max-width: 560px) { .choices { grid-template-columns: 1fr; } }
+.choice { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); cursor: pointer; }
+.choice input { position: absolute; opacity: 0; pointer-events: none; }
+.choice.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.choice:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choice-title { font-weight: 600; }
+.choice-hint { color: var(--ink-2); font-size: 12px; line-height: 1.4; }
+.settings-actions { display: flex; align-items: center; gap: 16px; }

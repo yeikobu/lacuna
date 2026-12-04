@@ -197,8 +197,12 @@ assert.equal(again.word.id, id);
 step('add_word saves once, duplicates detected');
 
 let queue = await call('get_practice_words', { limit: 5, new_words: 10 });
-assert.ok(queue.new_words.some((w) => w.id === id));
-step('get_practice_words lists it as new');
+// New words come oldest first, at most as many as the owner's daily limit has left: the new one is listed
+// unless older new words already fill that.
+assert.equal(typeof queue.new_words_left_today, 'number');
+assert.ok(queue.new_words.length <= Math.min(10, queue.new_words_left_today));
+assert.ok(queue.new_words.some((w) => w.id === id) || queue.new_words.length === Math.min(10, queue.new_words_left_today));
+step(`get_practice_words: new words within the daily limit (${queue.new_words_left_today} left today)`);
 
 let review = await call('review_word', { id, rating: 1, mode: 'production', note: 'said "run off of"' });
 assert.match(review.next_review, /minute/);
@@ -224,7 +228,38 @@ assert.match((await call('delete_word', { id })).error, /No word/);
 assert.match((await call('review_word', { id, rating: 3 })).error, /No word/);
 step('delete_word removes it; missing ids reported as errors');
 
-// 7. Password attempts are limited per IP (5 a minute), separately for the dashboard and /authorize,
+// 7. Settings (task 4.1), through the dashboard API with a password session. Remotely nothing is changed:
+// only refused requests are sent there.
+{
+  const login = await fetch(`${BASE}/api/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: BASE, ...ipHeader(runIp) },
+    body: JSON.stringify({ password: PASSWORD }),
+  });
+  assert.ok(login.ok, `dashboard login: ${login.status}`);
+  const session = login.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  const me = await (await fetch(`${BASE}/api/me`, { headers: { Cookie: session } })).json();
+  assert.equal(typeof me.needsSetup, 'boolean');
+  assert.equal(me.settings.targetLanguage, 'en');
+  const put = (body, origin = BASE) =>
+    fetch(`${BASE}/api/settings`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Origin: origin, Cookie: session },
+      body: JSON.stringify(body),
+    });
+  assert.equal((await put({ nativeLanguage: 'es', level: 'expert', newPerDay: 5 })).status, 400);
+  assert.equal((await put({ nativeLanguage: 'es', level: 'beginner', newPerDay: 5 }, 'https://evil.example')).status, 403);
+  if (isLocal) {
+    const saved = await (await put({ nativeLanguage: 'es', level: 'intermediate', newPerDay: 7 })).json();
+    assert.equal(saved.newPerDay, 7);
+    const after = await (await fetch(`${BASE}/api/me`, { headers: { Cookie: session } })).json();
+    assert.equal(after.needsSetup, false);
+    assert.equal(after.settings.level, 'intermediate');
+  }
+  step(`settings: /api/me answers; bad values and other sites refused${isLocal ? '; saving works' : ''}`);
+}
+
+// 8. Password attempts are limited per IP (5 a minute), separately for the dashboard and /authorize,
 // and the limit never touches MCP calls. Cloudflare's limiter counts in time windows and is approximate
 // by design, so a run that straddles a window boundary is limited a little later than the 6th attempt.
 // Locally a second fake IP keeps these attempts apart from the flow above. Remotely this section counts
@@ -273,8 +308,13 @@ if (loginLimitedAt !== null) {
     headers: { 'Content-Type': 'application/json', Origin: BASE, ...ipHeader(testIp) },
     body: JSON.stringify({ password: PASSWORD }),
   });
-  assert.equal(limited.status, 429);
-  step('while limited, even the right password is refused');
+  if (isLocal) {
+    assert.equal(limited.status, 429);
+    step('while limited, even the right password is refused');
+  } else {
+    assert.ok([204, 429].includes(limited.status), `right password while limited: ${limited.status}`);
+    step(`right password while limited: ${limited.status === 429 ? 'refused' : "let through (the limiter's count is approximate)"}`);
+  }
 }
 
 res = await fetch(authUrl, { headers: ipHeader(testIp) });

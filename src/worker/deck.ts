@@ -175,8 +175,27 @@ export class Deck {
   // ----------------------------------------------------------------------------------------------
   // Lists for the MCP tools
 
+  /**
+   * How many more new words may be introduced now: the user's daily setting minus the words whose first
+   * review happened in the last 24 hours. Saving words is never limited; only bringing them into practice.
+   */
+  async newWordsLeft(now = Date.now()): Promise<number> {
+    const row = await this.db
+      .prepare(
+        `SELECT u.new_per_day - (
+           SELECT COUNT(*) FROM (
+             SELECT word_id FROM reviews WHERE user_id = ?1 GROUP BY word_id HAVING MIN(reviewed_at) >= ?2
+           )
+         ) AS remaining FROM users u WHERE u.id = ?1`,
+      )
+      .bind(this.userId, now - DAY)
+      .first<{ remaining: number }>();
+    return Math.max(0, row?.remaining ?? 0);
+  }
+
   async practiceQueue(limit: number, newLimit: number) {
     const now = Date.now();
+    const newWordsLeft = await this.newWordsLeft(now);
     const [due, fresh, counts] = await this.db.batch([
       this.db
         .prepare(
@@ -186,7 +205,7 @@ export class Deck {
         .bind(this.userId, now, limit),
       this.db
         .prepare(`SELECT * FROM words WHERE user_id = ? AND suspended = 0 AND state = 0 ORDER BY created_at ASC LIMIT ?`)
-        .bind(this.userId, newLimit),
+        .bind(this.userId, Math.min(newLimit, newWordsLeft)),
       this.db
         .prepare(
           `SELECT
@@ -200,6 +219,7 @@ export class Deck {
     return {
       due_total: totals.due,
       new_total: totals.new,
+      new_words_left_today: newWordsLeft,
       reviews: (due!.results as unknown as WordRow[]).map((row) => present(row, now)),
       new_words: (fresh!.results as unknown as WordRow[]).map((row) => present(row, now)),
     };

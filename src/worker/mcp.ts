@@ -56,7 +56,7 @@ export function createServer(deck: Deck): McpServer {
     {
       title: 'Get words to practise',
       description:
-        'Words due for review now (oldest due first) plus a few new words not practised yet. Call once at the start of a practice conversation.',
+        "Words due for review now (oldest due first) plus a few new words not practised yet. Call once at the start of a practice conversation. New words respect the learner's daily limit (new_words_left_today); due reviews are never limited.",
       inputSchema: z.object({
         limit: z.number().int().min(1).max(30).default(8).describe('Maximum due reviews to return.'),
         new_words: z.number().int().min(0).max(10).default(3).describe('Maximum new words to introduce.'),

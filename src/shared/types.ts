@@ -49,4 +49,40 @@ export interface MeResponse {
   id: string;
   email: string | null;
   name: string | null;
+  settings: UserSettings;
+  /** True until the user has saved their settings once: the dashboard shows the welcome screen. */
+  needsSetup: boolean;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Per-user settings (task 4.1)
+
+/** Native languages offered in 1.0 (BCP 47). Names come from Intl.DisplayNames in the UI. */
+export const NATIVE_LANGUAGES = [
+  'es', 'pt', 'fr', 'it', 'de', 'ca', 'nl', 'pl', 'ru', 'uk', 'tr', 'ar', 'hi', 'zh', 'ja', 'ko', 'vi', 'id',
+] as const;
+export type NativeLanguage = (typeof NATIVE_LANGUAGES)[number];
+
+/** Languages one can learn. Only English in 1.0; stored per user so others can be added later. */
+export const TARGET_LANGUAGES = ['en'] as const;
+export type TargetLanguage = (typeof TARGET_LANGUAGES)[number];
+
+export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
+export type Level = (typeof LEVELS)[number];
+
+export const NEW_PER_DAY = { min: 0, max: 20, default: 5 } as const;
+
+export interface UserSettings {
+  nativeLanguage: NativeLanguage | null;
+  targetLanguage: TargetLanguage;
+  level: Level | null;
+  /** New words Claude introduces per 24 hours. Saving words is never limited. */
+  newPerDay: number;
+}
+
+/** What PUT /api/settings accepts: every field is required, so a saved setting is always complete. */
+export interface SettingsInput {
+  nativeLanguage: NativeLanguage;
+  level: Level;
+  newPerDay: number;
 }

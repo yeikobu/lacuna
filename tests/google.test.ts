@@ -1,9 +1,8 @@
 // Sign in with Google (task 2.2): the id_token checks, how a Google account maps to a Lacuna user, and the
 // whole browser flow start → Google → callback → signed-in dashboard, with Google stood in by a fake fetch.
 
-import { readdirSync, readFileSync } from 'node:fs';
-import { getPlatformProxy } from 'wrangler';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { testDatabase } from './helpers';
 import { handleApi } from '../src/worker/api';
 import { handleAuth } from '../src/worker/auth';
 import { base64UrlEncode, GoogleSignInError, readIdToken } from '../src/worker/google';
@@ -13,17 +12,9 @@ const CLIENT_ID = 'test-client.apps.googleusercontent.com';
 const SECRET = 'google-test-session-secret-0123456789abcd';
 const OWNER_EMAIL = 'Owner@Example.com';
 
-let proxy: Awaited<ReturnType<typeof getPlatformProxy>>;
+let dispose: () => Promise<void>;
 let db: D1Database;
 
-async function migrate(database: D1Database) {
-  for (const file of readdirSync('migrations').filter((f) => f.endsWith('.sql')).sort()) {
-    const sql = readFileSync(`migrations/${file}`, 'utf8').replace(/--.*$/gm, '');
-    for (const statement of sql.split(';').map((s) => s.trim()).filter(Boolean)) {
-      await database.prepare(statement).run();
-    }
-  }
-}
 
 /** An unsigned JWT with these claims: enough, since the token is only trusted when it comes from Google over TLS. */
 function idToken(claims: Record<string, unknown>): string {
@@ -44,13 +35,11 @@ const validClaims = (overrides: Record<string, unknown> = {}) => ({
 });
 
 beforeAll(async () => {
-  proxy = await getPlatformProxy({ configPath: 'wrangler.jsonc', persist: false });
-  db = (proxy.env as { DB: D1Database }).DB;
-  await migrate(db);
+  ({ db, dispose } = await testDatabase());
 }, 60_000);
 
 afterAll(async () => {
-  await proxy?.dispose();
+  await dispose?.();
 });
 
 describe('readIdToken', () => {

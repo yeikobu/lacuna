@@ -1,4 +1,4 @@
-import type { AuthOptions, MeResponse, StatsResponse, WordFilter, WordsResponse } from '../shared/types';
+import type { AuthOptions, MeResponse, SettingsInput, StatsResponse, UserSettings, WordFilter, WordsResponse } from '../shared/types';
 
 export class UnauthorizedError extends Error {}
 
@@ -26,4 +26,10 @@ export const api = {
   logout: () => request<void>('/api/logout', { method: 'POST' }),
   authOptions: () => request<AuthOptions>('/api/auth'),
   me: (signal?: AbortSignal) => request<MeResponse>('/api/me', { signal }),
+  saveSettings: (input: SettingsInput) =>
+    request<UserSettings>('/api/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
 };

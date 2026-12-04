@@ -1,3 +1,11 @@
+import {
+  LEVELS,
+  NATIVE_LANGUAGES,
+  NEW_PER_DAY,
+  TARGET_LANGUAGES,
+  type SettingsInput,
+  type UserSettings,
+} from '../shared/types';
 import { asUserId, OWNER_ID, type UserId } from './deck';
 import type { GoogleIdentity } from './google';
 
@@ -52,4 +60,56 @@ export async function userForGoogle(
 /** Tolerates how a secret tends to get typed: surrounding spaces or quotes, any capitalisation. */
 export function normaliseEmail(value: string): string {
   return value.trim().replace(/^["']+|["']+$/g, '').trim().toLowerCase();
+}
+
+// ---------------------------------------------------------------------------------------------
+// Settings (task 4.1)
+
+
+
+interface SettingsRow {
+  native_language: string | null;
+  target_language: string;
+  level: string | null;
+  new_per_day: number;
+  settings_saved_at: number | null;
+}
+
+const includes = <T extends string>(list: readonly T[], value: unknown): value is T => list.includes(value as T);
+
+/** Settings of one user, with anything unknown in the database read as "not chosen". */
+export async function getSettings(db: D1Database, userId: UserId): Promise<{ settings: UserSettings; saved: boolean } | null> {
+  const row = await db
+    .prepare('SELECT native_language, target_language, level, new_per_day, settings_saved_at FROM users WHERE id = ?')
+    .bind(userId)
+    .first<SettingsRow>();
+  if (!row) return null;
+  return {
+    settings: {
+      nativeLanguage: includes(NATIVE_LANGUAGES, row.native_language) ? row.native_language : null,
+      targetLanguage: includes(TARGET_LANGUAGES, row.target_language) ? row.target_language : 'en',
+      level: includes(LEVELS, row.level) ? row.level : null,
+      newPerDay: row.new_per_day,
+    },
+    saved: row.settings_saved_at !== null,
+  };
+}
+
+/** Checks a settings payload from the dashboard; returns an error message, or the clean input. */
+export function parseSettings(body: unknown): SettingsInput | string {
+  const input = (body ?? {}) as Record<string, unknown>;
+  if (!includes(NATIVE_LANGUAGES, input.nativeLanguage)) return 'nativeLanguage is not one of the offered languages';
+  if (!includes(LEVELS, input.level)) return 'level must be beginner, intermediate or advanced';
+  const n = input.newPerDay;
+  if (typeof n !== 'number' || !Number.isInteger(n) || n < NEW_PER_DAY.min || n > NEW_PER_DAY.max) {
+    return `newPerDay must be a whole number from ${NEW_PER_DAY.min} to ${NEW_PER_DAY.max}`;
+  }
+  return { nativeLanguage: input.nativeLanguage, level: input.level, newPerDay: n };
+}
+
+export async function saveSettings(db: D1Database, userId: UserId, input: SettingsInput): Promise<void> {
+  await db
+    .prepare('UPDATE users SET native_language = ?, level = ?, new_per_day = ?, settings_saved_at = ? WHERE id = ?')
+    .bind(input.nativeLanguage, input.level, input.newPerDay, Date.now(), userId)
+    .run();
 }

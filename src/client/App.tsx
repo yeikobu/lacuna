@@ -1,22 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { StatsResponse } from '../shared/types';
+import type { MeResponse, StatsResponse } from '../shared/types';
 import { api, UnauthorizedError } from './api';
 import { Dashboard } from './components/Dashboard';
 import { Login } from './components/Login';
+import { SettingsForm } from './components/SettingsForm';
 
 type State =
   | { kind: 'loading' }
   | { kind: 'signed-out' }
-  | { kind: 'ready'; stats: StatsResponse }
+  | { kind: 'setup'; me: MeResponse }
+  | { kind: 'ready'; me: MeResponse; stats: StatsResponse }
   | { kind: 'error'; message: string };
 
 export function App() {
   const [state, setState] = useState<State>({ kind: 'loading' });
 
-  /** Loads the dashboard; resolves to whether the browser has a valid session. */
+  /** Loads who is signed in and their dashboard; resolves to whether the browser has a valid session. */
   const load = useCallback(async (signal?: AbortSignal): Promise<boolean> => {
     try {
-      setState({ kind: 'ready', stats: await api.stats(signal) });
+      const [me, stats] = await Promise.all([api.me(signal), api.stats(signal)]);
+      setState(me.needsSetup ? { kind: 'setup', me } : { kind: 'ready', me, stats });
       return true;
     } catch (error) {
       if (signal?.aborted) return false;
@@ -44,6 +47,19 @@ export function App() {
       return null;
     case 'signed-out':
       return <Login onSignedIn={() => load()} />;
+    case 'setup':
+      return (
+        <main className="welcome">
+          <h1>Te damos la bienvenida a Lacuna</h1>
+          <p className="sub">Tres preguntas para que Claude se adapte a ti. Puedes cambiarlas cuando quieras en Ajustes.</p>
+          <SettingsForm
+            initial={state.me.settings}
+            submitLabel="Empezar"
+            onSaved={() => void load()}
+            onUnauthorized={signOut}
+          />
+        </main>
+      );
     case 'error':
       return (
         <main className="narrow">
@@ -53,6 +69,14 @@ export function App() {
         </main>
       );
     case 'ready':
-      return <Dashboard stats={state.stats} onLogout={logout} onUnauthorized={signOut} />;
+      return (
+        <Dashboard
+          me={state.me}
+          stats={state.stats}
+          onLogout={logout}
+          onUnauthorized={signOut}
+          onSettingsSaved={(settings) => setState({ ...state, me: { ...state.me, settings } })}
+        />
+      );
   }
 }

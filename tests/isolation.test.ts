@@ -3,11 +3,10 @@
 //
 // Runs against a real local D1 (wrangler's getPlatformProxy, in memory) with the real migrations applied.
 
-import { readdirSync, readFileSync } from 'node:fs';
 import { Client } from '@modelcontextprotocol/client';
 import { InMemoryTransport } from '@modelcontextprotocol/server';
-import { getPlatformProxy } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { testDatabase } from './helpers';
 import { handleApi } from '../src/worker/api';
 import { asUserId, Deck, type UserId } from '../src/worker/deck';
 import { createServer } from '../src/worker/mcp';
@@ -17,27 +16,16 @@ const SECRET = 'isolation-test-session-secret-0123456789';
 const ALICE = asUserId('alice');
 const BOB = asUserId('bob');
 
-let proxy: Awaited<ReturnType<typeof getPlatformProxy>>;
+let dispose: () => Promise<void>;
 let db: D1Database;
 let alice: Deck;
 let bob: Deck;
 let bobWordId: number;
 let aliceWordId: number;
 
-/** Applies migrations/*.sql in order, statement by statement. */
-async function migrate(database: D1Database) {
-  for (const file of readdirSync('migrations').filter((f) => f.endsWith('.sql')).sort()) {
-    const sql = readFileSync(`migrations/${file}`, 'utf8').replace(/--.*$/gm, '');
-    for (const statement of sql.split(';').map((s) => s.trim()).filter(Boolean)) {
-      await database.prepare(statement).run();
-    }
-  }
-}
 
 beforeAll(async () => {
-  proxy = await getPlatformProxy({ configPath: 'wrangler.jsonc', persist: false });
-  db = (proxy.env as { DB: D1Database }).DB;
-  await migrate(db);
+  ({ db, dispose } = await testDatabase());
   const now = Date.now();
   await db.batch([
     db.prepare('INSERT INTO users (id, email, created_at) VALUES (?, ?, ?)').bind(ALICE, 'alice@example.com', now),
@@ -57,7 +45,7 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
-  await proxy?.dispose();
+  await dispose?.();
 });
 
 describe('Deck', () => {

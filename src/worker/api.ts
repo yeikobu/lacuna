@@ -2,7 +2,7 @@ import type { AuthOptions, MeResponse, WordFilter } from '../shared/types';
 import { Deck, OWNER_ID } from './deck';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
 import { clearedSessionCookie, guessDelay, passwordMatches, sessionCookie, sessionUser } from './session';
-import { getUser } from './users';
+import { getSettings, getUser, parseSettings, saveSettings } from './users';
 
 interface ApiEnv {
   DB: D1Database;
@@ -50,9 +50,23 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
   const deck = new Deck(env.DB, userId);
 
   if (route === 'GET /api/me') {
-    const user = await getUser(env.DB, userId);
-    if (!user) return json({ error: 'unauthorized' }, 401); // the account was deleted
-    return json({ id: user.id, email: user.email, name: user.name } satisfies MeResponse);
+    const [user, settings] = await Promise.all([getUser(env.DB, userId), getSettings(env.DB, userId)]);
+    if (!user || !settings) return json({ error: 'unauthorized' }, 401); // the account was deleted
+    return json({
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      settings: settings.settings,
+      needsSetup: !settings.saved,
+    } satisfies MeResponse);
+  }
+
+  if (route === 'PUT /api/settings') {
+    if (!sameOrigin(request)) return json({ error: 'forbidden' }, 403);
+    const input = parseSettings(await request.json().catch(() => null));
+    if (typeof input === 'string') return json({ error: 'invalid_settings', message: input }, 400);
+    await saveSettings(env.DB, userId, input);
+    return json((await getSettings(env.DB, userId))!.settings);
   }
 
   if (route === 'GET /api/stats') return json(await deck.dashboardStats());
