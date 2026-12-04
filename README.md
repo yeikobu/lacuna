@@ -115,3 +115,13 @@ Run it against the deployed Worker with `BASE_URL=https://… OWNER_PASSWORD=…
 - Tokens, codes and client secrets are stored only as hashes in KV; access tokens refresh while in use and
   the grant expires after 90 idle days.
 - Wrong passwords wait 1.5 s before answering. There is no lockout.
+
+## License
+
+Copyright (C) 2026 yeikobu and contributors.
+
+Lacuna is free software: you can redistribute it and/or modify it under the terms of the
+[GNU Affero General Public License, version 3](LICENSE), as published by the Free Software Foundation.
+
+In short: you can use, modify, host and even charge for Lacuna, but if you distribute a modified version or
+let people use it over a network, you must share its source code under the same license.

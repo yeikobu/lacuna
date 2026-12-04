@@ -249,6 +249,8 @@ ${
   }
 </section>
 
+<footer class="foot">Lacuna es software libre (AGPL-3.0) · <a href="https://github.com/yeikobu/lacuna">Código fuente</a></footer>
+
 <div class="tooltip" id="tooltip" role="status" hidden></div>
 <script nonce="${nonce}">const DATA = ${chartData};
 ${CLIENT_SCRIPT}</script>`;

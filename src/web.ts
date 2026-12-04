@@ -214,5 +214,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-v
 .word-extra p { margin: 4px 0; }
 .word-extra .k { display: inline-block; min-width: 72px; color: var(--ink-2); font-size: 12px; margin-right: 8px; }
 .empty { color: var(--ink-2); margin: 12px 0 4px; }
+.foot { margin-top: 28px; text-align: center; font-size: 12px; color: var(--ink-2); }
+.foot a { color: inherit; }
 @media (max-width: 560px) { .word summary { flex-direction: column; gap: 6px; } .word-meta { align-items: flex-start; flex-direction: row; gap: 10px; } }
 `;
