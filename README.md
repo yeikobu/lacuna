@@ -1,5 +1,7 @@
 # Lacuna
 
+[![CI](https://github.com/yeikobu/lacuna/actions/workflows/ci.yml/badge.svg)](https://github.com/yeikobu/lacuna/actions/workflows/ci.yml)
+
 Fill the gaps in your spoken vocabulary. Lacuna is a personal vocabulary deck with FSRS spaced repetition, exposed as a remote MCP server so Claude can
 collect the words you're missing while you talk, and bring them back in later voice conversations.
 
@@ -155,6 +157,9 @@ exercises every tool:
 ```bash
 pnpm test:e2e
 ```
+
+GitHub Actions runs the same checks on every push to `main` and every pull request
+(`.github/workflows/ci.yml`): typecheck, build, then the end-to-end check against a local server.
 
 Run it against the deployed Worker with `BASE_URL=https://… OWNER_PASSWORD=… pnpm test:e2e`
 (it creates and then deletes one test word, and its rate-limit checks lock your IP out of the password
