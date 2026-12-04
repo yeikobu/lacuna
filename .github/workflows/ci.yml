@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only: this workflow never writes to the repository or deploys.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  check:
+    name: Typecheck, build and end-to-end
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Actions are pinned to full commit SHAs (tag in the comment) so a moved tag can't change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Version comes from "packageManager" in package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      # Exactly the lockfile; pnpm-workspace.yaml keeps dependency install scripts blocked.
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm typecheck
+
+      # Before the build: after it, plain wrangler commands follow the built config.
+      - name: Create the local database
+        run: pnpm db:migrate:local
+
+      - run: pnpm build
+
+      - name: Start the local server (Vite + Worker in workerd)
+        run: |
+          echo 'OWNER_PASSWORD="ci-only-password-123"' > .dev.vars
+          pnpm dev --port 5173 --strictPort > dev.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:5173/ > /dev/null && exit 0
+            sleep 2
+          done
+          echo "Dev server did not start"; cat dev.log; exit 1
+
+      - name: End-to-end check
+        run: pnpm test:e2e
+        env:
+          BASE_URL: http://localhost:5173
+          OWNER_PASSWORD: ci-only-password-123
+
+      - name: Dev server log
+        if: failure()
+        run: cat dev.log
