@@ -39,6 +39,10 @@ weave the words into conversation and when to capture new ones.
   the browser's timezone.
 - Any other unknown path gets `404.html`.
 
+The demo video on the landing (`public/demo/`) is a [HyperFrames](https://hyperframes.heygen.com) project in
+`video/`: `python3 video/prepare-clips.py <recording.mov>` cuts the clips out of the raw screen recording (not
+in git), and `pnpm dlx hyperframes@0.10.10 render video` renders it.
+
 ## Project layout
 
 | Path | Contents |

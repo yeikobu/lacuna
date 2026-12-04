@@ -43,29 +43,13 @@ main, .nav, .footer { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .fine { color: var(--ink-2); font-size: 14px; margin: 16px 0 0; }
 
-/* The example conversation */
-.demo {
-  margin: 0; padding: 22px; border-radius: 20px;
-  background: var(--surface); border: 1px solid var(--border);
-  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.35);
-  display: flex; flex-direction: column; gap: 10px; font-size: 15px;
+/* The demo video */
+.video { margin: 0; justify-self: center; width: 100%; max-width: 440px; }
+.video video {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 20px; background: #0b0b0b;
+  border: 1px solid var(--border); box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.45);
 }
-.demo-day {
-  align-self: center; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em;
-  color: var(--ink-2); margin: 6px 0 2px;
-}
-.demo-day:first-child { margin-top: 0; }
-.bubble { margin: 0; padding: 10px 14px; border-radius: 16px; max-width: 88%; line-height: 1.45; }
-.bubble.you { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 5px; }
-.bubble.claude { align-self: flex-start; background: var(--wash); border: 1px solid var(--border); border-bottom-left-radius: 5px; }
-.chip {
-  margin: 0; align-self: center; text-align: center; font-size: 13px; padding: 6px 12px; border-radius: 12px;
-  border: 1px dashed var(--axis); color: var(--ink-2);
-}
-.chip span { font-weight: 700; margin-right: 2px; }
-.chip.saved span { color: var(--accent); }
-.chip.reviewed span { color: var(--s-ok); }
-.demo figcaption { text-align: center; color: var(--ink-2); font-size: 13px; margin-top: 10px; }
+.video figcaption { text-align: center; color: var(--ink-2); font-size: 13px; margin-top: 12px; line-height: 1.5; }
 
 /* Sections */
 .section { padding: 56px 0; border-top: 1px solid var(--border); }
@@ -107,7 +91,6 @@ h3 { font-size: 18px; font-weight: 650; margin-bottom: 6px; }
   .lead { font-size: 17px; }
   .features { grid-template-columns: 1fr; }
   .actions .button { flex: 1 1 100%; }
-  .demo { padding: 16px; }
   .section { padding: 44px 0; }
   .section > h2 { font-size: 26px; }
 }

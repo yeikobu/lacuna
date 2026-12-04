@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1350" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1350px; overflow: hidden; background: #0b0b0b; }
+      #root {
+        position: relative; width: 1080px; height: 1350px; overflow: hidden; color: #efefef;
+        font-family: 'Inter', system-ui, sans-serif;
+        background: radial-gradient(900px 600px at 50% 110%, rgba(51, 140, 237, 0.18), transparent 70%), #0b0b0b;
+      }
+      .clip { position: absolute; }
+      .full { inset: 0; }
+
+      /* Title cards */
+      .card { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 90px; }
+      .logo { width: 120px; height: 120px; margin-bottom: 44px; }
+      .title { font-size: 84px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
+      .title .accent { color: #4a9bf0; }
+      .kicker { margin-top: 40px; font-size: 34px; color: #9c9c9c; font-weight: 500; }
+      .url { margin-top: 26px; font-size: 52px; font-weight: 700; color: #4a9bf0; letter-spacing: -0.01em; }
+
+      /* Scenes */
+      .step { left: 60px; right: 60px; top: 92px; display: flex; align-items: center; gap: 24px; }
+      .step .n {
+        flex: none; width: 76px; height: 76px; border-radius: 50%; background: #338ced; color: #fff;
+        display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800;
+      }
+      .step .t { font-size: 54px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+      .screen {
+        position: absolute; left: 40px; top: 236px; width: 1000px; height: 760px; border-radius: 28px; overflow: hidden;
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.10), 0 40px 80px -30px rgba(0, 0, 0, 0.8); background: #1a1a1a;
+      }
+      .screen video { position: absolute; transform-origin: 50% 40%; left: 0; top: 0; width: 1000px; height: 760px; }
+      .badge {
+        left: 50%; top: 900px; transform: translateX(-50%); white-space: nowrap;
+        padding: 18px 30px; border-radius: 999px; font-size: 34px; font-weight: 700;
+        background: #338ced; color: #fff; box-shadow: 0 16px 40px -12px rgba(51, 140, 237, 0.7);
+      }
+      .badge.top { top: 262px; }
+      .badge.ok { background: #1f9d63; box-shadow: 0 16px 40px -12px rgba(31, 157, 99, 0.7); }
+
+      /* Captions */
+      .cap { left: 70px; right: 70px; top: 1040px; text-align: center; }
+      .cap .who {
+        display: inline-block; font-size: 28px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+        padding: 6px 16px; border-radius: 999px; margin-bottom: 16px;
+      }
+      .cap.you .who { background: #338ced; color: #fff; }
+      .cap.claude .who { background: #3a3a3a; color: #e6e6e6; }
+      .cap .line { font-size: 50px; font-weight: 650; line-height: 1.18; letter-spacing: -0.01em; }
+      .cap .line b { color: #7fb8f5; font-weight: 800; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="44.6" data-width="1080" data-height="1350">
+      <!-- Intro: 0–3 s -->
+      <div id="intro" class="clip full card" data-start="0" data-duration="3.6" data-track-index="0">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#2370cd" />
+          <rect x="7" y="9" width="18" height="3" rx="1.5" fill="#fff" />
+          <rect x="7" y="15" width="6" height="3" rx="1.5" fill="#fff" />
+          <rect x="15.5" y="15" width="9.5" height="3" rx="1.5" fill="none" stroke="#f47230" stroke-width="1.4" stroke-dasharray="2 1.6" />
+          <rect x="7" y="21" width="12" height="3" rx="1.5" fill="#fff" />
+        </svg>
+        <h1 class="title">Habla inglés con Claude.<br /><span class="accent">Lacuna recuerda lo que te falta.</span></h1>
+        <p class="kicker">Una conversación real, en modo voz</p>
+      </div>
+
+      <!-- The recording: one frame for the three clips (shown 3.6–40.6 s by the timeline) -->
+      <div id="screen" class="screen" data-layout-allow-overflow>
+        <video id="v-ask" class="clip" data-start="3.6" data-duration="13.7" data-track-index="3" src="assets/clips/ask.mp4" playsinline data-has-audio="true"></video>
+        <video id="v-save" class="clip" data-start="17.3" data-duration="12.1" data-track-index="3" src="assets/clips/save.mp4" playsinline data-has-audio="true"></video>
+        <video id="v-review" class="clip" data-start="29.4" data-duration="11.2" data-track-index="3" src="assets/clips/review.mp4" playsinline data-has-audio="true"></video>
+      </div>
+
+      <!-- Scene 1: ask — 3.0–16.7 s -->
+      <div id="s1-step" class="clip step" data-start="3.6" data-duration="13.7" data-track-index="1">
+        <div class="n">1</div><div class="t">Preguntas lo que no sabes decir</div>
+      </div>
+
+      <!-- Scene 2: save — 16.7–28.8 s -->
+      <div id="s2-step" class="clip step" data-start="17.3" data-duration="12.1" data-track-index="1">
+        <div class="n">2</div><div class="t">Claude lo guarda en Lacuna</div>
+      </div>
+      <div id="s2-badge" class="clip badge top" data-start="24.4" data-duration="5" data-track-index="4">＋ Guardado en Lacuna</div>
+
+      <!-- Scene 3: review — 28.8–40.0 s -->
+      <div id="s3-step" class="clip step" data-start="29.4" data-duration="11.2" data-track-index="1">
+        <div class="n">3</div><div class="t">Y te lo repasa cuando toca</div>
+      </div>
+      <div id="s3-badge" class="clip badge ok" data-start="37.8" data-duration="2.8" data-track-index="4">✓ Repaso: vuelve en 52 días</div>
+
+      <!-- Captions (what is said, in English, as spoken) -->
+      <div id="c1" class="clip cap you" data-start="3.8" data-duration="4.5" data-track-index="5"><div class="who">Tú</div><p class="line">How do you say <b>«descansar un poco»</b>?</p></div>
+      <div id="c2" class="clip cap claude" data-start="8.3" data-duration="5" data-track-index="5"><div class="who">Claude</div><p class="line">“Rest for a bit” or “take a short break”.</p></div>
+      <div id="c3" class="clip cap claude" data-start="13.35" data-duration="3.95" data-track-index="5"><div class="who">Claude</div><p class="line">More casually: <b>“take a breather”</b> or “chill for a while”.</p></div>
+      <div id="c4" class="clip cap you" data-start="17.4" data-duration="4.5" data-track-index="5"><div class="who">Tú</div><p class="line">Can you add these phrases to Lacuna?</p></div>
+      <div id="c5" class="clip cap claude" data-start="21.9" data-duration="3" data-track-index="5"><div class="who">Claude</div><p class="line">I’ll add <b>“take a breather”</b> and “take a short break”…</p></div>
+      <div id="c6" class="clip cap claude" data-start="24.9" data-duration="4.5" data-track-index="5"><div class="who">Claude</div><p class="line">…as «descansar un poco». Both are in Lacuna now.</p></div>
+      <div id="c8" class="clip cap claude" data-start="29.45" data-duration="3.35" data-track-index="5"><div class="who">Claude</div><p class="line">Now use <b>“take a breather”</b> in a sentence.</p></div>
+      <div id="c9" class="clip cap you" data-start="32.8" data-duration="2.75" data-track-index="5"><div class="who">Tú</div><p class="line">Okay, so I’m just <b>taking a breather</b>.</p></div>
+      <div id="c10" class="clip cap claude" data-start="35.55" data-duration="5.05" data-track-index="5"><div class="who">Claude</div><p class="line">You nailed it. Lacuna won’t ask you about it again for <b>52 days</b>.</p></div>
+
+      <!-- Outro: 40–44 s -->
+      <div id="outro" class="clip full card" data-start="40.6" data-duration="4" data-track-index="0">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#2370cd" />
+          <rect x="7" y="9" width="18" height="3" rx="1.5" fill="#fff" />
+          <rect x="7" y="15" width="6" height="3" rx="1.5" fill="#fff" />
+          <rect x="15.5" y="15" width="9.5" height="3" rx="1.5" fill="none" stroke="#f47230" stroke-width="1.4" stroke-dasharray="2 1.6" />
+          <rect x="7" y="21" width="12" height="3" rx="1.5" fill="#fff" />
+        </svg>
+        <h1 class="title">Lacuna</h1>
+        <p class="kicker">Gratis, sin anuncios y de código abierto</p>
+        <p class="url">lacuna-app.com</p>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Intro and outro
+      tl.from('#intro .kicker', { opacity: 0, y: 10, duration: 0.5 }, 0.4);
+      tl.to('#intro', { opacity: 0, duration: 0.3 }, 3.9);
+      tl.from('#outro .logo', { scale: 0.6, opacity: 0, duration: 0.5, ease: 'back.out(1.6)' }, 40.65);
+      tl.from('#outro .title', { y: 30, opacity: 0, duration: 0.5, ease: 'power3.out' }, 40.8);
+      tl.from('#outro .kicker', { opacity: 0, duration: 0.4 }, 41.2);
+      tl.from('#outro .url', { y: 20, opacity: 0, duration: 0.5, ease: 'power3.out' }, 41.5);
+
+      // The recording frame rises in after the intro and leaves before the outro
+      tl.set('#screen', { autoAlpha: 0 }, 0);
+      tl.fromTo('#screen', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 3.6);
+      tl.to('#screen', { autoAlpha: 0, duration: 0.3 }, 40.3);
+
+      // Each scene: the step slides in and the clip slowly pushes in
+      [['#s1', '#v-ask', 3.6, 13.7], ['#s2', '#v-save', 17.3, 12.1], ['#s3', '#v-review', 29.4, 11.2]].forEach(([s, v, t, d]) => {
+        tl.from(`${s}-step`, { x: -40, opacity: 0, duration: 0.45, ease: 'power3.out' }, t);
+        tl.fromTo(v, { scale: 1 }, { scale: 1.06, duration: d, ease: 'none' }, t);
+      });
+
+      // Badges pop in
+      ['#s2-badge', '#s3-badge'].forEach((b, i) => {
+        tl.from(b, { scale: 0.7, opacity: 0, duration: 0.4, ease: 'back.out(2)' }, [24.4, 37.8][i]);
+      });
+
+      // Captions fade up
+      [['#c1', 3.8], ['#c2', 8.3], ['#c3', 13.35], ['#c4', 17.4], ['#c5', 21.9], ['#c6', 24.9], ['#c8', 29.45],
+       ['#c9', 32.8], ['#c10', 35.55]].forEach(([c, t]) => {
+        tl.from(c, { y: 18, opacity: 0, duration: 0.25, ease: 'power2.out' }, t);
+      });
+
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

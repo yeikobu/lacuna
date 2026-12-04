@@ -1,0 +1,5 @@
+# Clips cut from the raw recording (python3 prepare-clips.py <recording>), renders and HyperFrames state
+assets/clips/
+renders/
+.hyperframes/
+*.mp4

@@ -11,6 +11,7 @@ import { handleAuth } from './auth';
 import { asUserId, Deck, OWNER_ID, type UserId } from './deck';
 import { createServer } from './mcp';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
+import { isMedia, withRanges } from './ranges';
 import { guessDelay, passwordMatches, sessionUser } from './session';
 import { getSettings, getUser, type UserRow } from './users';
 
@@ -66,7 +67,10 @@ const site = {
       return new Response(null, { status: 302, headers: { Location: '/app/', 'Cache-Control': 'no-store' } });
     }
     // Everything that isn't sign-in or the API is a page: the landing (/), the dashboard (/app/), or 404.html.
-    return (await handleAuth(request, env)) ?? (await handleApi(request, env)) ?? env.ASSETS.fetch(request);
+    const handled = (await handleAuth(request, env)) ?? (await handleApi(request, env));
+    if (handled) return handled;
+    const asset = await env.ASSETS.fetch(request);
+    return isMedia(url.pathname) ? withRanges(request, asset) : asset;
   },
 };
 

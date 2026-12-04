@@ -276,7 +276,11 @@ step('delete_word removes it; missing ids reported as errors');
   const home = await page('/', { Cookie: session });
   assert.equal(home.status, 302);
   assert.equal(home.headers.get('Location'), '/app/');
-  step('pages: landing at /, dashboard at /app/, 404 for unknown paths, signed-in home → /app/');
+  // The demo video is served in ranges, which Safari needs to play it.
+  const video = await page('/demo/lacuna-demo.mp4', { Range: 'bytes=0-1023' });
+  assert.equal(video.status, 206);
+  assert.match(video.headers.get('Content-Type') ?? '', /^video\/mp4/);
+  step('pages: landing at /, dashboard at /app/, 404 for unknown paths, signed-in home → /app/, demo video in ranges');
 }
 
 // 8. Password attempts are limited per IP (5 a minute), separately for the dashboard and /authorize,
