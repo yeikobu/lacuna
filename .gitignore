@@ -3,3 +3,4 @@ node_modules/
 .dev.vars
 .claude/settings.local.json
 .DS_Store
+dist/

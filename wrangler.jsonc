@@ -1,8 +1,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "vocab-mcp",
-  "main": "src/index.ts",
-  "compatibility_date": "2026-12-01",
+  "main": "src/worker/index.ts",
+  // The React app (built by Vite) is served as static assets; these paths reach the Worker first.
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/mcp", "/mcp/*", "/api/*", "/authorize", "/token", "/register", "/.well-known/*"]
+  },
+  "compatibility_date": "2026-11-30",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "observability": { "enabled": true },
   "d1_databases": [

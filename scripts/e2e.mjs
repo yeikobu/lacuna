@@ -1,12 +1,12 @@
-// End-to-end check against a running server (default: wrangler dev on :8787).
+// End-to-end check against a running server (default: pnpm dev on :5173).
 // Walks the OAuth flow the way claude.ai does (discovery, dynamic registration, PKCE, password page,
 // token, refresh) and then exercises every MCP tool over Streamable HTTP.
 //
-//   BASE_URL=http://localhost:8787 OWNER_PASSWORD=... node scripts/e2e.mjs
+//   BASE_URL=http://localhost:5173 OWNER_PASSWORD=... node scripts/e2e.mjs
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 
-const BASE = process.env.BASE_URL ?? 'http://localhost:8787';
+const BASE = process.env.BASE_URL ?? 'http://localhost:5173';
 const PASSWORD = process.env.OWNER_PASSWORD ?? 'local-dev-password-123';
 const REDIRECT = 'https://claude.ai/api/mcp/auth_callback';
 const b64url = (buf) => buf.toString('base64url');

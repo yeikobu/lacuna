@@ -1,103 +1,5 @@
-import { dashboardData, renderDashboard, type DashboardFilters } from './dashboard';
-import { clearedCookie, guessDelay, hasSession, passwordMatches, sessionCookie } from './session';
-
-interface WebEnv {
-  DB: D1Database;
-  OWNER_PASSWORD: string;
-}
-
-/** The dashboard and its sign-in. Returns null for paths it doesn't own. */
-export async function handleWeb(request: Request, env: WebEnv): Promise<Response | null> {
-  const url = new URL(request.url);
-
-  if (url.pathname === '/login') {
-    if (request.method === 'GET') return html(loginPage(), 200);
-    if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
-    if (!sameOrigin(request)) return new Response('Forbidden', { status: 403 });
-    const form = await request.formData();
-    if (!(await passwordMatches(String(form.get('password') ?? ''), env.OWNER_PASSWORD))) {
-      await guessDelay();
-      return html(loginPage('Contraseña incorrecta.'), 401);
-    }
-    return new Response(null, {
-      status: 303,
-      headers: { Location: '/', 'Set-Cookie': await sessionCookie(env.OWNER_PASSWORD) },
-    });
-  }
-
-  if (url.pathname === '/logout' && request.method === 'POST') {
-    if (!sameOrigin(request)) return new Response('Forbidden', { status: 403 });
-    return new Response(null, { status: 303, headers: { Location: '/login', 'Set-Cookie': clearedCookie() } });
-  }
-
-  if (url.pathname === '/' && request.method === 'GET') {
-    if (!(await hasSession(request, env.OWNER_PASSWORD))) {
-      return new Response(null, { status: 303, headers: { Location: '/login' } });
-    }
-    const status = url.searchParams.get('status') ?? '';
-    const filters: DashboardFilters = {
-      q: (url.searchParams.get('q') ?? '').trim().slice(0, 120),
-      status: (['new', 'learning', 'review', 'suspended', 'due'].includes(status) ? status : '') as DashboardFilters['status'],
-    };
-    const nonce = crypto.randomUUID().replace(/-/g, '');
-    const body = renderDashboard(await dashboardData(env.DB, filters), filters, nonce);
-    return html(body, 200, nonce, 'wide');
-  }
-
-  return null;
-}
-
-/** Forms post only from this site (SameSite=Lax already blocks cross-site cookies on POST). */
-function sameOrigin(request: Request): boolean {
-  const origin = request.headers.get('Origin');
-  return !origin || origin === new URL(request.url).origin;
-}
-
-function loginPage(error = ''): string {
-  return `
-<main class="narrow">
-  <h1>Lacuna</h1>
-  <p class="sub">Escribe tu contraseña para ver tu progreso.</p>
-  ${error ? `<p class="notice" role="alert">${error}</p>` : ''}
-  <form method="post" action="/login" class="login">
-    <label>Contraseña <input type="password" name="password" autocomplete="current-password" required autofocus></label>
-    <button>Entrar</button>
-  </form>
-</main>`;
-}
-
-function html(body: string, status: number, nonce?: string, width: 'wide' | 'narrow' = 'narrow'): Response {
-  const csp = [
-    "default-src 'none'",
-    "style-src 'unsafe-inline'",
-    nonce ? `script-src 'nonce-${nonce}'` : '',
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-    "base-uri 'none'",
-  ]
-    .filter(Boolean)
-    .join('; ');
-  return new Response(
-    `<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lacuna</title><style>${CSS}</style></head>
-<body class="${width}">${body}</body></html>`,
-    {
-      status,
-      headers: {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Content-Security-Policy': csp,
-        'X-Frame-Options': 'DENY',
-        'Cache-Control': 'no-store',
-        'Referrer-Policy': 'same-origin',
-      },
-    },
-  );
-}
-
-// Palette: chart roles from the dataviz reference palette (light + dark selected separately).
-// Status stages use an ordinal blue ramp (validated: light 250/450/650, dark 600/400/200).
-const CSS = `
+/* Palette: chart roles from the dataviz reference palette (light + dark selected separately).
+   Word stages use an ordinal blue ramp (validated: light 250/450/650, dark 600/400/200). */
 :root {
   color-scheme: light;
   --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
@@ -126,13 +28,13 @@ const CSS = `
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 24px 16px 64px; }
-body.wide > * { max-width: 960px; margin-left: auto; margin-right: auto; }
+.page { max-width: 960px; margin: 0 auto; }
 .narrow { max-width: 380px; margin: 14vh auto 0; }
 h1 { font-size: 22px; font-weight: 600; margin: 0; }
 h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
 .sub, .muted { color: var(--ink-2); }
 .sub { margin: 0 0 12px; font-size: 13px; }
-button { font: inherit; padding: 9px 16px; border-radius: 8px; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; font-weight: 500; }
+button { font: inherit; transition: opacity .15s; padding: 9px 16px; border-radius: 8px; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; font-weight: 500; }
 button.link { background: none; color: var(--ink-2); padding: 6px 0; }
 button.link:hover { color: var(--ink); }
 input, select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; }
@@ -217,4 +119,4 @@ input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-v
 .foot { margin-top: 28px; text-align: center; font-size: 12px; color: var(--ink-2); }
 .foot a { color: inherit; }
 @media (max-width: 560px) { .word summary { flex-direction: column; gap: 6px; } .word-meta { align-items: flex-start; flex-direction: row; gap: 10px; } }
-`;
+button:disabled { opacity: .6; cursor: default; }

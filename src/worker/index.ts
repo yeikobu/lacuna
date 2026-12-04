@@ -8,7 +8,7 @@ import {
 import { createMcpHandler } from 'agents/mcp/server';
 import { createServer } from './mcp';
 import { guessDelay, passwordMatches } from './session';
-import { handleWeb } from './web';
+import { handleApi } from './api';
 
 export interface Env {
   DB: D1Database;
@@ -31,7 +31,8 @@ const site = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/authorize') return authorize(request, env);
-    return (await handleWeb(request, env)) ?? new Response('Not found', { status: 404 });
+    // Everything else (the React app) is served from static assets before the Worker runs.
+    return (await handleApi(request, env)) ?? new Response('Not found', { status: 404 });
   },
 };
 

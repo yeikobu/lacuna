@@ -1,0 +1,12 @@
+# Supply-chain hardening:
+# - only install versions that have been public for at least a day, so a hijacked release
+#   is usually caught and pulled before it can reach this project;
+# - dependency install scripts stay blocked unless allowed here.
+minimumReleaseAge: 1440
+
+# Install scripts reviewed and not needed: esbuild and workerd ship their binaries as
+# optional platform packages, and core-js-pure's script only prints a funding message.
+allowBuilds:
+  core-js-pure: false
+  esbuild: false
+  workerd: false

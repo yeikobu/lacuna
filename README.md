@@ -27,43 +27,56 @@ weave the words into conversation and when to capture new ones.
 
 ## Dashboard
 
-The Worker's home page (`/`) is a small dashboard behind the same password: totals, words due, reviews
-per day, upcoming reviews, the words you forget most, and a searchable list of everything saved.
-Day buckets use the browser's timezone.
+The home page (`/`) is a React dashboard behind the same password: totals, words due, reviews per day,
+upcoming reviews, the words you forget most, and a searchable list of everything saved. Day buckets use
+the browser's timezone.
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `src/worker` | The Cloudflare Worker: OAuth, MCP server and tools, JSON API (`/api/*`), FSRS scheduling |
+| `src/client` | The React app (Vite), served as static assets by the same Worker |
+| `src/shared` | Types shared by both: the `/api` contracts |
+| `migrations` | D1 schema |
+| `scripts/e2e.mjs` | End-to-end check of the OAuth flow and every MCP tool |
+
+`/mcp`, `/api/*`, `/authorize`, `/token`, `/register` and `/.well-known/*` reach the Worker; every other path
+is served by the React app (see `assets` in `wrangler.jsonc`).
 
 ## Deploy
 
-You need a Cloudflare account (free). Every command runs from this folder.
+You need a Cloudflare account (free) and [pnpm](https://pnpm.io). Every command runs from this folder, after `pnpm install`.
 
 ```bash
-npx wrangler login
+pnpm wrangler login
 ```
 
 ```bash
-npx wrangler d1 create vocab
+pnpm wrangler d1 create vocab
 ```
 
 ```bash
-npx wrangler kv namespace create OAUTH_KV
+pnpm wrangler kv namespace create OAUTH_KV
 ```
 
 Copy the two ids those commands print into `wrangler.jsonc` (`database_id` and the KV `id`). Then:
 
 ```bash
-npm run db:migrate:remote
+pnpm db:migrate:remote
 ```
 
 ```bash
-npx wrangler secret put OWNER_PASSWORD
+pnpm wrangler secret put OWNER_PASSWORD
 ```
 
 Use a long random password (a password manager can generate one); it's the only thing protecting your deck.
 
 ```bash
-npm run deploy
+pnpm run deploy
 ```
 
-The deploy prints your URL, e.g. `https://vocab-mcp.<your-subdomain>.workers.dev` (the Worker keeps its original name, `vocab-mcp`, set in `wrangler.jsonc`).
+This builds the React app and the Worker with Vite, then deploys both. The deploy prints your URL, e.g. `https://vocab-mcp.<your-subdomain>.workers.dev` (the Worker keeps its original name, `vocab-mcp`, set in `wrangler.jsonc`).
 
 ## Connect it to Claude
 
@@ -85,28 +98,37 @@ conversations inside that Project.
 
 ## Local development
 
+Lacuna uses [pnpm](https://pnpm.io) (see `packageManager` in `package.json`). `pnpm-workspace.yaml` hardens
+installs: new releases must be at least a day old (`minimumReleaseAge`) and dependency install scripts are
+blocked unless reviewed and allowed (`allowBuilds`).
+
 ```bash
-npm install
+pnpm install
 ```
 
 ```bash
-npm run db:migrate:local
+pnpm db:migrate:local
 ```
 
-Create `.dev.vars` with `OWNER_PASSWORD="local-dev-password-123"` (git-ignored), then:
+Create `.dev.vars` with `OWNER_PASSWORD="local-dev-password-123"` (git-ignored), then start Vite, which also
+runs the Worker in workerd with local D1 and KV, at http://localhost:5173:
 
 ```bash
-npm run dev
+pnpm dev
+```
+
+```bash
+pnpm typecheck
 ```
 
 With the dev server running, the end-to-end check walks the whole OAuth flow the way claude.ai does and
 exercises every tool:
 
 ```bash
-npm run test:e2e
+pnpm test:e2e
 ```
 
-Run it against the deployed Worker with `BASE_URL=https://… OWNER_PASSWORD=… npm run test:e2e`
+Run it against the deployed Worker with `BASE_URL=https://… OWNER_PASSWORD=… pnpm test:e2e`
 (it creates and then deletes one test word).
 
 ## Security notes
