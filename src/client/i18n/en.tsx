@@ -338,6 +338,19 @@ export const en: Messages = {
         <strong>Needs approval</strong>, so deleting always asks you first.
       </>
     ),
+    permissionMobile: (
+      <>
+        By default Claude asks for permission every time it uses a tool, and in voice mode saying yes isn't enough: you
+        have to tap the prompt on the screen. To practise speaking without interruptions, open <strong>Settings</strong> in
+        the Claude app, go to <strong>Connectors</strong> and tap Lacuna. Tap each tool and set “Save a word or expression”,
+        “Get words to practise”, “Learning progress”, “Record how a word went” and “Search saved words” to{' '}
+        <strong>Always</strong>. Leave “Edit a saved word” and “Delete a saved word” on <strong>Ask</strong>, so changing or
+        deleting a word always asks you first.
+      </>
+    ),
+    permissionMobileShot: { src: '/guide/en/m5-permissions.png', width: 600, height: 597 },
+    permissionMobileAlt:
+      "The tools of Lacuna's connector in the Claude app: Always for all of them except “Delete a saved word” and “Edit a saved word”, which are on Ask.",
     permissionAlt:
       "The Permissions tab of Lacuna's connector, with the tools grouped into Read-only tools, Write/delete tools and Other tools, each with its permission.",
     practiseTitle: 'Practise',

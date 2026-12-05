@@ -84,8 +84,17 @@ export function ConnectGuide({ me, focusPermission }: Props) {
         )}
         <li ref={permissionRef} className={focusPermission ? 'highlight' : undefined}>
           <h3>{g.permissionTitle}</h3>
-          <p>{g.permission(SETTINGS)}</p>
-          <Shot src="/guide/4-permissions.png" width={594} height={607} alt={g.permissionAlt} />
+          {device === 'desktop' ? (
+            <>
+              <p>{g.permission(SETTINGS)}</p>
+              <Shot src="/guide/4-permissions.png" width={594} height={607} alt={g.permissionAlt} />
+            </>
+          ) : (
+            <>
+              <p>{g.permissionMobile}</p>
+              <Shot {...g.permissionMobileShot} alt={g.permissionMobileAlt} narrow />
+            </>
+          )}
         </li>
         <li>
           <h3>{g.practiseTitle}</h3>

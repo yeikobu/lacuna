@@ -346,6 +346,20 @@ export const es = {
         <strong>Needs approval</strong>, para que borrar siempre te pregunte.
       </>
     ),
+    /** The same choice in the Claude phone app, tool by tool. The tool names are Lacuna's, always in English. */
+    permissionMobile: (
+      <>
+        Por defecto Claude pide permiso cada vez que usa una herramienta, y en modo voz no basta con decir que sí: hay que
+        tocar el aviso en la pantalla. Para practicar hablando sin interrupciones, en la app de Claude abre{' '}
+        <strong>Configuración</strong>, entra en <strong>Conectores</strong> y toca Lacuna. Toca cada herramienta y pon{' '}
+        <strong>Siempre</strong> en «Save a word or expression», «Get words to practise», «Learning progress», «Record how
+        a word went» y «Search saved words». Deja <strong>Preguntar</strong> en «Edit a saved word» y «Delete a saved
+        word», para que cambiar o borrar una palabra siempre te pida permiso.
+      </>
+    ) as ReactNode,
+    permissionMobileShot: { src: '/guide/m5-permissions.png', width: 600, height: 635 },
+    permissionMobileAlt:
+      'Herramientas del conector de Lacuna en la app de Claude: Siempre en todas menos «Delete a saved word» y «Edit a saved word», que están en Preguntar.',
     permissionAlt:
       'Pestaña Permissions del conector de Lacuna, con las herramientas agrupadas en Read-only tools, Write/delete tools y Other tools, cada una con su permiso.',
     practiseTitle: 'Practica',
