@@ -1,0 +1,49 @@
+name: Bug
+description: Something in Lacuna doesn't work as it should. / Algo de Lacuna no funciona como debería.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in Spanish or English. / Puedes escribir en español o en inglés.
+
+        A security problem? Don't report it here: see [SECURITY.md](https://github.com/yeikobu/lacuna/blob/main/SECURITY.md).
+        Don't paste emails, other chats or anyone's personal data.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened / Qué pasó
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Pasos para reproducirlo
+      placeholder: |
+        1. Open Settings
+        2. …
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where / Dónde
+      options:
+        - The dashboard (lacuna-app.com/app)
+        - In a conversation with Claude (the connector)
+        - Connecting Claude (the page Claude opens)
+        - The landing, privacy policy or terms
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device, browser or Claude app / Dispositivo, navegador o app de Claude
+      placeholder: e.g. iPhone, Claude app in voice mode / Chrome on Windows
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else / Algo más
+      description: Screenshots (cropped, with no email or personal data), error messages, how often it happens.

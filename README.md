@@ -277,6 +277,11 @@ pages for a minute).
   wait 1.5 s before answering. MCP calls have their own limit per user (see "Usage limits"). Cloudflare's limiter is approximate and applies
   with a short delay, so a quick burst can get a few more tries before it blocks; sustained guessing is blocked.
 
+## Contributing and security
+
+Issues and pull requests are welcome, in Spanish or English: see [CONTRIBUTING.md](CONTRIBUTING.md) for how to
+set up, check and propose a change. Report security problems privately, as [SECURITY.md](SECURITY.md) explains.
+
 ## License
 
 Copyright (C) 2026 yeikobu and contributors.

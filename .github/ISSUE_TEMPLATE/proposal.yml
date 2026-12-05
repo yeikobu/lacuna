@@ -1,0 +1,32 @@
+name: Proposal
+description: An idea or a change to discuss before building it. / Una idea o un cambio para hablarlo antes de hacerlo.
+labels: [proposal]
+body:
+  - type: markdown
+    attributes:
+      value: You can write in Spanish or English. / Puedes escribir en español o en inglés.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem / El problema
+      description: What a learner can't do today, or what gets in their way.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea / La idea
+      description: What you'd change, and how a learner would notice it.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Other ways / Otras formas
+      description: Anything else you considered, and why this one.
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Building it / Hacerlo
+      options:
+        - label: I'd like to build it myself. / Me gustaría hacerlo yo.
