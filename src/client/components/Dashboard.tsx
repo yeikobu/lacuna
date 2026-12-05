@@ -125,6 +125,12 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
             </section>
           )}
 
+          {/* Donations (task 6.3): in reach on every section, above the account. On phones it is in Ajustes. */}
+          <a className="button-secondary side-support" href={t.shell.supportUrl}>
+            <Icon name="coffee" size={16} />
+            {t.shell.support}
+          </a>
+
           <div className="side-account">
             <span className="side-email" title={me.email ?? undefined}>
               {me.email ?? t.common.admin}
@@ -152,7 +158,7 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
                 )}
               </p>
               <p>
-                <LegalLinks /> · <a href={t.shell.supportUrl}>{t.shell.support}</a>
+                <LegalLinks />
               </p>
             </footer>
           </div>

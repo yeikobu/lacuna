@@ -108,6 +108,16 @@ export function SettingsPage({ me, onSaved, onUnauthorized, onLogout, words, onD
         </div>
         <div className="row">
           <div>
+            <h2>{t.settings.supportTitle}</h2>
+            <p className="sub">{t.settings.supportSub}</p>
+          </div>
+          <a className="button-secondary" href={t.shell.supportUrl}>
+            <Icon name="coffee" size={18} />
+            {t.settings.supportButton}
+          </a>
+        </div>
+        <div className="row">
+          <div>
             <h2>{t.settings.session}</h2>
             <p className="sub">{me.email ?? t.common.admin}</p>
           </div>

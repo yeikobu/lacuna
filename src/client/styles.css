@@ -105,6 +105,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visib
 }
 @media (hover: hover) and (pointer: fine) { .foot a:hover, .legal-note a:hover { color: var(--ink); background-size: 100% 1px; } }
 .legal-note { margin: 16px 0 0; font-size: 13px; color: var(--ink-2); text-wrap: pretty; }
+
 @media (max-width: 560px) { .word summary { flex-direction: column; gap: 6px; } .word-meta { align-items: flex-start; flex-direction: row; gap: 10px; } }
 button:disabled { opacity: .6; cursor: default; }
 .google-button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 11px 16px; border-radius: 10px; transition: background-color 150ms ease, transform 150ms var(--ease-out); border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-weight: 600; text-decoration: none; margin-top: 20px; }
@@ -297,6 +298,9 @@ button.danger-link { color: var(--ink-2); }
 .side-practice-hint { margin: 0 0 8px; font-size: 13px; color: var(--ink-2); }
 .side-account { margin-top: 16px; padding: 14px 10px 0; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .sidebar > nav + .side-account { margin-top: auto; }
+/* Donations (task 6.3): a secondary button above the account, at the bottom of the sidebar. */
+.sidebar > a.side-support { margin-top: 12px; justify-content: center; gap: 7px; font-size: 13px; }
+.sidebar > nav + a.side-support { margin-top: auto; }
 .side-email { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 button.side-logout {
   display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 6px 8px; margin-left: -8px;

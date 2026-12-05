@@ -10,6 +10,7 @@ const PATHS = {
   moon: 'M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z',
   external: 'M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4',
   usage: 'M4 4.5V19a1 1 0 0 0 1 1h14.5M8 15.5l3.5-4 3 2.5 5-6.5',
+  coffee: 'M5 9.5h11v4.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5c-.7.9-.7 1.9 0 2.8M12 3.5c-.7.9-.7 1.9 0 2.8',
 } as const;
 
 export type IconName = keyof typeof PATHS;
