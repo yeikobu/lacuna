@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { MeResponse, UserSettings } from '../../shared/types';
-import { api } from '../api';
+import { api, UnauthorizedError } from '../api';
 import { Icon } from '../components/Icon';
 import { LanguageSwitch } from '../components/LanguageSwitch';
+import { Modal } from '../components/Modal';
 import { PageHead } from '../components/PageHead';
 import { SettingsForm } from '../components/SettingsForm';
 import { ThemeSwitch } from '../components/ThemeSwitch';
@@ -14,12 +15,17 @@ interface Props {
   onSaved: (settings: UserSettings) => void;
   onUnauthorized: () => void;
   onLogout: () => void;
+  /** How many words the account holds, to say what deleting it takes with it. */
+  words: number;
+  /** The account is gone: show the goodbye page. */
+  onDeleted: () => void;
 }
 
 /** Ajustes: how Claude adapts to you, the connection, your data and your session. */
-export function SettingsPage({ me, onSaved, onUnauthorized, onLogout }: Props) {
+export function SettingsPage({ me, onSaved, onUnauthorized, onLogout, words, onDeleted }: Props) {
   const t = useT();
   const [saved, setSaved] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   useEffect(() => {
     if (!saved) return;
     const timer = setTimeout(() => setSaved(false), 3000);
@@ -82,6 +88,15 @@ export function SettingsPage({ me, onSaved, onUnauthorized, onLogout }: Props) {
         </div>
         <div className="row">
           <div>
+            <h2>{t.settings.allData}</h2>
+            <p className="sub">{t.settings.allDataSub}</p>
+          </div>
+          <a className="button-secondary" href={api.accountUrl()} download>
+            {t.settings.downloadData}
+          </a>
+        </div>
+        <div className="row">
+          <div>
             <h2>{t.settings.session}</h2>
             <p className="sub">{me.email ?? t.common.admin}</p>
           </div>
@@ -91,6 +106,62 @@ export function SettingsPage({ me, onSaved, onUnauthorized, onLogout }: Props) {
           </button>
         </div>
       </section>
+
+      <section className="card rows">
+        <div className="row">
+          <div>
+            <h2>{t.settings.deleteTitle}</h2>
+            <p className="sub">{t.settings.deleteSub}</p>
+          </div>
+          <button type="button" className="danger" onClick={() => setDeleting(true)}>
+            {t.settings.deleteButton}
+          </button>
+        </div>
+      </section>
+
+      <Modal small open={deleting} title={t.deleteAccount.title} onClose={() => setDeleting(false)}>
+        <DeleteAccount words={words} onCancel={() => setDeleting(false)} onDeleted={onDeleted} onUnauthorized={onUnauthorized} />
+      </Modal>
     </>
+  );
+}
+
+/** The last question before deleting the account (task 5.1): what goes, and the gentler options. */
+function DeleteAccount(props: { words: number; onCancel: () => void; onDeleted: () => void; onUnauthorized: () => void }) {
+  const { words, onCancel, onDeleted, onUnauthorized } = props;
+  const t = useT();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const confirm = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await api.deleteAccount();
+      onDeleted();
+    } catch (err) {
+      if (err instanceof UnauthorizedError) onUnauthorized();
+      else setError(t.deleteAccount.failed);
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="confirm">
+      <p>{t.deleteAccount.text(words)}</p>
+      <p className="sub">{t.deleteAccount.gentler(api.accountUrl())}</p>
+      {error && (
+        <p className="notice" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="settings-actions">
+        <button className="danger" disabled={busy} onClick={() => void confirm()}>
+          {busy ? t.deleteAccount.deleting : t.deleteAccount.confirm}
+        </button>
+        {/* Focus starts on the safe choice: Enter must never delete. */}
+        <button type="button" className="link" onClick={onCancel} autoFocus>
+          {t.common.cancel}
+        </button>
+      </div>
+    </div>
   );
 }

@@ -37,6 +37,17 @@ export interface WordRow {
   updated_at: number;
 }
 
+export interface ReviewRow {
+  id: number;
+  user_id: string;
+  word_id: number;
+  rating: number;
+  mode: string;
+  note: string | null;
+  reviewed_at: number;
+  revlog: string;
+}
+
 export interface WordFields {
   term: string;
   meaning: string;
@@ -347,6 +358,26 @@ export class Deck {
       const v = view(row);
       return { ...v, lastReviewedAt: row.last_reviewed_at };
     });
+  }
+
+  /** Every row of this user's words and reviews, as stored: the data download (task 5.1). */
+  async exportAll(): Promise<{ words: WordRow[]; reviews: ReviewRow[] }> {
+    const [words, reviews] = await this.db.batch([
+      this.db.prepare('SELECT * FROM words WHERE user_id = ? ORDER BY id').bind(this.userId),
+      this.db.prepare('SELECT * FROM reviews WHERE user_id = ? ORDER BY id').bind(this.userId),
+    ]);
+    return { words: (words?.results ?? []) as WordRow[], reviews: (reviews?.results ?? []) as ReviewRow[] };
+  }
+
+  /**
+   * The statements that delete all of this user's reviews and words, to run in one batch with the deletion
+   * of the user itself (task 5.1), so an account is never left half deleted.
+   */
+  deleteAllStatements(): D1PreparedStatement[] {
+    return [
+      this.db.prepare('DELETE FROM reviews WHERE user_id = ?').bind(this.userId),
+      this.db.prepare('DELETE FROM words WHERE user_id = ?').bind(this.userId),
+    ];
   }
 
   private hardestQuery() {

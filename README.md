@@ -40,8 +40,10 @@ weave the words into conversation and when to capture new ones.
   Inicio (`/app/`: the words due today and the phrase to start practising with Claude), Palabras
   (`/app/palabras`: search, edit, pause, delete, CSV), Progreso (`/app/progreso`: activity calendar, stages,
   reviews per day, upcoming reviews, the words you forget most), Conectar Claude (`/app/conectar`) and
-  Ajustes (`/app/ajustes`, where the interface language is chosen). The same addresses serve both
-  languages. Day buckets use the browser's timezone.
+  Ajustes (`/app/ajustes`: the interface language, the CSV, all your data as JSON, and deleting the
+  account). The same addresses serve both languages. Day buckets use the browser's timezone.
+- Deleting an account (`DELETE /api/account`) revokes its Claude connections first, then removes its
+  reviews, words and user row in one batch; `GET /api/account.json` is the full data download.
 - `/authorize`, the page Claude opens to connect, and the CSV export follow the same language.
 - Any other unknown path gets `404.html`, or `en/404.html` in English.
 

@@ -241,6 +241,35 @@ export const es = {
     yourWords: 'Tus palabras',
     yourWordsSub: 'Todas en un archivo CSV, para Excel, Numbers, Google Sheets o Anki.',
     session: 'Sesión',
+    allData: 'Todos tus datos',
+    allDataSub: 'Tu cuenta, tus ajustes, tus palabras y sus repasos, en un archivo JSON.',
+    downloadData: 'Descargar mis datos',
+    deleteTitle: 'Borrar la cuenta',
+    deleteSub: 'Se borran tu cuenta y todas tus palabras, y Claude deja de tener acceso. No se puede deshacer.',
+    deleteButton: 'Borrar la cuenta',
+  },
+
+  deleteAccount: {
+    title: '¿Borrar tu cuenta?',
+    text: (words: number): ReactNode => (
+      <>
+        Se borrarán tu cuenta, tus ajustes{words > 0 ? ` y tus ${p(words, 'palabra', 'palabras')} con sus repasos` : ''}, y
+        Claude dejará de tener acceso. No se puede deshacer.
+      </>
+    ),
+    gentler: (download: string): ReactNode => (
+      <>
+        Antes puedes <a href={download} download>descargar tus datos</a>. Si solo quieres dejarlo un tiempo, basta con
+        cerrar sesión: tus palabras te esperarán.
+      </>
+    ),
+    confirm: 'Borrar la cuenta',
+    deleting: 'Borrando…',
+    failed: 'No se pudo borrar la cuenta. Inténtalo de nuevo.',
+    doneTitle: 'Tu cuenta se ha borrado',
+    doneText:
+      'Tus palabras, tus repasos y el acceso de Claude ya no están en Lacuna. Si quieres, quita también Lacuna de los conectores de Claude.',
+    home: 'Ir a la portada',
   },
 
   form: {

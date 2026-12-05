@@ -34,10 +34,12 @@ interface Props {
   onSettingsSaved: (settings: UserSettings) => void;
   /** Words changed from the list: reload the totals and charts. */
   onDataChanged: () => void;
+  /** The account was deleted (Ajustes). */
+  onAccountDeleted: () => void;
 }
 
 /** The signed-in app: a sidebar (a tab bar on phones) and one section at a time, each at its own address. */
-export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved, onDataChanged }: Props) {
+export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved, onDataChanged, onAccountDeleted }: Props) {
   const t = useT();
   const route = useRoute();
   const derived = useMemo(() => derive(stats), [stats]);
@@ -65,7 +67,16 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
       case 'conectar':
         return <ConnectPage me={me} focusPermission={guideAtPermission} />;
       case 'ajustes':
-        return <SettingsPage me={me} onSaved={onSettingsSaved} onUnauthorized={onUnauthorized} onLogout={onLogout} />;
+        return (
+          <SettingsPage
+            me={me}
+            words={stats.counts.total}
+            onSaved={onSettingsSaved}
+            onUnauthorized={onUnauthorized}
+            onLogout={onLogout}
+            onDeleted={onAccountDeleted}
+          />
+        );
     }
   })();
 

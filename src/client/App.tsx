@@ -12,7 +12,8 @@ type State =
   | { kind: 'signed-out' }
   | { kind: 'setup'; me: MeResponse }
   | { kind: 'ready'; me: MeResponse; stats: StatsResponse }
-  | { kind: 'error' };
+  | { kind: 'error' }
+  | { kind: 'deleted' };
 
 export function App() {
   const t = useT();
@@ -83,7 +84,21 @@ export function App() {
           onUnauthorized={signOut}
           onSettingsSaved={(settings) => setState({ ...state, me: { ...state.me, settings } })}
           onDataChanged={() => void load()}
+          onAccountDeleted={() => setState({ kind: 'deleted' })}
         />
+      );
+    case 'deleted':
+      return (
+        <main className="narrow">
+          <h1>
+            <Brand href="/" />
+          </h1>
+          <h2>{t.deleteAccount.doneTitle}</h2>
+          <p className="sub">{t.deleteAccount.doneText}</p>
+          <a className="button" href="/">
+            {t.deleteAccount.home}
+          </a>
+        </main>
       );
   }
 }

@@ -1,5 +1,6 @@
 import type { OAuthHelpers } from '@cloudflare/workers-oauth-provider';
 import type { AuthOptions, MeResponse, WordFilter } from '../shared/types';
+import { accountExport, deleteAccount } from './account';
 import { Deck, OWNER_ID, view } from './deck';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
 import { clearedSessionCookie, guessDelay, passwordMatches, sessionCookie, sessionUser } from './session';
@@ -15,8 +16,8 @@ interface ApiEnv {
   GOOGLE_CLIENT_SECRET?: string;
   /** Optional fallback that signs in the owner; unset it to allow Google sign-in only. */
   OWNER_PASSWORD?: string;
-  /** Set by the OAuth provider: lets /api/me tell whether Claude is connected. */
-  OAUTH_PROVIDER?: Pick<OAuthHelpers, 'listUserGrants'>;
+  /** Set by the OAuth provider: whether Claude is connected (/api/me), and its access, revoked with the account. */
+  OAUTH_PROVIDER?: Pick<OAuthHelpers, 'listUserGrants' | 'revokeGrant'>;
 }
 
 /** JSON API for the React dashboard. Returns null for paths outside /api. */
@@ -74,6 +75,28 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
     if (typeof input === 'string') return json({ error: 'invalid_settings', message: input }, 400);
     await saveSettings(env.DB, userId, input);
     return json((await getSettings(env.DB, userId))!.settings);
+  }
+
+  // Your data and your account (task 5.1): everything as one JSON file, or the account deleted with all of it.
+  if (route === 'GET /api/account.json') {
+    const data = await accountExport(env.DB, userId, env.OAUTH_PROVIDER);
+    if (!data) return json({ error: 'unauthorized' }, 401);
+    const day = new Date().toISOString().slice(0, 10);
+    const name = requestLocale(request) === 'es' ? 'datos' : 'data';
+    return new Response(JSON.stringify(data, null, 2), {
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Disposition': `attachment; filename="lacuna-${name}-${day}.json"`,
+        'Cache-Control': 'no-store',
+      },
+    });
+  }
+  if (route === 'DELETE /api/account') {
+    // The dashboard asks first; the body says so, so no stray request can delete an account.
+    const body = (await request.json().catch(() => null)) as { confirm?: unknown } | null;
+    if (body?.confirm !== 'delete my account') return json({ error: 'confirmation_required' }, 400);
+    await deleteAccount(env.DB, userId, env.OAUTH_PROVIDER);
+    return new Response(null, { status: 204, headers: { 'Set-Cookie': clearedSessionCookie(request), 'Cache-Control': 'no-store' } });
   }
 
   if (route === 'GET /api/stats') return json(await deck.dashboardStats());

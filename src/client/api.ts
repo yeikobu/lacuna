@@ -62,6 +62,15 @@ export const api = {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     return `/api/words.csv?${new URLSearchParams({ sep: decimalComma ? 'semicolon' : 'comma', tz })}`;
   },
+  /** Everything Lacuna keeps about the user, as one JSON file (task 5.1). */
+  accountUrl: () => '/api/account.json',
+  /** Deletes the account for good, Claude's access included (task 5.1). */
+  deleteAccount: () =>
+    request<void>('/api/account', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ confirm: 'delete my account' }),
+    }),
   saveSettings: (input: SettingsInput) =>
     request<UserSettings>('/api/settings', {
       method: 'PUT',

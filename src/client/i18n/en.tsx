@@ -237,6 +237,34 @@ export const en: Messages = {
     yourWords: 'Your words',
     yourWordsSub: 'All of them in a CSV file, for Excel, Numbers, Google Sheets or Anki.',
     session: 'Session',
+    allData: 'All your data',
+    allDataSub: 'Your account, your settings, your words and their reviews, in a JSON file.',
+    downloadData: 'Download my data',
+    deleteTitle: 'Delete account',
+    deleteSub: "Your account and all your words are deleted, and Claude loses access. This can't be undone.",
+    deleteButton: 'Delete account',
+  },
+
+  deleteAccount: {
+    title: 'Delete your account?',
+    text: (words) => (
+      <>
+        Your account, your settings{words > 0 ? ` and your ${p(words, 'word', 'words')} with their reviews` : ''} will be
+        deleted, and Claude will lose access. This can't be undone.
+      </>
+    ),
+    gentler: (download) => (
+      <>
+        You can <a href={download} download>download your data</a> first. If you only want a break, just sign out: your
+        words will be waiting.
+      </>
+    ),
+    confirm: 'Delete account',
+    deleting: 'Deleting…',
+    failed: "Couldn't delete the account. Try again.",
+    doneTitle: 'Your account has been deleted',
+    doneText: "Your words, your reviews and Claude's access are gone from Lacuna. You can also remove Lacuna from Claude's connectors.",
+    home: 'Go to the home page',
   },
 
   form: {

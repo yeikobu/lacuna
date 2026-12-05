@@ -289,6 +289,24 @@ step('delete_word removes it; missing ids reported as errors');
   assert.equal((await edit('DELETE', 'https://evil.example')).status, 403);
   step('words: CSV export with BOM; edits and deletes only on own words, only from this site');
 
+  // Task 5.1: everything about the user as JSON. Deleting the account is covered by tests/account.test.ts:
+  // here it would delete the local owner's deck, so only the refusals are checked.
+  const data = await fetch(`${BASE}/api/account.json`, { headers: { Cookie: session } });
+  assert.equal(data.status, 200);
+  assert.match(data.headers.get('Content-Disposition') ?? '', /^attachment; filename="lacuna-datos-/);
+  const exported = await data.json();
+  assert.ok(exported.account?.id && Array.isArray(exported.words) && Array.isArray(exported.reviews));
+  const deleteAccount = (body, origin) =>
+    fetch(`${BASE}/api/account`, {
+      method: 'DELETE',
+      headers: { Cookie: session, 'Content-Type': 'application/json', ...(origin ? { Origin: origin } : {}) },
+      body: JSON.stringify(body),
+    });
+  assert.equal((await deleteAccount({})).status, 400);
+  assert.equal((await deleteAccount({ confirm: 'delete my account' }, 'https://evil.example')).status, 403);
+  assert.equal((await fetch(`${BASE}/api/account.json`)).status, 401);
+  step('account: data download as JSON; deleting needs the confirmation and this site');
+
   // Pages (task 4.3): the landing for visitors, the dashboard at /app/, a real 404, and the home page
   // sending someone signed in straight to their dashboard.
   const page = (path, headers = {}) => fetch(`${BASE}${path}`, { headers, redirect: 'manual' });
