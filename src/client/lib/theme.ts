@@ -30,10 +30,11 @@ function subscribe(notify: () => void) {
   };
 }
 
-/** Switches every colour at once: no element fades on its own timing while the palette changes. */
+/** Switches every colour at once: no element fades on its own timing while the palette changes. The
+ *  switches themselves keep their transitions: the sun turning into a moon is the one thing that moves. */
 function apply(theme: Theme) {
   const pause = document.createElement('style');
-  pause.textContent = '*:not(.switch-knob), *::before, *::after { transition: none !important; }';
+  pause.textContent = '*:not(.switch, .switch *), *::before, *::after { transition: none !important; }';
   document.head.append(pause);
   document.documentElement.dataset.theme = theme;
   void getComputedStyle(document.body).color; // let the new colours land before transitions come back

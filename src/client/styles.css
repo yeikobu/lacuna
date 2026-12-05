@@ -403,27 +403,63 @@ button.secondary { gap: 8px; }
 .card > .filters:first-child { margin-top: 0; }
 .activity-day { position: sticky; left: 0; height: 100%; display: flex; align-items: center; background: var(--surface); }
 
-/* The light/dark switch (lib/theme.ts): a row in the sidebar, a boxed control in Ajustes. */
+/* The light/dark switch (lib/theme.ts): a row in the sidebar, a boxed control in Ajustes.
+   Off is a grey track and a sun; on is a night-blue track with stars, and the knob rolls across while
+   the sun draws in its rays and a bite slides over it to make a moon. */
 button.theme-switch {
   display: flex; align-items: center; gap: 8px; width: calc(100% + 16px); padding: 6px 8px; margin-left: -8px;
   background: transparent; color: var(--ink-2); font-weight: 500; font-size: 13px; border-radius: 8px; text-align: left;
 }
 .theme-switch-label { flex: 1; }
-.switch {
-  position: relative; flex: none; width: 30px; height: 18px; border-radius: 999px;
-  background: var(--axis); transition: background-color 150ms ease;
-}
-.switch-knob {
-  position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: transform 180ms var(--ease-out);
-}
-.theme-switch[aria-checked='true'] .switch { background: var(--cta); }
-.theme-switch[aria-checked='true'] .switch-knob { transform: translateX(12px); }
-.theme-switch:active .switch-knob { width: 16px; }
-.theme-switch[aria-checked='true']:active .switch-knob { transform: translateX(10px); }
 @media (hover: hover) and (pointer: fine) { button.theme-switch:hover { background: var(--wash); color: var(--ink); } }
 button.theme-switch-boxed {
-  width: auto; margin: 0; padding: 7px 12px; gap: 10px; color: var(--ink); font-weight: 600;
+  width: auto; margin: 0; padding: 4px 4px 4px 12px; gap: 12px; color: var(--ink); font-weight: 600;
   background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); border-radius: 10px;
 }
-@media (prefers-reduced-motion: reduce) { .switch-knob, .switch { transition: none; } }
+
+.switch {
+  position: relative; flex: none; width: 44px; height: 24px; border-radius: 999px; overflow: hidden;
+  background: var(--axis); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+  transition: background-color 300ms var(--ease-out);
+}
+.theme-switch[aria-checked='true'] .switch { background: color-mix(in srgb, var(--cta) 78%, #061226); }
+
+.switch-knob {
+  position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; background: #fff; color: #6b6b6b;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  transform: translateX(0) rotate(0deg);
+  transition: transform 420ms var(--ease-spring), color 300ms var(--ease-out);
+}
+.theme-switch[aria-checked='true'] .switch-knob { color: var(--cta); transform: translateX(20px) rotate(360deg); }
+.theme-switch:active .switch-knob { transform: translateX(0) rotate(0deg) scale(0.88); transition-duration: 160ms; }
+.theme-switch[aria-checked='true']:active .switch-knob { transform: translateX(20px) rotate(360deg) scale(0.88); }
+
+.sun-rays, .sun-body, .moon-bite { transform-box: view-box; transform-origin: 12px 12px; }
+.sun-rays { transition: transform 360ms var(--ease-out), opacity 240ms var(--ease-out); }
+.sun-body { transition: transform 420ms var(--ease-spring); }
+.moon-bite { fill: #fff; transform: translate(12px, -12px); transition: transform 300ms var(--ease-out); }
+.theme-switch[aria-checked='true'] .sun-rays { transform: rotate(90deg) scale(0.4); opacity: 0; }
+.theme-switch[aria-checked='true'] .sun-body { transform: scale(1.6); }
+.theme-switch[aria-checked='true'] .moon-bite { transform: translate(0, 0); transition: transform 380ms var(--ease-enter) 80ms; }
+
+/* Stars come out one after another when it turns dark, and go together, faster, when it turns light. */
+.switch-star {
+  position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff;
+  opacity: 0; transform: scale(0.2); transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+.switch-star:nth-child(1) { left: 8px; top: 6px; }
+.switch-star:nth-child(2) { left: 15px; top: 13px; width: 1.5px; height: 1.5px; }
+.switch-star:nth-child(3) { left: 7px; top: 16px; width: 1.5px; height: 1.5px; }
+.theme-switch[aria-checked='true'] .switch-star {
+  opacity: 0.9; transform: scale(1);
+  transition: opacity 300ms var(--ease-enter) 180ms, transform 400ms var(--ease-spring) 180ms;
+}
+.theme-switch[aria-checked='true'] .switch-star:nth-child(2) { transition-delay: 240ms; }
+.theme-switch[aria-checked='true'] .switch-star:nth-child(3) { transition-delay: 300ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .switch, .switch *, .theme-switch[aria-checked] .switch * { transition: opacity 150ms ease, color 150ms ease, background-color 150ms ease !important; }
+  .switch-knob { transform: translateX(0) !important; }
+  .theme-switch[aria-checked='true'] .switch-knob { transform: translateX(20px) !important; }
+}

@@ -44,7 +44,8 @@ design language. A change to how something looks is made so that it holds everyw
   Text links and header links: no underline at rest, a 1px underline that draws on hover. Focus: a 2px
   accent outline, never removed.
 - **Motion.** Purposeful and quick: `--ease-out` for hover, press and exits, `--ease-enter` for things
-  settling on load, `--ease-drawer` for windows coming in. Exits are faster than entrances. Animate
+  settling on load, `--ease-drawer` for windows coming in, `--ease-spring` (a small overshoot) only for a
+  toggle landing, such as the knob of the "Modo oscuro" switch. Exits are faster than entrances. Animate
   transform and opacity (plus a small blur on entrances), never layout. Everything has a
   `prefers-reduced-motion` version (a short fade or nothing). No scroll-triggered reveals.
 - **App structure.** The app is a shell (`Dashboard.tsx`): a sidebar on wide screens (Inicio, Palabras,

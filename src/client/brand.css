@@ -26,6 +26,7 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);    /* UI answers: hover, press, exits */
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);  /* something settling on load */
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* windows and sheets coming in */
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1); /* a toggle landing: a small overshoot, then rest */
 }
 
 
