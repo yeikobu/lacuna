@@ -8,12 +8,7 @@ import {
   type UserSettings,
 } from '../../shared/types';
 import { api, UnauthorizedError } from '../api';
-
-const LEVEL_TEXT: Record<Level, { title: string; hint: string }> = {
-  beginner: { title: 'Principiante', hint: 'A1–A2 · Entiendo frases sencillas, pero me cuesta mantener una conversación.' },
-  intermediate: { title: 'Intermedio', hint: 'B1–B2 · Me defiendo hablando, pero me faltan palabras.' },
-  advanced: { title: 'Avanzado', hint: 'C1–C2 · Hablo con soltura y quiero pulir matices y expresiones.' },
-};
+import { useT } from '../i18n';
 
 /** The browser's language, when it is one of ours; otherwise Spanish. */
 function guessNativeLanguage(): NativeLanguage {
@@ -30,20 +25,21 @@ interface Props {
 }
 
 export function SettingsForm({ initial, submitLabel, onSaved, onCancel, onUnauthorized }: Props) {
+  const t = useT();
   const [nativeLanguage, setNativeLanguage] = useState<NativeLanguage>(initial.nativeLanguage ?? guessNativeLanguage());
   const [level, setLevel] = useState<Level>(initial.level ?? 'intermediate');
   const [newPerDay, setNewPerDay] = useState(initial.newPerDay);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  // Language names in Spanish, sorted the way a Spanish speaker reads them.
+  // Language names in the interface language, sorted the way its readers expect.
   const languages = useMemo(() => {
-    const names = new Intl.DisplayNames(['es'], { type: 'language' });
+    const names = new Intl.DisplayNames([t.locale], { type: 'language' });
     return NATIVE_LANGUAGES.map((code) => {
       const name = names.of(code) ?? code;
       return { code, name: name.charAt(0).toUpperCase() + name.slice(1) };
-    }).sort((a, b) => a.name.localeCompare(b.name, 'es'));
-  }, []);
+    }).sort((a, b) => a.name.localeCompare(b.name, t.locale));
+  }, [t.locale]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -53,7 +49,7 @@ export function SettingsForm({ initial, submitLabel, onSaved, onCancel, onUnauth
       onSaved(await api.saveSettings({ nativeLanguage, level, newPerDay }));
     } catch (err) {
       if (err instanceof UnauthorizedError) onUnauthorized();
-      else setError('No se pudieron guardar los ajustes. Inténtalo de nuevo.');
+      else setError(t.form.failed);
     } finally {
       setBusy(false);
     }
@@ -62,8 +58,8 @@ export function SettingsForm({ initial, submitLabel, onSaved, onCancel, onUnauth
   return (
     <form className="settings" onSubmit={submit}>
       <label className="field">
-        <span className="field-label">Tu idioma nativo</span>
-        <span className="field-hint">Claude te dará traducciones y explicaciones en este idioma.</span>
+        <span className="field-label">{t.form.native}</span>
+        <span className="field-hint">{t.form.nativeHint}</span>
         <select value={nativeLanguage} onChange={(e) => setNativeLanguage(e.target.value as NativeLanguage)}>
           {languages.map((l) => (
             <option key={l.code} value={l.code}>
@@ -74,32 +70,28 @@ export function SettingsForm({ initial, submitLabel, onSaved, onCancel, onUnauth
       </label>
 
       <fieldset className="field">
-        <legend className="field-label">Tu nivel de inglés</legend>
+        <legend className="field-label">{t.form.level}</legend>
         <div className="choices">
           {LEVELS.map((value) => (
             <label key={value} className={`choice${level === value ? ' selected' : ''}`}>
               <input type="radio" name="level" value={value} checked={level === value} onChange={() => setLevel(value)} />
-              <span className="choice-title">{LEVEL_TEXT[value].title}</span>
-              <span className="choice-hint">{LEVEL_TEXT[value].hint}</span>
+              <span className="choice-title">{t.form.levels[value].title}</span>
+              <span className="choice-hint">{t.form.levels[value].hint}</span>
             </label>
           ))}
         </div>
       </fieldset>
 
       <label className="field">
-        <span className="field-label">
-          Palabras nuevas al día: <strong>{newPerDay}</strong>
-        </span>
-        <span className="field-hint">
-          Claude anota todas las palabras que te falten; esto solo limita cuántas empieza a practicar contigo cada día.
-        </span>
+        <span className="field-label">{t.form.newPerDay(newPerDay)}</span>
+        <span className="field-hint">{t.form.newPerDayHint}</span>
         <input
           type="range"
           min={NEW_PER_DAY.min}
           max={NEW_PER_DAY.max}
           value={newPerDay}
           onChange={(e) => setNewPerDay(Number(e.target.value))}
-          aria-valuetext={`${newPerDay} palabras nuevas al día`}
+          aria-valuetext={t.form.newPerDayValue(newPerDay)}
         />
       </label>
 
@@ -109,10 +101,10 @@ export function SettingsForm({ initial, submitLabel, onSaved, onCancel, onUnauth
         </p>
       )}
       <div className="settings-actions">
-        <button disabled={busy}>{busy ? 'Guardando…' : submitLabel}</button>
+        <button disabled={busy}>{busy ? t.common.saving : submitLabel}</button>
         {onCancel && (
           <button type="button" className="link" onClick={onCancel}>
-            Cancelar
+            {t.common.cancel}
           </button>
         )}
       </div>

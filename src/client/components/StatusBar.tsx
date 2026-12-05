@@ -1,22 +1,23 @@
 import type { StatsResponse } from '../../shared/types';
+import { useT } from '../i18n';
 import { useTooltip } from './Tooltip';
 
-const STAGES = [
-  ['new', 'Nuevas'],
-  ['learning', 'Aprendiendo'],
-  ['review', 'Consolidadas'],
-] as const;
+const STAGES = ['new', 'learning', 'review'] as const;
 
 /** Tall segmented bar: one whole (active words) split by stage, ordinal blue ramp. */
 export function StatusBar({ counts }: { counts: StatsResponse['counts'] }) {
+  const t = useT();
   const tooltip = useTooltip();
   const active = counts.new + counts.learning + counts.review;
   if (!active) {
-    return <p className="empty">Aún no hay palabras. Aparecerán aquí cuando Claude las guarde durante tus conversaciones.</p>;
+    return <p className="empty">{t.progress.noWords}</p>;
   }
-  const parts = STAGES.map(([key, label]) => ({ key, label, n: counts[key], share: Math.round((100 * counts[key]) / active) })).filter(
-    (p) => p.n > 0,
-  );
+  const parts = STAGES.map((key) => ({
+    key,
+    label: t.progress.stages[key],
+    n: counts[key],
+    share: Math.round((100 * counts[key]) / active),
+  })).filter((p) => p.n > 0);
   return (
     <>
       <div className="segbar" role="img" aria-label={parts.map((p) => `${p.label}: ${p.n}`).join(', ')}>
@@ -47,7 +48,7 @@ export function StatusBar({ counts }: { counts: StatsResponse['counts'] }) {
         ))}
         {counts.suspended > 0 && (
           <li className="muted">
-            Pausadas <strong>{counts.suspended}</strong>
+            {t.progress.paused} <strong>{counts.suspended}</strong>
           </li>
         )}
       </ul>

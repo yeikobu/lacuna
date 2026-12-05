@@ -5,15 +5,17 @@ import { Brand } from './components/Brand';
 import { Dashboard } from './components/Dashboard';
 import { Login } from './components/Login';
 import { SettingsForm } from './components/SettingsForm';
+import { useT } from './i18n';
 
 type State =
   | { kind: 'loading' }
   | { kind: 'signed-out' }
   | { kind: 'setup'; me: MeResponse }
   | { kind: 'ready'; me: MeResponse; stats: StatsResponse }
-  | { kind: 'error'; message: string };
+  | { kind: 'error' };
 
 export function App() {
+  const t = useT();
   const [state, setState] = useState<State>({ kind: 'loading' });
 
   /** Loads who is signed in and their dashboard; resolves to whether the browser has a valid session. */
@@ -25,7 +27,7 @@ export function App() {
     } catch (error) {
       if (signal?.aborted) return false;
       if (error instanceof UnauthorizedError) setState({ kind: 'signed-out' });
-      else setState({ kind: 'error', message: 'No se pudieron cargar tus datos. Inténtalo de nuevo.' });
+      else setState({ kind: 'error' });
       return false;
     }
   }, []);
@@ -52,11 +54,11 @@ export function App() {
       return (
         <main className="welcome">
           <Brand />
-          <h1>Te damos la bienvenida a Lacuna</h1>
-          <p className="sub">Tres preguntas para que Claude se adapte a ti. Puedes cambiarlas cuando quieras en Ajustes.</p>
+          <h1>{t.app.welcomeTitle}</h1>
+          <p className="sub">{t.app.welcomeSub}</p>
           <SettingsForm
             initial={state.me.settings}
-            submitLabel="Empezar"
+            submitLabel={t.app.start}
             onSaved={() => void load()}
             onUnauthorized={signOut}
           />
@@ -68,8 +70,8 @@ export function App() {
           <h1>
             <Brand />
           </h1>
-          <p className="notice">{state.message}</p>
-          <button onClick={() => void load()}>Reintentar</button>
+          <p className="notice">{t.app.loadFailed}</p>
+          <button onClick={() => void load()}>{t.app.retry}</button>
         </main>
       );
     case 'ready':

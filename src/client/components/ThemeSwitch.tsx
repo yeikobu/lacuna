@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { useTheme } from '../lib/theme';
 
 const RAYS = [0, 45, 90, 135, 180, 225, 270, 315];
@@ -7,11 +8,12 @@ const RAYS = [0, 45, 90, 135, 180, 225, 270, 315];
  * The knob carries a sun that rolls across and becomes a moon: its rays draw in and a bite slides over it.
  */
 export function ThemeSwitch({ className = '' }: { className?: string }) {
+  const t = useT();
   const [theme, toggle] = useTheme();
   const dark = theme === 'dark';
   return (
     <button type="button" role="switch" aria-checked={dark} className={`theme-switch ${className}`} onClick={toggle}>
-      <span className="theme-switch-label">Modo oscuro</span>
+      <span className="theme-switch-label">{t.common.darkMode}</span>
       <span className="switch" aria-hidden="true">
         <span className="switch-star" />
         <span className="switch-star" />

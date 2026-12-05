@@ -1,0 +1,350 @@
+// Every word the app shows, in English (British spelling: "practise" the verb, "practice" the noun). The
+// type makes it match the Spanish catalogue (es.tsx) key for key.
+
+import type { ReactNode } from 'react';
+import { KIND_LABELS, STATUS_LABELS } from '../../shared/labels';
+import type { Messages } from './es';
+import { formats, startOfDay, DAY } from './format';
+
+const p = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const fmt = formats('en');
+
+export const en: Messages = {
+  locale: 'en',
+  fmt,
+  number: (n) => n.toLocaleString('en-GB'),
+  percent: (n) => `${n}%`,
+
+  /** "now", "in 10 min", "tomorrow", "in 4 days", "in 2 months". */
+  relative(now, at) {
+    const minutes = Math.round((at - now) / 60_000);
+    if (minutes <= 0) return 'now';
+    if (minutes < 60) return `in ${minutes} min`;
+    const hours = Math.round(minutes / 60);
+    if (hours < 24) return `in ${hours} h`;
+    const days = Math.round(hours / 24);
+    if (days < 60) return days === 1 ? 'tomorrow' : `in ${days} days`;
+    const months = Math.round(days / 30);
+    return `in ${p(months, 'month', 'months')}`;
+  },
+  /** "today", "yesterday", "3 days ago", or the date beyond a month. */
+  ago(now, at) {
+    const days = Math.round((startOfDay(now) - startOfDay(at)) / DAY);
+    if (days <= 0) return 'today';
+    if (days === 1) return 'yesterday';
+    if (days < 31) return `${days} days ago`;
+    return fmt.short.format(at);
+  },
+
+  common: {
+    cancel: 'Cancel',
+    saving: 'Saving…',
+    saveChanges: 'Save changes',
+    close: 'Close',
+    admin: 'Administrator',
+    logout: 'Sign out',
+    brandHome: 'Lacuna, home',
+    darkMode: 'Dark mode',
+    copy: 'Copy',
+    copied: 'Copied',
+  },
+
+  routes: {
+    inicio: 'Home',
+    palabras: 'Words',
+    progreso: 'Progress',
+    conectar: 'Connect Claude',
+    ajustes: 'Settings',
+  },
+
+  app: {
+    loadFailed: "Couldn't load your data. Try again.",
+    retry: 'Try again',
+    welcomeTitle: 'Welcome to Lacuna',
+    welcomeSub: 'Three questions so Claude adapts to you. You can change them any time in Settings.',
+    start: 'Get started',
+  },
+
+  login: {
+    sub: 'Sign in to see your progress.',
+    cookieDropped: "The password is right, but the browser didn't keep the session. Check that it accepts cookies from this site.",
+    wrongPassword: 'Wrong password.',
+    tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
+    failed: "Couldn't sign in. Try again.",
+    google: 'Continue with Google',
+    passwordSummary: 'Sign in with the administrator password',
+    password: 'Password',
+    signingIn: 'Signing in…',
+    signIn: 'Sign in',
+  },
+
+  shell: {
+    skip: 'Skip to content',
+    sections: 'Sections',
+    practiceToday: "Today's practice",
+    due: (n) => `${p(n, 'word', 'words')} to review`,
+    practiceHint: 'Open Claude and ask it to practise.',
+    footer: (source: ReactNode, author: ReactNode): ReactNode => (
+      <>
+        Lacuna is free software (AGPL-3.0) · {source} · Made with care by {author}
+      </>
+    ),
+    sourceCode: 'Source code',
+  },
+
+  copyPhrase: { idle: 'Copy phrase', copied: 'Phrase copied', failed: 'Copy it by hand' },
+
+  home: {
+    hello: (name) => `Hi, ${name}.`,
+    startTitle: 'Connect Lacuna to Claude',
+    startText: "It's the first step and you only do it once. After that, when you talk to Claude, it saves the words you're missing here.",
+    startButton: 'See how to connect it',
+    blockedTitle: "Claude is connected but hasn't saved any words yet",
+    blockedText:
+      "If you asked it to and nothing shows up, it's most likely the permissions: in voice mode you approve them by tapping the prompt on the screen, or you set Lacuna to “Always allow”.",
+    blockedButton: 'See how to give permission',
+    dueTitle: (n) => `${p(n, 'word', 'words')} to review today`,
+    nothingDue: 'Nothing to review right now',
+    dueList: 'Words to review',
+    more: (n) => `and ${n} more`,
+    nextDue: (when) => (when === 'now' ? 'The next review is due now.' : `The next review is ${when}.`),
+    noUpcoming: 'No reviews in the next few days.',
+    newWaiting: (n) => ` You have ${p(n, 'new word', 'new words')} to start.`,
+    say: (phrase) => (
+      <>
+        Open Claude and say <q>{phrase}</q>
+      </>
+    ),
+    openClaude: 'Open Claude',
+    summary: 'Summary',
+    saved: 'Saved',
+    reviewsToday: 'Reviews today',
+    rate: 'Right, last 30 days',
+    learned: 'Learned',
+    latest: 'Latest saved',
+    seeAll: 'See all',
+  },
+
+  words: {
+    sub: 'What Claude has saved while you talked. Open one to edit, pause or delete it.',
+    csv: 'Download CSV',
+    search: 'Search',
+    searchPlaceholder: 'Search in English or your language',
+    statusFilter: 'Status',
+    filters: {
+      '': 'All',
+      due: 'Due for review',
+      new: 'New',
+      learning: 'Learning',
+      review: 'Learned',
+      suspended: 'Paused',
+    },
+    status: STATUS_LABELS.en,
+    kinds: KIND_LABELS.en,
+    loadFailed: "Couldn't load the list.",
+    truncated: 'Showing the 300 most recent. Use the search to find others.',
+    noMatch: 'No words match the filter.',
+    empty: 'No words saved yet.',
+    editTitle: 'Edit word',
+    deleteTitle: 'Delete this word?',
+    changeFailed: "Couldn't change it. Try again.",
+    deleteText: (term, reps) => (
+      <>
+        <strong>{term}</strong>
+        {reps > 0 ? ` and its ${p(reps, 'review', 'reviews')}` : ''} will be deleted. This can't be undone.
+      </>
+    ),
+    deleteHint: 'If you only want it to stop coming up in practice, pause it instead.',
+    deleteFailed: "Couldn't delete it. Try again.",
+    deleting: 'Deleting…',
+    deleteWord: 'Delete word',
+    unpractised: 'Not practised yet',
+    reviewWhen: (when) => (when === 'now' ? 'Due now' : `Review ${when}`),
+    example: 'Example',
+    context: 'Context',
+    notes: 'Notes',
+    reps: (n) => p(n, 'review', 'reviews'),
+    lapses: (n) => p(n, 'mistake', 'mistakes'),
+    edit: 'Edit',
+    pause: 'Pause',
+    resume: 'Resume',
+    delete: 'Delete',
+  },
+
+  editor: {
+    fields: {
+      term: { label: 'Term', hint: 'The word or expression in English.' },
+      meaning: { label: 'Meaning', hint: 'A short definition, in simple English.' },
+      translation: { label: 'Translation', hint: 'In your language.' },
+      example: { label: 'Example', hint: 'A natural sentence that uses it.' },
+      context: { label: 'Context', hint: 'What you wanted to say when it was missing.' },
+      notes: { label: 'Notes', hint: 'Pronunciation, register, false friends…' },
+    },
+    kind: 'Kind',
+    noKind: 'No kind',
+    duplicate: 'You already have that word saved.',
+    gone: 'This word no longer exists: you may have deleted it.',
+    failed: "Couldn't save the changes. Try again.",
+  },
+
+  progress: {
+    standing: 'Where your words stand',
+    stages: { new: 'New', learning: 'Learning', review: 'Learned' },
+    paused: 'Paused',
+    noWords: "No words yet. They'll appear here when Claude saves them during your conversations.",
+    perDay: 'Reviews per day',
+    last30: 'Last 30 days',
+    right: 'Right',
+    wrong: 'Wrong',
+    perDayLabel: 'Reviews per day, last 30 days',
+    upcoming: 'Upcoming reviews',
+    upcomingSub: 'Words due each day, next 14 days',
+    words: 'Words',
+    wordUnit: ['word', 'words'],
+    upcomingLabel: 'Words due on each of the next 14 days',
+    todayOverdue: 'Today (includes overdue)',
+    hardest: 'The ones you find hardest',
+    asTable: 'View as a table',
+    day: 'Day',
+  },
+
+  activity: {
+    title: 'Activity',
+    streak: (n) => `Streak: ${p(n, 'day', 'days')}`,
+    noStreak: 'No streak right now',
+    activeDays: (n) => `You've reviewed on ${p(n, 'day', 'days')} in the past year.`,
+    empty: "Here you'll see the days you review with Claude.",
+    label: (n) => `Activity calendar: ${p(n, 'day', 'days')} with reviews in the past year.`,
+    weekdays: ['M', '', 'W', '', 'F', '', 'S'],
+    reviewUnit: ['review', 'reviews'],
+    less: 'Less',
+    more: 'More',
+  },
+
+  settings: {
+    claudeTitle: 'How Claude talks to you',
+    claudeSub: 'Claude reads these settings every time it starts a conversation with Lacuna.',
+    saved: 'Changes saved.',
+    claude: 'Claude',
+    connected: 'Connected. The guide is still here in case you add it to another account.',
+    notConnected: 'Not connected yet.',
+    seeGuide: 'See the guide',
+    connect: 'Connect Claude',
+    language: "Lacuna's language",
+    languageSub: "For the menus and text. It doesn't change the language Claude explains things in.",
+    appearance: 'Appearance',
+    appearanceSub: 'By default it follows your system. What you choose is remembered in this browser.',
+    yourWords: 'Your words',
+    yourWordsSub: 'All of them in a CSV file, for Excel, Numbers, Google Sheets or Anki.',
+    session: 'Session',
+  },
+
+  form: {
+    levels: {
+      beginner: { title: 'Beginner', hint: 'A1–A2 · I understand simple sentences, but find it hard to keep a conversation going.' },
+      intermediate: { title: 'Intermediate', hint: "B1–B2 · I get by when I speak, but I'm missing words." },
+      advanced: { title: 'Advanced', hint: 'C1–C2 · I speak fluently and want to polish nuance and expressions.' },
+    },
+    native: 'Your native language',
+    nativeHint: 'Claude will give you translations and explanations in this language.',
+    level: 'Your English level',
+    newPerDay: (n) => (
+      <>
+        New words a day: <strong>{n}</strong>
+      </>
+    ),
+    newPerDayHint: "Claude notes down every word you're missing; this only limits how many it starts practising with you each day.",
+    newPerDayValue: (n) => `${p(n, 'new word', 'new words')} a day`,
+    failed: "Couldn't save the settings. Try again.",
+  },
+
+  connect: {
+    sub: 'Add Lacuna to Claude as a connector so it can save and review your words.',
+    connectedSince: (date) =>
+      date
+        ? `Claude has been connected since ${date}. This guide stays here in case you connect it on another account.`
+        : 'Claude is connected. This guide stays here in case you connect it on another account.',
+    once: 'You only do it once, on your computer or your phone, and then Lacuna is on both.',
+    where: "Where you'll connect it",
+    desktop: 'On a computer',
+    mobile: 'On a phone',
+    copyTitle: "Copy Lacuna's address",
+    address: 'Connector address',
+    addTitle: 'Add it to Claude as a connector',
+    desktopAdd: (settings) => (
+      <>
+        On <a href={settings}>claude.ai</a> or in the desktop app, open <strong>Plugins</strong> (in older versions,{' '}
+        <em>Settings → Connectors</em>), click <strong>Add</strong> and choose <strong>Add custom connector</strong>.
+      </>
+    ),
+    desktopAddAlt: 'Claude\'s "Your plugins" page with the Add menu open and the "Add custom connector" option.',
+    desktopUrl: (
+      <>
+        Paste the address into <strong>Server URL</strong> and click <strong>Continue</strong>. If it asks for a name,
+        type <strong>Lacuna</strong>; if OAuth fields appear, leave them empty.
+      </>
+    ),
+    desktopUrlAlt: 'The "Add custom connector" dialog with https://lacuna-app.com/mcp in "Server URL" and the Continue button.',
+    signInTitle: 'Sign in and accept',
+    desktopSignIn: (email) => (
+      <>
+        Claude opens a Lacuna page: click <strong>Continue with Google</strong>, sign in with the same account
+        {email ? ` (${email})` : ''} and click <strong>Connect</strong>. When you return, Lacuna shows in Plugins as{' '}
+        <strong>Connected</strong>.
+      </>
+    ),
+    desktopConnectedAlt: "Lacuna's connector card in Claude, marked as Connected, with its address and its tools.",
+    mobileSettings: (
+      <>
+        In the Claude app, open <strong>Settings</strong> and go to <strong>Connectors</strong>.
+      </>
+    ),
+    mobileSettingsAlt: 'Settings in the Claude phone app, with the Connectors option. The screenshot is in Spanish.',
+    mobileAdd: (
+      <>
+        Tap <strong>+</strong> at the top right and choose <strong>Add custom connector</strong>.
+      </>
+    ),
+    mobileAddAlt: 'The + menu in Connectors, with the options to browse connectors and to add a custom one. The screenshot is in Spanish.',
+    mobileForm: (
+      <>
+        Type <strong>Lacuna</strong> as the name, paste the address into the server URL field and tap{' '}
+        <strong>Continue</strong>.
+      </>
+    ),
+    mobileFormAlt: 'The custom connector form with the name Lacuna, the address https://lacuna-app.com/mcp and the Continue button. The screenshot is in Spanish.',
+    mobileSignIn: (email) => (
+      <>
+        A Lacuna page opens: tap <strong>Continue with Google</strong>, sign in with the same account
+        {email ? ` (${email})` : ''} and tap <strong>Connect</strong>. When you return, Lacuna is in the list of
+        connectors.
+      </>
+    ),
+    mobileContinueAlt: 'Lacuna\'s "Connect Claude?" page on a phone, with the "Continue with Google" button.',
+    permissionTitle: 'Let Claude use Lacuna without asking',
+    permission: (settings) => (
+      <>
+        By default Claude asks for permission every time it uses a tool, and in voice mode saying yes isn't enough: you
+        have to tap the prompt on the screen. To practise speaking without interruptions, on <a href={settings}>claude.ai</a>{' '}
+        open Lacuna in <strong>Plugins</strong>, go to <strong>Permissions</strong> and choose <strong>Always allow</strong>{' '}
+        for <strong>Read-only tools</strong> and <strong>Other tools</strong>. Under <strong>Write/delete tools</strong>, set
+        “Record how a word went” to <strong>Always allow</strong> and leave “Delete a saved word” on{' '}
+        <strong>Needs approval</strong>, so deleting always asks you first.
+      </>
+    ),
+    permissionAlt:
+      "The Permissions tab of Lacuna's connector, with the tools grouped into Read-only tools, Write/delete tools and Other tools, each with its permission.",
+    practiseTitle: 'Practise',
+    practise: (
+      <>
+        Open a new conversation, by voice or in writing, and say for example <em>“Let's practise my English”</em>.
+        Claude will start with the words that are due for review.
+      </>
+    ),
+    projectSummary: 'Optional: instructions for a Claude Project',
+    projectText:
+      'If you create a Project in Claude (for example, “English speaking”) and paste this into its instructions, every conversation in that Project will start the same way. They already include your language and your level.',
+    projectLabel: 'Project instructions',
+    note: 'You need a Claude account that lets you add custom connectors. On the free plan you can only have one, and on business accounts (Team or Enterprise) only the owner can add them.',
+  },
+};

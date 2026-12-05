@@ -1,4 +1,5 @@
-import { capitalize, fmtDay, fmtShort } from '../lib/days';
+import { useT } from '../i18n';
+import { capitalize } from '../lib/days';
 import { useTooltip, type TipRow } from './Tooltip';
 
 export interface Series {
@@ -40,6 +41,7 @@ function niceMax(m: number): number {
  * its hover/focus target.
  */
 export function ColumnChart({ columns, series, labelEvery, ariaLabel, unit }: Props) {
+  const t = useT();
   const tooltip = useTooltip();
   const plotW = W - PAD.left - PAD.right;
   const plotH = H - PAD.top - PAD.bottom;
@@ -49,7 +51,7 @@ export function ColumnChart({ columns, series, labelEvery, ariaLabel, unit }: Pr
   const y = (v: number) => PAD.top + plotH - (v / max) * plotH;
 
   const rowsFor = (c: Column): TipRow[] => [
-    { value: capitalize(fmtDay.format(c.day)) },
+    { value: capitalize(t.fmt.day.format(c.day)) },
     ...series.map((s, i) => {
       const v = c.values[i] ?? 0;
       return {
@@ -106,7 +108,7 @@ export function ColumnChart({ columns, series, labelEvery, ariaLabel, unit }: Pr
             })}
             {fromAnchor % Math.abs(labelEvery) === 0 && (
               <text x={x + barW / 2} y={H - 6} className="tick" textAnchor="middle">
-                {fmtShort.format(c.day)}
+                {t.fmt.short.format(c.day)}
               </text>
             )}
           </g>
@@ -118,13 +120,14 @@ export function ColumnChart({ columns, series, labelEvery, ariaLabel, unit }: Pr
 
 /** The same numbers as a table, so nothing depends on hovering. */
 export function ChartTable({ columns, series, firstLabel }: { columns: Column[]; series: Series[]; firstLabel?: string }) {
+  const t = useT();
   return (
     <details className="table-view">
-      <summary>Ver como tabla</summary>
+      <summary>{t.progress.asTable}</summary>
       <table>
         <thead>
           <tr>
-            <th>Día</th>
+            <th>{t.progress.day}</th>
             {series.map((s) => (
               <th key={s.key}>{s.label}</th>
             ))}
@@ -133,7 +136,7 @@ export function ChartTable({ columns, series, firstLabel }: { columns: Column[];
         <tbody>
           {columns.map((c, i) => (
             <tr key={c.day}>
-              <td>{i === 0 && firstLabel ? firstLabel : capitalize(fmtDay.format(c.day))}</td>
+              <td>{i === 0 && firstLabel ? firstLabel : capitalize(t.fmt.day.format(c.day))}</td>
               {c.values.map((v, s) => (
                 <td key={s}>{v}</td>
               ))}

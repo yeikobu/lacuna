@@ -32,14 +32,18 @@ weave the words into conversation and when to capture new ones.
 
 ## Pages
 
-- `/` is the landing page: plain HTML and CSS (`index.html`, `src/landing/`), readable without JavaScript.
-  Someone already signed in who opens it is sent to `/app/`.
+- `/` is the landing page in Spanish and `/en/` in English: plain HTML and CSS (`index.html`,
+  `en/index.html`, `src/landing/`), readable without JavaScript. A browser whose first language isn't
+  Spanish is sent from `/` to `/en/`; the language link on each page remembers the choice in a cookie.
+  Someone already signed in who opens either is sent to `/app/`.
 - `/app/` is the React dashboard, after signing in with Google, in sections with their own addresses:
   Inicio (`/app/`: the words due today and the phrase to start practising with Claude), Palabras
   (`/app/palabras`: search, edit, pause, delete, CSV), Progreso (`/app/progreso`: activity calendar, stages,
   reviews per day, upcoming reviews, the words you forget most), Conectar Claude (`/app/conectar`) and
-  Ajustes (`/app/ajustes`). Day buckets use the browser's timezone.
-- Any other unknown path gets `404.html`.
+  Ajustes (`/app/ajustes`, where the interface language is chosen). The same addresses serve both
+  languages. Day buckets use the browser's timezone.
+- `/authorize`, the page Claude opens to connect, and the CSV export follow the same language.
+- Any other unknown path gets `404.html`, or `en/404.html` in English.
 
 The demo video on the landing (`public/demo/`) is a [HyperFrames](https://hyperframes.heygen.com) project in
 `video/`: `python3 video/prepare-clips.py <recording.mov>` cuts the clips out of the raw screen recording (not

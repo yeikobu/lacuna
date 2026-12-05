@@ -3,12 +3,13 @@
 
 import { useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 
+// The addresses are the same in both languages; the names are in the catalogues (i18n, `routes`).
 export const ROUTES = {
-  inicio: { path: '/app/', title: 'Inicio' },
-  palabras: { path: '/app/palabras', title: 'Palabras' },
-  progreso: { path: '/app/progreso', title: 'Progreso' },
-  conectar: { path: '/app/conectar', title: 'Conectar Claude' },
-  ajustes: { path: '/app/ajustes', title: 'Ajustes' },
+  inicio: { path: '/app/' },
+  palabras: { path: '/app/palabras' },
+  progreso: { path: '/app/progreso' },
+  conectar: { path: '/app/conectar' },
+  ajustes: { path: '/app/ajustes' },
 } as const;
 
 export type Route = keyof typeof ROUTES;

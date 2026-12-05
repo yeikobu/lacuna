@@ -142,16 +142,21 @@ button:disabled { opacity: .6; cursor: default; }
   border: 1px solid var(--border); background: #fff;
 }
 .guide-shot.narrow { max-width: 300px; background: #0b0b0b; }
-.device-switch {
-  display: inline-flex; gap: 2px; padding: 3px; margin: 14px 0 2px; border-radius: 10px;
+/* Two or three choices side by side (aria-pressed buttons): the guide's device, Lacuna's language. */
+.segmented {
+  display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px;
   background: var(--wash); border: 1px solid var(--border);
 }
-.device-switch button {
+.guide .segmented { margin: 14px 0 2px; }
+/* In a row of Ajustes it matches the height of the buttons beside it (32px). */
+.rows .segmented { padding: 2px; }
+.rows .segmented button { padding: 3px 12px; }
+.segmented button {
   padding: 6px 14px; border-radius: 7px; font-size: 13px; font-weight: 600;
   background: transparent; color: var(--ink-2); transition: background-color 150ms ease, color 150ms ease;
 }
-.device-switch button:hover { color: var(--ink); }
-.device-switch button[aria-pressed='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--border); }
+.segmented button:hover { color: var(--ink); }
+.segmented button[aria-pressed='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--border); }
 .guide-project { margin-top: 12px; }
 .guide-project summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .guide-project p { margin: 8px 0 10px; }
@@ -363,7 +368,10 @@ button.secondary { gap: 8px; }
 .chips .chip-more a:hover { color: var(--ink); }
 .say { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--grid); }
 .say p { margin: 0; color: var(--ink-2); }
-.say q { color: var(--ink); font-weight: 600; quotes: '«' '»'; }
+.say q { color: var(--ink); font-weight: 600; }
+/* Quote marks follow the interface language, not the English phrase inside them. */
+:root:lang(es) .say q { quotes: '«' '»'; }
+:root:lang(en) .say q { quotes: '“' '”'; }
 .say-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .figure { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
@@ -401,7 +409,9 @@ button.secondary { gap: 8px; }
 .saved { margin: 10px 0 0; min-height: 1.5em; color: var(--ink-2); font-size: 14px; }
 @media (max-width: 560px) { .rows .row { flex-direction: column; align-items: flex-start; gap: 10px; } }
 .card > .filters:first-child { margin-top: 0; }
-.activity-day { position: sticky; left: 0; height: 100%; display: flex; align-items: center; background: var(--surface); }
+.activity-day { position: sticky; left: 0; height: 100%; display: flex; align-items: center; background: var(--surface); z-index: 1; }
+/* The corner above the weekdays stays put too, so a month scrolled under it is hidden, not cut. */
+.activity-grid > span:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; }
 
 /* The light/dark switch (lib/theme.ts): a row in the sidebar, a boxed control in Ajustes.
    Off is a grey track and a sun; on is a night-blue track with stars, and the knob rolls across while

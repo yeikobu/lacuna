@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)" />
+    <!-- The English landing (task 4.7). Same structure as /index.html: change both together. -->
+    <title>Lacuna · English vocabulary to practise speaking with Claude</title>
+    <meta
+      name="description"
+      content="When you don't know how to say something in English, Claude gives you the word and saves it in Lacuna. In your next conversations it asks you again. Free and ad-free."
+    />
+    <link rel="canonical" href="https://lacuna-app.com/en/" />
+    <link rel="alternate" hreflang="es" href="https://lacuna-app.com/" />
+    <link rel="alternate" hreflang="en" href="https://lacuna-app.com/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://lacuna-app.com/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:site_name" content="Lacuna" />
+    <meta property="og:url" content="https://lacuna-app.com/en/" />
+    <meta property="og:title" content="Lacuna · English vocabulary to practise speaking with Claude" />
+    <meta property="og:image" content="https://lacuna-app.com/demo/lacuna-demo-poster.jpg" />
+    <meta
+      property="og:description"
+      content="Claude saves the words you're missing as you speak and asks you them again when it's time."
+    />
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/landing/landing.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <a class="brand" href="/en/" aria-label="Lacuna, home">
+        <img src="/favicon.svg" alt="" width="28" height="28" />
+        Lacuna
+      </a>
+      <nav class="nav-actions" aria-label="Account">
+        <a class="nav-link" href="/?lang=es" hreflang="es" lang="es">Español</a>
+        <a class="nav-link" href="/app/">Sign in</a>
+        <a class="button small nav-cta" href="/auth/google/start?return=/app/">Create a free account</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="hero-text">
+          <h1>English vocabulary to practise <span class="accent">speaking with Claude</span></h1>
+          <p class="lead">
+            When you don't know how to say something, Claude gives you the word and saves it in Lacuna. In your next
+            conversations it asks you again, just before you forget it.
+          </p>
+          <div class="actions">
+            <a class="button" href="/auth/google/start?return=/app/">Create a free account</a>
+            <a class="button secondary" href="#steps">See the steps</a>
+          </div>
+          <p class="fine">Free and ad-free. You sign in with your Google account.</p>
+        </div>
+
+        <div class="video">
+          <video
+            controls
+            playsinline
+            preload="none"
+            width="720"
+            height="900"
+            poster="/demo/lacuna-demo-poster.jpg"
+            aria-label="45-second video with subtitles"
+            aria-describedby="video-desc"
+          >
+            <source src="/demo/lacuna-demo.mp4" type="video/mp4" />
+          </video>
+          <p id="video-desc" class="sr-only">
+            A real conversation with Claude in voice mode: a Spanish speaker asks how to say “descansar un poco”, Claude
+            saves “take a breather” in Lacuna and reviews it later.
+          </p>
+        </div>
+      </section>
+
+      <section id="steps" class="section">
+        <h2>Three steps to get started</h2>
+        <ol class="steps">
+          <li>
+            <h3>Create your account</h3>
+            <p>Sign in with Google and choose your native language, your English level and how many new words you want a day.</p>
+          </li>
+          <li>
+            <h3>Connect Lacuna to Claude</h3>
+            <p>Once, in the Claude app: add Lacuna as a connector and accept the permissions.</p>
+          </li>
+          <li>
+            <h3>Practise speaking</h3>
+            <p>Open a conversation with Claude, by voice or in writing, and ask it to practise English with you.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section">
+        <h2>What Lacuna does in every conversation</h2>
+
+        <div class="row">
+          <div class="row-text">
+            <h3>Saves the words you're missing</h3>
+            <p>
+              The ones that won't come, the phrasal verbs you don't know and the sentences you translate word for word,
+              like “I have 34 years”. Claude saves them with a translation into your language.
+            </p>
+          </div>
+          <img
+            class="shot"
+            src="/demo/save.png"
+            width="790"
+            height="405"
+            loading="lazy"
+            decoding="async"
+            alt="Claude replies that it has added “take a breather” and “take a short break” to Lacuna, translated into Spanish as “descansar un poco”; below, “Used Save a word or expression” appears twice."
+          />
+        </div>
+
+        <div class="row flip">
+          <div class="row-text">
+            <h3>Asks you again when it's time</h3>
+            <p>
+              With spaced repetition, the flashcard method: what you find hard comes back soon, and what you know comes
+              back later and later. Claude brings it up in the conversation.
+            </p>
+          </div>
+          <img
+            class="shot"
+            src="/demo/review.png"
+            width="790"
+            height="290"
+            loading="lazy"
+            decoding="async"
+            alt="After the sentence “I'm just taking a breather”, Claude replies that it sounded natural and that Lacuna won't ask about it again for 52 days; below, “Used Record how a word went”."
+          />
+        </div>
+
+        <div class="pair">
+          <div>
+            <h3>Explains in your language, at your level</h3>
+            <p>Translations and explanations in your native language, at the pace of your level: beginner, intermediate or advanced.</p>
+          </div>
+          <div>
+            <h3>Shows your progress</h3>
+            <p>A dashboard with your words, what's due for review, how often you get them right and your streak of days.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section faq">
+        <h2>Frequently asked questions</h2>
+        <details>
+          <summary>What do I need?</summary>
+          <p>
+            A Google account to sign in to Lacuna, and a Claude account (claude.ai) that lets you add custom
+            connectors.
+          </p>
+        </details>
+        <details>
+          <summary>Does it work in voice mode?</summary>
+          <p>
+            Yes. The first few times Claude uses Lacuna, it asks for permission. Approve it by tapping the prompt on the
+            screen, because it can't be done by voice; if you choose “Always allow” in the connector's permissions, it
+            won't ask again.
+          </p>
+        </details>
+        <details>
+          <summary>Do I need to be good with technology?</summary>
+          <p>
+            No. Connecting Lacuna to Claude means adding a link in Claude's settings and accepting the permissions, and
+            you only do it once.
+          </p>
+        </details>
+        <details>
+          <summary>How much does it cost?</summary>
+          <p>
+            Lacuna is free and has no ads; it runs on donations. Claude has its own plans, separate from Lacuna.
+          </p>
+        </details>
+        <details>
+          <summary>What data does Lacuna keep?</summary>
+          <p>
+            Your Google email and name, your settings and the words Claude notes down with you, with their reviews. It
+            doesn't sell data or show ads. Your conversations stay in Claude: Lacuna only receives the words.
+          </p>
+        </details>
+        <details>
+          <summary>Is it only for English?</summary>
+          <p>
+            For now, yes: Lacuna is for practising English. Your native language can be Spanish, Portuguese, French,
+            Italian, German or 13 other languages.
+          </p>
+        </details>
+        <details>
+          <summary>Is Lacuna made by Anthropic?</summary>
+          <p>No. Lacuna is an independent project that connects to Claude. Claude is a product of Anthropic.</p>
+        </details>
+      </section>
+
+      <section class="closing">
+        <h2>Start saving the words you're missing</h2>
+        <a class="button" href="/auth/google/start?return=/app/">Create a free account</a>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <p>
+          <span>© 2026 Lacuna</span> · <span>Open source (AGPL-3.0)</span> ·
+          <span>Made with care by <a href="https://yeikobu.dev">Yeikobu</a></span>
+        </p>
+        <p class="footer-note">Lacuna is not affiliated with Anthropic. Claude is a trademark of Anthropic.</p>
+      </div>
+    </footer>
+  </body>
+</html>

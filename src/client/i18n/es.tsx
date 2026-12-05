@@ -1,0 +1,359 @@
+// Every word the app shows, in Spanish: the source the English catalogue (en.tsx) must match key for key.
+// Copy rules (AGENTS.md): "tú", plain and specific; buttons are a verb and an object; Claude's own UI is named
+// with the labels the learner really sees.
+
+import type { ReactNode } from 'react';
+import { KIND_LABELS, STATUS_LABELS } from '../../shared/labels';
+import type { Locale } from '../../shared/locale';
+import type { Level, WordFilter } from '../../shared/types';
+import { formats, startOfDay, DAY } from './format';
+
+const p = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const fmt = formats('es');
+
+export const es = {
+  locale: 'es' as Locale,
+  fmt,
+  number: (n: number) => n.toLocaleString('es'),
+  percent: (n: number) => `${n} %`,
+
+  /** "ahora", "en 10 min", "mañana", "en 4 días", "en 2 meses". */
+  relative(now: number, at: number): string {
+    const minutes = Math.round((at - now) / 60_000);
+    if (minutes <= 0) return 'ahora';
+    if (minutes < 60) return `en ${minutes} min`;
+    const hours = Math.round(minutes / 60);
+    if (hours < 24) return `en ${hours} h`;
+    const days = Math.round(hours / 24);
+    if (days < 60) return days === 1 ? 'mañana' : `en ${days} días`;
+    const months = Math.round(days / 30);
+    return `en ${p(months, 'mes', 'meses')}`;
+  },
+  /** "hoy", "ayer", "hace 3 días", or the date beyond a month. */
+  ago(now: number, at: number): string {
+    const days = Math.round((startOfDay(now) - startOfDay(at)) / DAY);
+    if (days <= 0) return 'hoy';
+    if (days === 1) return 'ayer';
+    if (days < 31) return `hace ${days} días`;
+    return fmt.short.format(at);
+  },
+
+  common: {
+    cancel: 'Cancelar',
+    saving: 'Guardando…',
+    saveChanges: 'Guardar cambios',
+    close: 'Cerrar',
+    admin: 'Administrador',
+    logout: 'Cerrar sesión',
+    brandHome: 'Lacuna, inicio',
+    darkMode: 'Modo oscuro',
+    copy: 'Copiar',
+    copied: 'Copiado',
+  },
+
+  routes: {
+    inicio: 'Inicio',
+    palabras: 'Palabras',
+    progreso: 'Progreso',
+    conectar: 'Conectar Claude',
+    ajustes: 'Ajustes',
+  },
+
+  app: {
+    loadFailed: 'No se pudieron cargar tus datos. Inténtalo de nuevo.',
+    retry: 'Reintentar',
+    welcomeTitle: 'Te damos la bienvenida a Lacuna',
+    welcomeSub: 'Tres preguntas para que Claude se adapte a ti. Puedes cambiarlas cuando quieras en Ajustes.',
+    start: 'Empezar',
+  },
+
+  login: {
+    sub: 'Entra para ver tu progreso.',
+    cookieDropped: 'La contraseña es correcta, pero el navegador no guardó la sesión. Revisa que acepte cookies de este sitio.',
+    wrongPassword: 'Contraseña incorrecta.',
+    tooManyAttempts: 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',
+    failed: 'No se pudo entrar. Inténtalo de nuevo.',
+    google: 'Continuar con Google',
+    passwordSummary: 'Entrar con la contraseña de administrador',
+    password: 'Contraseña',
+    signingIn: 'Entrando…',
+    signIn: 'Entrar',
+  },
+
+  shell: {
+    skip: 'Saltar al contenido',
+    sections: 'Secciones',
+    practiceToday: 'Práctica de hoy',
+    due: (n: number) => `${p(n, 'palabra', 'palabras')} para repasar`,
+    practiceHint: 'Abre Claude y pídele practicar.',
+    footer: (source: ReactNode, author: ReactNode): ReactNode => (
+      <>
+        Lacuna es software libre (AGPL-3.0) · {source} · Hecho con cariño por {author}
+      </>
+    ),
+    sourceCode: 'Código fuente',
+  },
+
+  copyPhrase: { idle: 'Copiar frase', copied: 'Frase copiada', failed: 'Cópiala a mano' },
+
+  home: {
+    hello: (name: string) => `Hola, ${name}.`,
+    startTitle: 'Conecta Lacuna a Claude',
+    startText:
+      'Es el primer paso y se hace una sola vez. Después, cuando hables con Claude, guardará aquí las palabras que te falten.',
+    startButton: 'Ver cómo conectarlo',
+    blockedTitle: 'Claude está conectado, pero aún no ha guardado ninguna palabra',
+    blockedText:
+      'Si se lo pediste y no aparece nada, lo más probable son los permisos: en modo voz hay que aprobarlos tocando el aviso en la pantalla, o dejar Lacuna en «Always allow».',
+    blockedButton: 'Ver cómo dar el permiso',
+    dueTitle: (n: number) => `${p(n, 'palabra', 'palabras')} para repasar hoy`,
+    nothingDue: 'Nada que repasar ahora',
+    dueList: 'Palabras para repasar',
+    more: (n: number) => `y ${n} más`,
+    nextDue: (when: string) => `El próximo repaso toca ${when}.`,
+    noUpcoming: 'No hay repasos en los próximos días.',
+    newWaiting: (n: number) => ` Tienes ${p(n, 'palabra nueva', 'palabras nuevas')} por estrenar.`,
+    say: (phrase: string): ReactNode => (
+      <>
+        Abre Claude y dile <q lang="en">{phrase}</q>
+      </>
+    ),
+    openClaude: 'Abrir Claude',
+    summary: 'Resumen',
+    saved: 'Guardadas',
+    reviewsToday: 'Repasos hoy',
+    rate: 'Acierto, 30 días',
+    learned: 'Consolidadas',
+    latest: 'Últimas guardadas',
+    seeAll: 'Ver todas',
+  },
+
+  words: {
+    sub: 'Lo que Claude ha guardado mientras hablabais. Ábrelas para editarlas, pausarlas o borrarlas.',
+    csv: 'Descargar CSV',
+    search: 'Buscar',
+    searchPlaceholder: 'Buscar en inglés o en tu idioma',
+    statusFilter: 'Estado',
+    filters: {
+      '': 'Todas',
+      due: 'Para repasar',
+      new: 'Nuevas',
+      learning: 'Aprendiendo',
+      review: 'Consolidadas',
+      suspended: 'Pausadas',
+    } satisfies Record<WordFilter, string>,
+    status: STATUS_LABELS.es,
+    kinds: KIND_LABELS.es,
+    loadFailed: 'No se pudo cargar la lista.',
+    truncated: 'Se muestran las 300 más recientes. Usa la búsqueda para encontrar otras.',
+    noMatch: 'Ninguna palabra coincide con el filtro.',
+    empty: 'Todavía no hay palabras guardadas.',
+    editTitle: 'Editar palabra',
+    deleteTitle: '¿Borrar esta palabra?',
+    changeFailed: 'No se pudo cambiar. Inténtalo de nuevo.',
+    deleteText: (term: string, reps: number): ReactNode => (
+      <>
+        Se borrará <strong>{term}</strong>
+        {reps > 0 ? ` con sus ${p(reps, 'repaso', 'repasos')}` : ''}. No se puede deshacer.
+      </>
+    ),
+    deleteHint: 'Si solo quieres que deje de salir en las prácticas, mejor pausarla.',
+    deleteFailed: 'No se pudo borrar. Inténtalo de nuevo.',
+    deleting: 'Borrando…',
+    deleteWord: 'Borrar palabra',
+    unpractised: 'Sin practicar',
+    reviewWhen: (when: string) => `Repaso ${when}`,
+    example: 'Ejemplo',
+    context: 'Contexto',
+    notes: 'Notas',
+    reps: (n: number) => p(n, 'repaso', 'repasos'),
+    lapses: (n: number) => p(n, 'fallo', 'fallos'),
+    edit: 'Editar',
+    pause: 'Pausar',
+    resume: 'Reanudar',
+    delete: 'Borrar',
+  },
+
+  editor: {
+    fields: {
+      term: { label: 'Término', hint: 'La palabra o expresión en inglés.' },
+      meaning: { label: 'Significado', hint: 'Una definición corta, en inglés sencillo.' },
+      translation: { label: 'Traducción', hint: 'En tu idioma.' },
+      example: { label: 'Ejemplo', hint: 'Una frase natural que la use.' },
+      context: { label: 'Contexto', hint: 'Lo que querías decir cuando te faltó.' },
+      notes: { label: 'Notas', hint: 'Pronunciación, registro, falsos amigos…' },
+    },
+    kind: 'Tipo',
+    noKind: 'Sin tipo',
+    duplicate: 'Ya tienes guardada esa palabra.',
+    gone: 'Esta palabra ya no existe: puede que la hayas borrado.',
+    failed: 'No se pudieron guardar los cambios. Inténtalo de nuevo.',
+  },
+
+  progress: {
+    standing: 'En qué punto están',
+    stages: { new: 'Nuevas', learning: 'Aprendiendo', review: 'Consolidadas' },
+    paused: 'Pausadas',
+    noWords: 'Aún no hay palabras. Aparecerán aquí cuando Claude las guarde durante tus conversaciones.',
+    perDay: 'Repasos por día',
+    last30: 'Últimos 30 días',
+    right: 'Acertadas',
+    wrong: 'Falladas',
+    perDayLabel: 'Repasos por día, últimos 30 días',
+    upcoming: 'Próximos repasos',
+    upcomingSub: 'Palabras que tocan cada día, 14 días',
+    words: 'Palabras',
+    wordUnit: ['palabra', 'palabras'] as [string, string],
+    upcomingLabel: 'Palabras que tocan cada uno de los próximos 14 días',
+    todayOverdue: 'Hoy (incluye atrasadas)',
+    hardest: 'Las que más se te resisten',
+    asTable: 'Ver como tabla',
+    day: 'Día',
+  },
+
+  activity: {
+    title: 'Actividad',
+    streak: (n: number) => `Racha: ${p(n, 'día', 'días')}`,
+    noStreak: 'Sin racha ahora mismo',
+    activeDays: (n: number) => `Has repasado ${p(n, 'día', 'días')} en el último año.`,
+    empty: 'Aquí verás los días en que repasas con Claude.',
+    label: (n: number) => `Calendario de actividad: ${p(n, 'día', 'días')} con repasos en el último año.`,
+    /** Monday first; every other day is labelled. */
+    weekdays: ['L', '', 'X', '', 'V', '', 'D'],
+    reviewUnit: ['repaso', 'repasos'] as [string, string],
+    less: 'Menos',
+    more: 'Más',
+  },
+
+  settings: {
+    claudeTitle: 'Cómo te habla Claude',
+    claudeSub: 'Claude lee estos ajustes cada vez que empieza una conversación con Lacuna.',
+    saved: 'Cambios guardados.',
+    claude: 'Claude',
+    connected: 'Conectado. La guía sigue aquí por si lo añades en otra cuenta.',
+    notConnected: 'Aún no está conectado.',
+    seeGuide: 'Ver la guía',
+    connect: 'Conectar Claude',
+    language: 'Idioma de Lacuna',
+    languageSub: 'El de los menús y los textos. No cambia el idioma en que te explica Claude.',
+    appearance: 'Apariencia',
+    appearanceSub: 'Por defecto sigue la de tu sistema. Lo que elijas se recuerda en este navegador.',
+    yourWords: 'Tus palabras',
+    yourWordsSub: 'Todas en un archivo CSV, para Excel, Numbers, Google Sheets o Anki.',
+    session: 'Sesión',
+  },
+
+  form: {
+    levels: {
+      beginner: { title: 'Principiante', hint: 'A1–A2 · Entiendo frases sencillas, pero me cuesta mantener una conversación.' },
+      intermediate: { title: 'Intermedio', hint: 'B1–B2 · Me defiendo hablando, pero me faltan palabras.' },
+      advanced: { title: 'Avanzado', hint: 'C1–C2 · Hablo con soltura y quiero pulir matices y expresiones.' },
+    } satisfies Record<Level, { title: string; hint: string }>,
+    native: 'Tu idioma nativo',
+    nativeHint: 'Claude te dará traducciones y explicaciones en este idioma.',
+    level: 'Tu nivel de inglés',
+    newPerDay: (n: number): ReactNode => (
+      <>
+        Palabras nuevas al día: <strong>{n}</strong>
+      </>
+    ),
+    newPerDayHint: 'Claude anota todas las palabras que te falten; esto solo limita cuántas empieza a practicar contigo cada día.',
+    newPerDayValue: (n: number) => `${p(n, 'palabra nueva', 'palabras nuevas')} al día`,
+    failed: 'No se pudieron guardar los ajustes. Inténtalo de nuevo.',
+  },
+
+  connect: {
+    sub: 'Añade Lacuna a Claude como conector para que guarde y repase tus palabras.',
+    connectedSince: (date: string | null) =>
+      date
+        ? `Claude está conectado desde el ${date}. Esta guía queda aquí por si lo conectas en otra cuenta.`
+        : 'Claude está conectado. Esta guía queda aquí por si lo conectas en otra cuenta.',
+    once: 'Se hace una sola vez, desde el ordenador o desde el móvil, y después Lacuna está en los dos.',
+    where: 'Dónde vas a conectarlo',
+    desktop: 'En el ordenador',
+    mobile: 'En el móvil',
+    copyTitle: 'Copia la dirección de Lacuna',
+    address: 'Dirección del conector',
+    addTitle: 'Añádela en Claude como conector',
+    desktopAdd: (settings: string): ReactNode => (
+      <>
+        En <a href={settings}>claude.ai</a> o en la app de escritorio, abre <strong>Plugins</strong> (en versiones
+        anteriores, <em>Settings → Connectors</em>), pulsa <strong>Add</strong> y elige <strong>Add custom connector</strong>.
+      </>
+    ),
+    desktopAddAlt: 'Página «Your plugins» de Claude con el menú Add abierto y la opción «Add custom connector».',
+    desktopUrl: (
+      <>
+        Pega la dirección en <strong>Server URL</strong> y pulsa <strong>Continue</strong>. Si te pide nombre, escribe{' '}
+        <strong>Lacuna</strong>; si aparecen campos de OAuth, déjalos vacíos.
+      </>
+    ) as ReactNode,
+    desktopUrlAlt:
+      'Diálogo «Add custom connector» con https://lacuna-app.com/mcp escrito en «Server URL» y el botón Continue.',
+    signInTitle: 'Inicia sesión y acepta',
+    desktopSignIn: (email: string | null): ReactNode => (
+      <>
+        Claude abre una página de Lacuna: pulsa <strong>Continuar con Google</strong>, entra con la misma cuenta
+        {email ? ` (${email})` : ''} y pulsa <strong>Conectar</strong>. Al volver, Lacuna aparece en Plugins como{' '}
+        <strong>Connected</strong>.
+      </>
+    ),
+    desktopConnectedAlt:
+      'Ficha del conector de Lacuna en Claude, marcado como Connected, con su dirección y sus herramientas.',
+    mobileSettings: (
+      <>
+        En la app de Claude, abre la <strong>Configuración</strong> y entra en <strong>Conectores</strong>.
+      </>
+    ) as ReactNode,
+    mobileSettingsAlt: 'Configuración de la app de Claude en el móvil, con la opción Conectores.',
+    mobileAdd: (
+      <>
+        Pulsa <strong>+</strong> arriba a la derecha y elige <strong>Agregar conector personalizado</strong>.
+      </>
+    ) as ReactNode,
+    mobileAddAlt: 'Menú del botón + en Conectores, con «Explorar conectores» y «Agregar conector personalizado».',
+    mobileForm: (
+      <>
+        Escribe <strong>Lacuna</strong> como nombre, pega la dirección en <strong>URL del servidor MCP</strong> y pulsa{' '}
+        <strong>Continuar</strong>.
+      </>
+    ) as ReactNode,
+    mobileFormAlt:
+      'Formulario «Agregar conector personalizado» con el nombre Lacuna, la dirección https://lacuna-app.com/mcp y el botón Continuar.',
+    mobileSignIn: (email: string | null): ReactNode => (
+      <>
+        Se abre una página de Lacuna: pulsa <strong>Continuar con Google</strong>, entra con la misma cuenta
+        {email ? ` (${email})` : ''} y pulsa <strong>Conectar</strong>. Al volver, Lacuna aparece en la lista de
+        Conectores.
+      </>
+    ),
+    mobileContinueAlt: 'Página «Connect Claude?» de Lacuna en el móvil, con el botón «Continue with Google».',
+    permissionTitle: 'Deja que Claude use Lacuna sin preguntar',
+    permission: (settings: string): ReactNode => (
+      <>
+        Por defecto Claude pide permiso cada vez que usa una herramienta, y en modo voz no basta con decir que sí: hay que
+        tocar el aviso en la pantalla. Para practicar hablando sin interrupciones, en <a href={settings}>claude.ai</a> abre
+        Lacuna en <strong>Plugins</strong>, ve a <strong>Permissions</strong> y elige <strong>Always allow</strong> en{' '}
+        <strong>Read-only tools</strong> y en <strong>Other tools</strong>. En <strong>Write/delete tools</strong>, pon{' '}
+        <strong>Always allow</strong> en «Record how a word went» y deja «Delete a saved word» en{' '}
+        <strong>Needs approval</strong>, para que borrar siempre te pregunte.
+      </>
+    ),
+    permissionAlt:
+      'Pestaña Permissions del conector de Lacuna, con las herramientas agrupadas en Read-only tools, Write/delete tools y Other tools, cada una con su permiso.',
+    practiseTitle: 'Practica',
+    practise: (
+      <>
+        Abre una conversación nueva, por voz o escrita, y di por ejemplo <em lang="en">«Let's practise my English»</em>.
+        Claude empezará con las palabras que te toca repasar.
+      </>
+    ) as ReactNode,
+    projectSummary: 'Opcional: instrucciones para un Proyecto de Claude',
+    projectText:
+      'Si creas un Proyecto en Claude (por ejemplo, «English speaking») y pegas esto en sus instrucciones, cada conversación de ese Proyecto empezará igual. Ya llevan tu idioma y tu nivel.',
+    projectLabel: 'Instrucciones del Proyecto',
+    note: 'Necesitas una cuenta de Claude que permita añadir conectores personalizados. En el plan gratuito solo se puede tener uno, y en las cuentas de empresa (Team o Enterprise) solo el propietario puede añadirlos.',
+  },
+};
+
+export type Messages = typeof es;

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MeResponse } from '../../shared/types';
+import { useT } from '../i18n';
 import { projectInstructions } from '../lib/projectInstructions';
 
 type Device = 'desktop' | 'mobile';
@@ -15,8 +16,12 @@ interface Props {
   focusPermission?: boolean;
 }
 
+const SETTINGS = 'https://claude.ai/settings/connectors';
+
 /** Step-by-step guide to add Lacuna to Claude as a custom connector (task 4.4). */
 export function ConnectGuide({ me, focusPermission }: Props) {
+  const t = useT();
+  const g = t.connect;
   const mcpUrl = `${window.location.origin}/mcp`;
   const permissionRef = useRef<HTMLLIElement>(null);
   const [device, setDevice] = useState<Device>(guessDevice);
@@ -28,113 +33,72 @@ export function ConnectGuide({ me, focusPermission }: Props) {
   return (
     <div className="guide">
       <p className={`guide-status${me.claude.connected ? ' ok' : ''}`}>
-        {me.claude.connected
-          ? `Claude está conectado desde el ${formatDate(me.claude.since)}. Esta guía queda aquí por si lo conectas en otra cuenta.`
-          : 'Se hace una sola vez, desde el ordenador o desde el móvil, y después Lacuna está en los dos.'}
+        {me.claude.connected ? g.connectedSince(me.claude.since ? t.fmt.long.format(me.claude.since) : null) : g.once}
       </p>
 
-      <div className="device-switch" role="group" aria-label="Dónde vas a conectarlo">
+      <div className="segmented" role="group" aria-label={g.where}>
         {(['desktop', 'mobile'] as const).map((d) => (
           <button key={d} type="button" aria-pressed={device === d} onClick={() => setDevice(d)}>
-            {d === 'desktop' ? 'En el ordenador' : 'En el móvil'}
+            {g[d]}
           </button>
         ))}
       </div>
 
       <ol className="guide-steps">
         <li>
-          <h3>Copia la dirección de Lacuna</h3>
-          <CopyField label="Dirección del conector" value={mcpUrl} />
+          <h3>{g.copyTitle}</h3>
+          <CopyField label={g.address} value={mcpUrl} />
         </li>
         {device === 'desktop' ? (
           <>
             <li>
-              <h3>Añádela en Claude como conector</h3>
-              <p>
-                En <a href="https://claude.ai/settings/connectors">claude.ai</a> o en la app de escritorio, abre{' '}
-                <strong>Plugins</strong> (en versiones anteriores, <em>Settings → Connectors</em>), pulsa{' '}
-                <strong>Add</strong> y elige <strong>Add custom connector</strong>.
-              </p>
-              <Shot src="/guide/1-add-menu.png" width={594} height={262} alt="Página «Your plugins» de Claude con el menú Add abierto y la opción «Add custom connector»." />
-              <p>
-                Pega la dirección en <strong>Server URL</strong> y pulsa <strong>Continue</strong>. Si te pide nombre,
-                escribe <strong>Lacuna</strong>; si aparecen campos de OAuth, déjalos vacíos.
-              </p>
-              <Shot src="/guide/2-server-url.png" width={562} height={334} alt="Diálogo «Add custom connector» con https://lacuna-app.com/mcp escrito en «Server URL» y el botón Continue." />
+              <h3>{g.addTitle}</h3>
+              <p>{g.desktopAdd(SETTINGS)}</p>
+              <Shot src="/guide/1-add-menu.png" width={594} height={262} alt={g.desktopAddAlt} />
+              <p>{g.desktopUrl}</p>
+              <Shot src="/guide/2-server-url.png" width={562} height={334} alt={g.desktopUrlAlt} />
             </li>
             <li>
-              <h3>Inicia sesión y acepta</h3>
-              <p>
-                Claude abre una página de Lacuna: pulsa <strong>Continue with Google</strong>, entra con la misma cuenta
-                {me.email ? ` (${me.email})` : ''} y pulsa <strong>Connect</strong>. Al volver, Lacuna aparece en Plugins
-                como <strong>Connected</strong>.
-              </p>
-              <Shot src="/guide/3-connected.png" width={594} height={445} alt="Ficha del conector de Lacuna en Claude, marcado como Connected, con su dirección y sus herramientas." />
+              <h3>{g.signInTitle}</h3>
+              <p>{g.desktopSignIn(me.email)}</p>
+              <Shot src="/guide/3-connected.png" width={594} height={445} alt={g.desktopConnectedAlt} />
             </li>
           </>
         ) : (
           <>
             <li>
-              <h3>Añádela en Claude como conector</h3>
-              <p>
-                En la app de Claude, abre la <strong>Configuración</strong> y entra en <strong>Conectores</strong>.
-              </p>
-              <Shot src="/guide/m1-settings.png" width={600} height={308} alt="Configuración de la app de Claude en el móvil, con la opción Conectores." narrow />
-              <p>
-                Pulsa <strong>+</strong> arriba a la derecha y elige <strong>Agregar conector personalizado</strong>.
-              </p>
-              <Shot src="/guide/m2-add.png" width={600} height={308} alt="Menú del botón + en Conectores, con «Explorar conectores» y «Agregar conector personalizado»." narrow />
-              <p>
-                Escribe <strong>Lacuna</strong> como nombre, pega la dirección en <strong>URL del servidor MCP</strong> y
-                pulsa <strong>Continuar</strong>.
-              </p>
-              <Shot src="/guide/m3-form.png" width={600} height={572} alt="Formulario «Agregar conector personalizado» con el nombre Lacuna, la dirección https://lacuna-app.com/mcp y el botón Continuar." narrow />
+              <h3>{g.addTitle}</h3>
+              <p>{g.mobileSettings}</p>
+              <Shot src="/guide/m1-settings.png" width={600} height={308} alt={g.mobileSettingsAlt} narrow />
+              <p>{g.mobileAdd}</p>
+              <Shot src="/guide/m2-add.png" width={600} height={308} alt={g.mobileAddAlt} narrow />
+              <p>{g.mobileForm}</p>
+              <Shot src="/guide/m3-form.png" width={600} height={572} alt={g.mobileFormAlt} narrow />
             </li>
             <li>
-              <h3>Inicia sesión y acepta</h3>
-              <p>
-                Se abre una página de Lacuna: pulsa <strong>Continue with Google</strong>, entra con la misma cuenta
-                {me.email ? ` (${me.email})` : ''} y pulsa <strong>Connect</strong>. Al volver, Lacuna aparece en la lista
-                de Conectores.
-              </p>
-              <Shot src="/guide/m4-continue.png" width={600} height={398} alt="Página «Connect Claude?» de Lacuna en el móvil, con el botón «Continue with Google»." narrow />
+              <h3>{g.signInTitle}</h3>
+              <p>{g.mobileSignIn(me.email)}</p>
+              <Shot src="/guide/m4-continue.png" width={600} height={398} alt={g.mobileContinueAlt} narrow />
             </li>
           </>
         )}
         <li ref={permissionRef} className={focusPermission ? 'highlight' : undefined}>
-          <h3>Deja que Claude use Lacuna sin preguntar</h3>
-          <p>
-            Por defecto Claude pide permiso cada vez que usa una herramienta, y en modo voz no basta con decir que sí: hay
-            que tocar el aviso en la pantalla. Para practicar hablando sin interrupciones, en{' '}
-            <a href="https://claude.ai/settings/connectors">claude.ai</a> abre Lacuna en <strong>Plugins</strong>, ve a{' '}
-            <strong>Permissions</strong> y elige <strong>Always allow</strong> en{' '}
-            <strong>Read-only tools</strong> y en <strong>Other tools</strong>. En <strong>Write/delete tools</strong>,
-            pon <strong>Always allow</strong> en «Record how a word went» y deja «Delete a saved word» en{' '}
-            <strong>Needs approval</strong>, para que borrar siempre te pregunte.
-          </p>
-          <Shot src="/guide/4-permissions.png" width={594} height={607} alt="Pestaña Permissions del conector de Lacuna, con las herramientas agrupadas en Read-only tools, Write/delete tools y Other tools, cada una con su permiso." />
+          <h3>{g.permissionTitle}</h3>
+          <p>{g.permission(SETTINGS)}</p>
+          <Shot src="/guide/4-permissions.png" width={594} height={607} alt={g.permissionAlt} />
         </li>
         <li>
-          <h3>Practica</h3>
-          <p>
-            Abre una conversación nueva, por voz o escrita, y di por ejemplo <em>«Let's practise my English»</em>. Claude
-            empezará con las palabras que te toca repasar.
-          </p>
+          <h3>{g.practiseTitle}</h3>
+          <p>{g.practise}</p>
           <details className="guide-project">
-            <summary>Opcional: instrucciones para un Proyecto de Claude</summary>
-            <p>
-              Si creas un Proyecto en Claude (por ejemplo, «English speaking») y pegas esto en sus instrucciones, cada
-              conversación de ese Proyecto empezará igual. Ya llevan tu idioma y tu nivel.
-            </p>
-            <CopyField label="Instrucciones del Proyecto" value={projectInstructions(me.settings)} multiline />
+            <summary>{g.projectSummary}</summary>
+            <p>{g.projectText}</p>
+            <CopyField label={g.projectLabel} value={projectInstructions(me.settings)} multiline />
           </details>
         </li>
       </ol>
 
-      <p className="guide-note">
-        Necesitas una cuenta de Claude que permita añadir conectores personalizados. En el plan gratuito solo se puede
-        tener uno, y en las cuentas de empresa (Team o Enterprise) solo el propietario puede añadirlos.
-      </p>
+      <p className="guide-note">{g.note}</p>
     </div>
   );
 }
@@ -155,6 +119,7 @@ function Shot(props: { src: string; width: number; height: number; alt: string; 
 }
 
 function CopyField({ label, value, multiline }: { label: string; value: string; multiline?: boolean }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const fieldRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
 
@@ -182,13 +147,8 @@ function CopyField({ label, value, multiline }: { label: string; value: string; 
         <input ref={fieldRef} readOnly value={value} aria-label={label} onFocus={(e) => e.target.select()} />
       )}
       <button type="button" onClick={copy} aria-live="polite">
-        {copied ? 'Copiado' : 'Copiar'}
+        {copied ? t.common.copied : t.common.copy}
       </button>
     </div>
   );
-}
-
-function formatDate(ms: number | null): string {
-  if (!ms) return 'hace poco';
-  return new Date(ms).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
 }

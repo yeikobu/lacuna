@@ -1,7 +1,7 @@
 // Instructions to paste into a Claude Project (task 4.4), filled in with the user's settings. Optional:
 // the Lacuna connector already gives Claude its own instructions (src/worker/instructions.ts); a Project
 // adds the conversation partner's manner and starts every chat the same way. Written in English because
-// Claude reads them; the dashboard explains them in Spanish.
+// Claude reads them; the dashboard explains them in the interface language.
 
 import { LANGUAGE_NAMES } from '../../shared/languages';
 import type { Level, UserSettings } from '../../shared/types';

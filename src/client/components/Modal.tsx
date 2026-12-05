@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useT } from '../i18n';
 
 interface Props {
   open: boolean;
@@ -18,6 +19,7 @@ const EXIT_FALLBACK_MS = 400;
  * opened it), with an entrance and an exit animation. Closing first plays the exit, then closes the dialog.
  */
 export function Modal({ open, title, onClose, children, small }: Props) {
+  const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [state, setState] = useState<'closed' | 'open' | 'closing'>('closed');
@@ -70,7 +72,7 @@ export function Modal({ open, title, onClose, children, small }: Props) {
         <div className="modal-panel">
           <header className="modal-head">
             <h2 id={titleId}>{title}</h2>
-            <button type="button" className="modal-close" onClick={requestClose} aria-label="Cerrar">
+            <button type="button" className="modal-close" onClick={requestClose} aria-label={t.common.close}>
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
                 <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               </svg>

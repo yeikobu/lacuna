@@ -1,35 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { WordFilter, WordView, WordsResponse } from '../../shared/types';
 import { api, UnauthorizedError } from '../api';
-import { plural, relative } from '../lib/days';
+import { useT } from '../i18n';
 import { Modal } from './Modal';
 import { PageHead } from './PageHead';
 import { WordEditor } from './WordEditor';
 
-const FILTERS: [WordFilter, string][] = [
-  ['', 'Todas'],
-  ['due', 'Para repasar'],
-  ['new', 'Nuevas'],
-  ['learning', 'Aprendiendo'],
-  ['review', 'Consolidadas'],
-  ['suspended', 'Pausadas'],
-];
-
-const STATUS_LABEL: Record<WordView['status'], string> = {
-  new: 'Nueva',
-  learning: 'Aprendiendo',
-  review: 'Consolidada',
-  suspended: 'Pausada',
-};
-
-export const KIND_LABEL: Record<string, string> = {
-  word: 'palabra',
-  phrasal_verb: 'phrasal verb',
-  collocation: 'colocación',
-  idiom: 'expresión idiomática',
-  expression: 'expresión',
-  grammar: 'gramática',
-};
+const FILTERS: WordFilter[] = ['', 'due', 'new', 'learning', 'review', 'suspended'];
 
 interface Props {
   onUnauthorized: () => void;
@@ -40,11 +17,12 @@ interface Props {
 /** Starts on the filter in the address (?estado=due from Inicio), if it is one of the list's. */
 function filterFromAddress(): WordFilter {
   const value = new URLSearchParams(window.location.search).get('estado') ?? '';
-  return FILTERS.some(([f]) => f === value) ? (value as WordFilter) : '';
+  return FILTERS.some((f) => f === value) ? (value as WordFilter) : '';
 }
 
 /** Palabras: search, filter, edit, pause, delete and export the saved words. */
 export function WordList({ onUnauthorized, onChanged }: Props) {
+  const t = useT();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<WordFilter>(filterFromAddress);
   const [data, setData] = useState<WordsResponse | null>(null);
@@ -69,7 +47,7 @@ export function WordList({ onUnauthorized, onChanged }: Props) {
       onChanged();
     } catch (err) {
       if (err instanceof UnauthorizedError) onUnauthorized();
-      else setRowError({ id: word.id, text: 'No se pudo cambiar. Inténtalo de nuevo.' });
+      else setRowError({ id: word.id, text: t.words.changeFailed });
     }
   };
 
@@ -94,29 +72,29 @@ export function WordList({ onUnauthorized, onChanged }: Props) {
 
   return (
     <>
-      <PageHead title="Palabras" sub="Lo que Claude ha guardado mientras hablabais. Ábrelas para editarlas, pausarlas o borrarlas.">
+      <PageHead title={t.routes.palabras} sub={t.words.sub}>
         <a className="button-secondary" href={api.csvUrl()} download>
-          Descargar CSV
+          {t.words.csv}
         </a>
       </PageHead>
     <section className="card">
       <div className="filters">
         <input
           type="search"
-          placeholder="Buscar en inglés o en español"
-          aria-label="Buscar"
+          placeholder={t.words.searchPlaceholder}
+          aria-label={t.words.search}
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        <select aria-label="Estado" value={filter} onChange={(e) => setFilter(e.target.value as WordFilter)}>
-          {FILTERS.map(([value, label]) => (
+        <select aria-label={t.words.statusFilter} value={filter} onChange={(e) => setFilter(e.target.value as WordFilter)}>
+          {FILTERS.map((value) => (
             <option key={value} value={value}>
-              {label}
+              {t.words.filters[value]}
             </option>
           ))}
         </select>
       </div>
-      {failed && <p className="notice">No se pudo cargar la lista.</p>}
+      {failed && <p className="notice">{t.words.loadFailed}</p>}
       {data &&
         (data.words.length ? (
           <>
@@ -133,13 +111,13 @@ export function WordList({ onUnauthorized, onChanged }: Props) {
                 />
               ))}
             </ul>
-            {data.truncated && <p className="sub">Se muestran las 300 más recientes. Usa la búsqueda para encontrar otras.</p>}
+            {data.truncated && <p className="sub">{t.words.truncated}</p>}
           </>
         ) : (
-          <p className="empty">{q || filter ? 'Ninguna palabra coincide con el filtro.' : 'Todavía no hay palabras guardadas.'}</p>
+          <p className="empty">{q || filter ? t.words.noMatch : t.words.empty}</p>
         ))}
 
-      <Modal open={windowOpen && dialog?.kind === 'edit'} title="Editar palabra" onClose={() => setWindowOpen(false)}>
+      <Modal open={windowOpen && dialog?.kind === 'edit'} title={t.words.editTitle} onClose={() => setWindowOpen(false)}>
         {dialog?.kind === 'edit' && (
           <WordEditor
             key={dialog.word.id}
@@ -155,7 +133,7 @@ export function WordList({ onUnauthorized, onChanged }: Props) {
         )}
       </Modal>
 
-      <Modal small open={windowOpen && dialog?.kind === 'delete'} title="¿Borrar esta palabra?" onClose={() => setWindowOpen(false)}>
+      <Modal small open={windowOpen && dialog?.kind === 'delete'} title={t.words.deleteTitle} onClose={() => setWindowOpen(false)}>
         {dialog?.kind === 'delete' && (
           <DeleteConfirm
             word={dialog.word}
@@ -176,6 +154,7 @@ export function WordList({ onUnauthorized, onChanged }: Props) {
 
 function DeleteConfirm(props: { word: WordView; onDeleted: () => void; onCancel: () => void; onUnauthorized: () => void }) {
   const { word, onDeleted, onCancel, onUnauthorized } = props;
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const confirm = async () => {
@@ -186,17 +165,14 @@ function DeleteConfirm(props: { word: WordView; onDeleted: () => void; onCancel:
       onDeleted();
     } catch (err) {
       if (err instanceof UnauthorizedError) onUnauthorized();
-      else setError('No se pudo borrar. Inténtalo de nuevo.');
+      else setError(t.words.deleteFailed);
       setBusy(false);
     }
   };
   return (
     <div className="confirm">
-      <p>
-        Se borrará <strong>{word.term}</strong>
-        {word.reps > 0 ? ` con sus ${plural(word.reps, 'repaso', 'repasos')}` : ''}. No se puede deshacer.
-      </p>
-      <p className="sub">Si solo quieres que deje de salir en las prácticas, mejor pausarla.</p>
+      <p>{t.words.deleteText(word.term, word.reps)}</p>
+      <p className="sub">{t.words.deleteHint}</p>
       {error && (
         <p className="notice" role="alert">
           {error}
@@ -204,11 +180,11 @@ function DeleteConfirm(props: { word: WordView; onDeleted: () => void; onCancel:
       )}
       <div className="settings-actions">
         <button className="danger" disabled={busy} onClick={() => void confirm()}>
-          {busy ? 'Borrando…' : 'Borrar palabra'}
+          {busy ? t.words.deleting : t.words.deleteWord}
         </button>
         {/* Focus starts on the safe choice: Enter must never delete. */}
         <button type="button" className="link" onClick={onCancel} autoFocus>
-          Cancelar
+          {t.common.cancel}
         </button>
       </div>
     </div>
@@ -225,11 +201,12 @@ interface ItemProps {
 }
 
 function WordItem({ word: w, now, error, onEdit, onTogglePause, onDelete }: ItemProps) {
-  const next = w.status === 'new' ? 'Sin practicar' : w.status === 'suspended' ? '' : `Repaso ${relative(now, w.dueAt)}`;
+  const t = useT();
+  const next = w.status === 'new' ? t.words.unpractised : w.status === 'suspended' ? '' : t.words.reviewWhen(t.relative(now, w.dueAt));
   const extra = [
-    ['Ejemplo', w.example],
-    ['Contexto', w.context],
-    ['Notas', w.notes],
+    [t.words.example, w.example],
+    [t.words.context, w.context],
+    [t.words.notes, w.notes],
   ].filter((pair): pair is [string, string] => Boolean(pair[1]));
   return (
     <li className="word">
@@ -237,18 +214,18 @@ function WordItem({ word: w, now, error, onEdit, onTogglePause, onDelete }: Item
         <summary>
           <div className="word-main">
             <span className="term">{w.term}</span>
-            {w.kind && <span className="kind">{KIND_LABEL[w.kind] ?? w.kind}</span>}
+            {w.kind && <span className="kind">{t.words.kinds[w.kind] ?? w.kind}</span>}
             <span className="meaning">{w.translation ? `${w.translation} · ${w.meaning}` : w.meaning}</span>
           </div>
           <div className="word-meta">
             <span className={`pill pill-${w.status}`}>
               <span className="dot" />
-              {STATUS_LABEL[w.status]}
+              {t.words.status[w.status]}
             </span>
             {next && <span className="next">{next}</span>}
             <span className="reps">
-              {plural(w.reps, 'repaso', 'repasos')}
-              {w.lapses > 0 && ` · ${plural(w.lapses, 'fallo', 'fallos')}`}
+              {t.words.reps(w.reps)}
+              {w.lapses > 0 && ` · ${t.words.lapses(w.lapses)}`}
             </span>
           </div>
         </summary>
@@ -261,13 +238,13 @@ function WordItem({ word: w, now, error, onEdit, onTogglePause, onDelete }: Item
           ))}
           <div className="word-actions">
             <button type="button" className="secondary" onClick={onEdit}>
-              Editar
+              {t.words.edit}
             </button>
             <button type="button" className="secondary" onClick={onTogglePause}>
-              {w.status === 'suspended' ? 'Reanudar' : 'Pausar'}
+              {w.status === 'suspended' ? t.words.resume : t.words.pause}
             </button>
             <button type="button" className="link danger-link" onClick={onDelete}>
-              Borrar
+              {t.words.delete}
             </button>
           </div>
           {error && (

@@ -68,12 +68,18 @@ const cookies = res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; '
 const html = await res.text();
 const handle = /name="handle" value="([^"]+)"/.exec(html)?.[1];
 assert.ok(handle && html.includes('E2E Claude') && html.includes('claude.ai'));
-step('authorize page shows client and redirect host');
+// Task 4.7: the page speaks the browser's language (Spanish when it sends none).
+assert.match(html, /<html lang="es">/);
+assert.match(html, /¿Conectar E2E Claude\?/);
+const english = await (await fetch(authUrl, { headers: { 'Accept-Language': 'en-GB,en;q=0.9' } })).text();
+assert.match(english, /<html lang="en">/);
+assert.match(english, /Connect E2E Claude\?/);
+step('authorize page shows client and redirect host, in Spanish or English');
 
 // Sign-in options, and the Google flow up to the point where a real Google account would be needed.
 const authOptions = await (await fetch(`${BASE}/api/auth`)).json();
 if (authOptions.google) {
-  assert.ok(html.includes('Continue with Google'), 'authorize page offers Google');
+  assert.ok(html.includes('Continuar con Google'), 'authorize page offers Google');
   const start = await fetch(`${BASE}/auth/google/start?return=%2F`, { redirect: 'manual' });
   assert.equal(start.status, 302);
   const google = new URL(start.headers.get('Location'));
@@ -89,7 +95,7 @@ if (authOptions.google) {
   assert.equal(forged.status, 400);
   step('Google sign-in: start redirects to Google with PKCE; a forged callback is refused');
 } else {
-  assert.ok(!html.includes('Continue with Google'));
+  assert.ok(!html.includes('Continuar con Google'));
   step('Google sign-in not configured on this server (no client secret): not offered');
 }
 
@@ -303,6 +309,32 @@ step('delete_word removes it; missing ids reported as errors');
   const home = await page('/', { Cookie: session });
   assert.equal(home.status, 302);
   assert.equal(home.headers.get('Location'), '/app/');
+  // Task 4.7: the landing in each language. A browser in another language goes to /en/; a choice made with
+  // the language link is kept in a cookie and wins; search engines (no language) stay where they are.
+  const toEnglish = await page('/', { 'Accept-Language': 'en-US,en;q=0.9' });
+  assert.equal(toEnglish.status, 302);
+  assert.equal(toEnglish.headers.get('Location'), '/en/');
+  assert.equal((await page('/', { 'Accept-Language': 'es-CL,es;q=0.9,en;q=0.8' })).status, 200);
+  const englishLanding = await page('/en/');
+  assert.equal(englishLanding.status, 200);
+  const englishHtml = await englishLanding.text();
+  assert.match(englishHtml, /<html lang="en">/);
+  assert.match(englishHtml, /Create a free account/);
+  assert.match(englishHtml, /hreflang="es" href="https:\/\/lacuna-app.com\/"/);
+  const pick = await page('/?lang=en&utm_source=x');
+  assert.equal(pick.status, 302);
+  assert.equal(pick.headers.get('Location'), '/en/?utm_source=x');
+  assert.match(pick.headers.get('Set-Cookie') ?? '', /^lacuna-lang=en; Path=\/; Max-Age=\d+; SameSite=Lax/);
+  assert.equal((await page('/en/', { Cookie: 'lacuna-lang=es' })).headers.get('Location'), '/');
+  assert.equal((await page('/', { Cookie: 'lacuna-lang=es', 'Accept-Language': 'en' })).status, 200);
+  const missing = await page('/no-such-page', { 'Accept-Language': 'en' });
+  assert.equal(missing.status, 404);
+  assert.match(await missing.text(), /Page not found/);
+  const englishCsv = await page('/api/words.csv', { Cookie: `${session}; lacuna-lang=en` });
+  assert.match((await englishCsv.text()).replace(/^\uFEFF/, ''), /^Term,Kind,Meaning,/);
+  assert.match(englishCsv.headers.get('Content-Disposition') ?? '', /lacuna-words-/);
+  step('languages: /en/ for other browsers, ?lang= remembered in a cookie, English 404 and CSV');
+
   // The demo video is served in ranges, which Safari needs to play it.
   const video = await page('/demo/lacuna-demo.mp4', { Range: 'bytes=0-1023' });
   assert.equal(video.status, 206);

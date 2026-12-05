@@ -5,7 +5,7 @@ import { ActivityCard } from '../components/Activity';
 import { CopyPhrase } from '../components/CopyPhrase';
 import { Icon } from '../components/Icon';
 import { PageHead } from '../components/PageHead';
-import { ago, plural, relative } from '../lib/days';
+import { useT } from '../i18n';
 import { Link } from '../lib/router';
 import { PRACTICE_PHRASE, type Derived } from '../lib/stats';
 
@@ -21,6 +21,7 @@ interface Props {
 
 /** Inicio: what to practise today first, the figures small underneath, the latest words last. */
 export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp }: Props) {
+  const t = useT();
   const { counts } = stats;
   const [dueWords, setDueWords] = useState<WordView[] | null>(null);
   const [latest, setLatest] = useState<WordView[] | null>(null);
@@ -47,20 +48,17 @@ export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp 
 
   return (
     <>
-      <PageHead title="Inicio" sub={firstName ? `Hola, ${firstName}.` : undefined} />
+      <PageHead title={t.routes.inicio} sub={firstName ? t.home.hello(firstName) : undefined} />
 
       {notConnected && (
         <section className="card start">
           <span className="piece piece-lg" aria-hidden="true" />
           <div>
-            <h2>Conecta Lacuna a Claude</h2>
-            <p>
-              Es el primer paso y se hace una sola vez. Después, cuando hables con Claude, guardará aquí las palabras que te
-              falten.
-            </p>
+            <h2>{t.home.startTitle}</h2>
+            <p>{t.home.startText}</p>
           </div>
           <Link to="conectar" className="button">
-            Ver cómo conectarlo
+            {t.home.startButton}
           </Link>
         </section>
       )}
@@ -68,13 +66,10 @@ export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp 
       {savesBlocked && (
         <section className="card alert" role="status">
           <div>
-            <h2>Claude está conectado, pero aún no ha guardado ninguna palabra</h2>
-            <p>
-              Si se lo pediste y no aparece nada, lo más probable son los permisos: en modo voz hay que aprobarlos tocando el aviso
-              en la pantalla, o dejar Lacuna en «Always allow».
-            </p>
+            <h2>{t.home.blockedTitle}</h2>
+            <p>{t.home.blockedText}</p>
           </div>
-          <button onClick={onPermissionHelp}>Ver cómo dar el permiso</button>
+          <button onClick={onPermissionHelp}>{t.home.blockedButton}</button>
         </section>
       )}
 
@@ -82,18 +77,18 @@ export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp 
         <section className="card today" aria-labelledby="today-title">
           <h2 id="today-title" className="today-title">
             <span className="piece" aria-hidden="true" />
-            {counts.due_now > 0 ? `${plural(counts.due_now, 'palabra', 'palabras')} para repasar hoy` : 'Nada que repasar ahora'}
+            {counts.due_now > 0 ? t.home.dueTitle(counts.due_now) : t.home.nothingDue}
           </h2>
           {counts.due_now > 0 ? (
             dueWords && dueWords.length > 0 && (
-              <ul className="chips" aria-label="Palabras para repasar">
+              <ul className="chips" aria-label={t.home.dueList}>
                 {dueWords.slice(0, CHIPS).map((w) => (
                   <li key={w.id}>{w.term}</li>
                 ))}
                 {dueWords.length > CHIPS && (
                   <li className="chip-more">
                     <Link to="palabras" search="?estado=due">
-                      {`y ${dueWords.length - CHIPS} más`}
+                      {t.home.more(dueWords.length - CHIPS)}
                     </Link>
                   </li>
                 )}
@@ -101,18 +96,16 @@ export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp 
             )
           ) : (
             <p className="today-note">
-              {derived.nextDue ? `El próximo repaso toca ${relative(stats.now, derived.nextDue)}.` : 'No hay repasos en los próximos días.'}
-              {counts.new > 0 && ` Tienes ${plural(counts.new, 'palabra nueva', 'palabras nuevas')} por estrenar.`}
+              {derived.nextDue ? t.home.nextDue(t.relative(stats.now, derived.nextDue)) : t.home.noUpcoming}
+              {counts.new > 0 && t.home.newWaiting(counts.new)}
             </p>
           )}
           <div className="say">
-            <p>
-              Abre Claude y dile <q lang="en">{PRACTICE_PHRASE}</q>
-            </p>
+            <p>{t.home.say(PRACTICE_PHRASE)}</p>
             <div className="say-actions">
               <CopyPhrase />
               <a className="button-secondary" href="https://claude.ai/new" target="_blank" rel="noreferrer">
-                Abrir Claude
+                {t.home.openClaude}
                 <Icon name="external" size={16} />
               </a>
             </div>
@@ -120,11 +113,11 @@ export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp 
         </section>
       )}
 
-      <section className="figures" aria-label="Resumen">
-        <Figure label="Guardadas" value={counts.total.toLocaleString('es')} />
-        <Figure label="Repasos hoy" value={derived.today} />
-        <Figure label="Acierto, 30 días" value={derived.rate === null ? '–' : `${derived.rate} %`} />
-        <Figure label="Consolidadas" value={counts.review} />
+      <section className="figures" aria-label={t.home.summary}>
+        <Figure label={t.home.saved} value={t.number(counts.total)} />
+        <Figure label={t.home.reviewsToday} value={t.number(derived.today)} />
+        <Figure label={t.home.rate} value={derived.rate === null ? '–' : t.percent(derived.rate)} />
+        <Figure label={t.home.learned} value={t.number(counts.review)} />
       </section>
 
       {counts.total > 0 && <ActivityCard derived={derived} />}
@@ -132,9 +125,9 @@ export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp 
       {latest && latest.length > 0 && (
         <section className="card">
           <div className="card-head">
-            <h2>Últimas guardadas</h2>
+            <h2>{t.home.latest}</h2>
             <Link to="palabras" className="text-link">
-              Ver todas
+              {t.home.seeAll}
             </Link>
           </div>
           <ul className="recent">
@@ -142,7 +135,7 @@ export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp 
               <li key={w.id}>
                 <span className="term">{w.term}</span>
                 <span className="recent-meaning">{w.translation ?? w.meaning}</span>
-                <span className="recent-when">{ago(stats.now, w.createdAt)}</span>
+                <span className="recent-when">{t.ago(stats.now, w.createdAt)}</span>
               </li>
             ))}
           </ul>

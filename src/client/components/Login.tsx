@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { AuthOptions } from '../../shared/types';
 import { api, RateLimitedError, UnauthorizedError } from '../api';
+import { useT } from '../i18n';
 import { Brand } from './Brand';
 
 export function Login({ onSignedIn }: { onSignedIn: () => Promise<boolean> }) {
+  const t = useT();
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -24,15 +26,15 @@ export function Login({ onSignedIn }: { onSignedIn: () => Promise<boolean> }) {
       await api.login(password);
       // The password was right; if the dashboard still says signed out, the browser dropped the cookie.
       if (!(await onSignedIn())) {
-        setError('La contraseña es correcta, pero el navegador no guardó la sesión. Revisa que acepte cookies de este sitio.');
+        setError(t.login.cookieDropped);
       }
     } catch (err) {
       setError(
         err instanceof UnauthorizedError
-          ? 'Contraseña incorrecta.'
+          ? t.login.wrongPassword
           : err instanceof RateLimitedError
-            ? 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.'
-            : 'No se pudo entrar. Inténtalo de nuevo.',
+            ? t.login.tooManyAttempts
+            : t.login.failed,
       );
     } finally {
       setBusy(false);
@@ -44,7 +46,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => Promise<boolean> }) {
       <h1>
         <Brand href="/" />
       </h1>
-      <p className="sub">Entra para ver tu progreso.</p>
+      <p className="sub">{t.login.sub}</p>
       {error && (
         <p className="notice" role="alert">
           {error}
@@ -53,12 +55,12 @@ export function Login({ onSignedIn }: { onSignedIn: () => Promise<boolean> }) {
       {options?.google && (
         <a className="google-button" href="/auth/google/start?return=/app/">
           <GoogleMark />
-          Continuar con Google
+          {t.login.google}
         </a>
       )}
       {options?.password && (
         <details className="password-login" open={!options.google}>
-          <summary>Entrar con la contraseña de administrador</summary>
+          <summary>{t.login.passwordSummary}</summary>
           <PasswordForm password={password} setPassword={setPassword} busy={busy} onSubmit={submit} />
         </details>
       )}
@@ -73,10 +75,11 @@ function PasswordForm(props: {
   onSubmit: (event: FormEvent) => void;
 }) {
   const { password, setPassword, busy, onSubmit: submit } = props;
+  const t = useT();
   return (
       <form className="login" onSubmit={submit}>
         <label>
-          Contraseña
+          {t.login.password}
           <input
             type="password"
             autoComplete="current-password"
@@ -85,7 +88,7 @@ function PasswordForm(props: {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        <button disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
+        <button disabled={busy}>{busy ? t.login.signingIn : t.login.signIn}</button>
       </form>
   );
 }

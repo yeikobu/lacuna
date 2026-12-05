@@ -4,14 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>Lacuna · Tu panel</title>
+    <title>Lacuna</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="robots" content="noindex" />
-    <!-- The light or dark mode chosen in the app (src/client/lib/theme.ts), before the first paint. -->
-    <script>try{var t=localStorage.getItem('lacuna-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+    <!-- Before the first paint: the light or dark mode chosen in the app (src/client/lib/theme.ts) and the
+         interface language, chosen (cookie) or the browser's (src/shared/locale.ts). -->
+    <script>try{var t=localStorage.getItem('lacuna-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+try{var m=document.cookie.match(/(?:^|;\s*)lacuna-lang=(es|en)(?:;|$)/),f=(navigator.languages&&navigator.languages[0])||navigator.language||'es';document.documentElement.lang=m?m[1]:/^es\b/i.test(f)?'es':'en'}catch(e){}</script>
   </head>
   <body>
     <div id="root"></div>

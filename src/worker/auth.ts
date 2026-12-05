@@ -11,6 +11,8 @@ import {
   sessionCookie,
 } from './session';
 import { userForGoogle } from './users';
+import { requestLocale, type Locale } from '../shared/locale';
+import { WORKER_COPY } from './copy';
 
 export interface AuthEnv {
   DB: D1Database;
@@ -28,8 +30,11 @@ export async function handleAuth(request: Request, env: AuthEnv, fetchImpl: type
   const url = new URL(request.url);
   if (url.pathname !== '/auth/google/start' && url.pathname !== GOOGLE_CALLBACK_PATH) return null;
   if (request.method !== 'GET') return new Response('Method not allowed', { status: 405 });
+  const locale = requestLocale(request);
+  const c = WORKER_COPY[locale];
+  const notice = (text: string, status: number, headers?: Headers) => noticePage(locale, text, status, headers);
   if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
-    return notice('Google sign-in is not configured on this server.', 503);
+    return notice(c.googleNotConfigured, 503);
   }
   const config: GoogleConfig = {
     clientId: env.GOOGLE_CLIENT_ID,
@@ -57,7 +62,7 @@ export async function handleAuth(request: Request, env: AuthEnv, fetchImpl: type
   // Callback
   const flow = await readGoogleFlow(request, env.SESSION_SECRET);
   if (!flow || url.searchParams.get('state') !== flow.state) {
-    return notice('This sign-in link expired or was opened in another browser. Start again.', 400);
+    return notice(c.signInLinkExpired, 400);
   }
   const headers = new Headers({ 'Cache-Control': 'no-store' });
   headers.append('Set-Cookie', clearedGoogleFlowCookie(request));
@@ -78,20 +83,20 @@ export async function handleAuth(request: Request, env: AuthEnv, fetchImpl: type
   } catch (error) {
     if (error instanceof GoogleSignInError) {
       console.warn('Google sign-in failed:', error.message);
-      return notice("Couldn't sign in with Google. Start again.", 400, headers);
+      return notice(c.googleFailed, 400, headers);
     }
     throw error;
   }
 }
 
-function notice(text: string, status: number, headers = new Headers()): Response {
+function noticePage(locale: Locale, text: string, status: number, headers = new Headers()): Response {
   headers.set('Content-Type', 'text/html; charset=utf-8');
   headers.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'");
   const safe = text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   return new Response(
-    `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    `<!doctype html><html lang="${locale}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lacuna</title><style>:root{color-scheme:light dark;font-family:system-ui,sans-serif}body{max-width:26rem;margin:12vh auto;padding:0 1.25rem;line-height:1.5}</style>
-<h1>Lacuna</h1><p>${safe}</p><p><a href="/">Back to Lacuna</a></p>`,
+<h1>Lacuna</h1><p>${safe}</p><p><a href="/">${WORKER_COPY[locale].backToLacuna}</a></p>`,
     { status, headers },
   );
 }

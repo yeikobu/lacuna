@@ -1,5 +1,7 @@
 // Editing words from the dashboard (task 4.5) and exporting them to CSV (task 4.6).
 
+import { KIND_LABELS, STATUS_LABELS } from '../shared/labels';
+import type { Locale } from '../shared/locale';
 import type { WordStatus } from '../shared/types';
 import type { WordFields } from './deck';
 
@@ -54,32 +56,27 @@ export interface ExportRow {
   lapses: number;
 }
 
-const STATUS_ES: Record<WordStatus, string> = {
-  new: 'Nueva',
-  learning: 'Aprendiendo',
-  review: 'Consolidada',
-  suspended: 'Pausada',
+const HEADER: Record<Locale, string[]> = {
+  es: [
+    'Término', 'Tipo', 'Significado', 'Traducción', 'Ejemplo', 'Contexto', 'Notas',
+    'Estado', 'Guardada', 'Último repaso', 'Próximo repaso', 'Repasos', 'Fallos',
+  ],
+  en: [
+    'Term', 'Kind', 'Meaning', 'Translation', 'Example', 'Context', 'Notes',
+    'Status', 'Saved', 'Last review', 'Next review', 'Reviews', 'Mistakes',
+  ],
 };
 
-const KIND_ES: Record<string, string> = {
-  word: 'palabra',
-  phrasal_verb: 'phrasal verb',
-  collocation: 'colocación',
-  idiom: 'expresión idiomática',
-  expression: 'expresión',
-  grammar: 'gramática',
-};
-
-const HEADER = [
-  'Término', 'Tipo', 'Significado', 'Traducción', 'Ejemplo', 'Contexto', 'Notas',
-  'Estado', 'Guardada', 'Último repaso', 'Próximo repaso', 'Repasos', 'Fallos',
-];
+/** The file's name, in the interface language. */
+export const csvFilename = (locale: Locale, day: string) => `lacuna-${locale === 'es' ? 'palabras' : 'words'}-${day}.csv`;
 
 export interface CsvOptions {
   /** ';' where the reader's locale writes decimals with a comma (what Excel expects there), else ','. */
   separator: ',' | ';';
   /** IANA time zone for the dates; an unknown one falls back to UTC. */
   timeZone: string;
+  /** The language of the header, statuses and kinds; Spanish if omitted. */
+  locale?: Locale;
 }
 
 /**
@@ -88,15 +85,17 @@ export interface CsvOptions {
  */
 export function wordsCsv(rows: ExportRow[], options: CsvOptions): string {
   const date = dateFormatter(options.timeZone);
-  const lines = [HEADER, ...rows.map((r) => [
+  const locale = options.locale ?? 'es';
+  const kinds = KIND_LABELS[locale];
+  const lines = [HEADER[locale], ...rows.map((r) => [
     r.term,
-    r.kind ? (KIND_ES[r.kind] ?? r.kind) : '',
+    r.kind ? (kinds[r.kind] ?? r.kind) : '',
     r.meaning,
     r.translation ?? '',
     r.example ?? '',
     r.context ?? '',
     r.notes ?? '',
-    STATUS_ES[r.status],
+    STATUS_LABELS[locale][r.status],
     date(r.createdAt),
     r.lastReviewedAt ? date(r.lastReviewedAt) : '',
     r.status === 'new' || r.status === 'suspended' ? '' : date(r.dueAt),

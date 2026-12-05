@@ -1,15 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import type { WordEdit, WordView } from '../../shared/types';
 import { api, RequestError, UnauthorizedError } from '../api';
-import { KIND_LABEL } from './WordList';
+import { useT } from '../i18n';
 
 const TEXT_FIELDS = [
-  { key: 'term', label: 'Término', hint: 'La palabra o expresión en inglés.', rows: 0, max: 120, required: true },
-  { key: 'meaning', label: 'Significado', hint: 'Una definición corta, en inglés sencillo.', rows: 2, max: 500, required: true },
-  { key: 'translation', label: 'Traducción', hint: 'En tu idioma.', rows: 0, max: 300, required: false },
-  { key: 'example', label: 'Ejemplo', hint: 'Una frase natural que la use.', rows: 2, max: 500, required: false },
-  { key: 'context', label: 'Contexto', hint: 'Lo que querías decir cuando te faltó.', rows: 2, max: 500, required: false },
-  { key: 'notes', label: 'Notas', hint: 'Pronunciación, registro, falsos amigos…', rows: 2, max: 500, required: false },
+  { key: 'term', rows: 0, max: 120, required: true },
+  { key: 'meaning', rows: 2, max: 500, required: true },
+  { key: 'translation', rows: 0, max: 300, required: false },
+  { key: 'example', rows: 2, max: 500, required: false },
+  { key: 'context', rows: 2, max: 500, required: false },
+  { key: 'notes', rows: 2, max: 500, required: false },
 ] as const;
 
 type TextKey = (typeof TEXT_FIELDS)[number]['key'];
@@ -23,6 +23,7 @@ interface Props {
 
 /** Edit a saved word (task 4.5): only the fields that changed are sent. */
 export function WordEditor({ word, onSaved, onCancel, onUnauthorized }: Props) {
+  const t = useT();
   const [values, setValues] = useState<Record<TextKey, string>>({
     term: word.term,
     meaning: word.meaning,
@@ -51,9 +52,9 @@ export function WordEditor({ word, onSaved, onCancel, onUnauthorized }: Props) {
       onSaved(await api.updateWord(word.id, patch));
     } catch (err) {
       if (err instanceof UnauthorizedError) onUnauthorized();
-      else if (err instanceof RequestError && err.code === 'duplicate_term') setError('Ya tienes guardada esa palabra.');
-      else if (err instanceof RequestError && err.status === 404) setError('Esta palabra ya no existe: puede que la hayas borrado.');
-      else setError('No se pudieron guardar los cambios. Inténtalo de nuevo.');
+      else if (err instanceof RequestError && err.code === 'duplicate_term') setError(t.editor.duplicate);
+      else if (err instanceof RequestError && err.status === 404) setError(t.editor.gone);
+      else setError(t.editor.failed);
     } finally {
       setBusy(false);
     }
@@ -61,10 +62,10 @@ export function WordEditor({ word, onSaved, onCancel, onUnauthorized }: Props) {
 
   return (
     <form className="settings word-editor" onSubmit={submit}>
-      {TEXT_FIELDS.map(({ key, label, hint, rows, max, required }) => (
+      {TEXT_FIELDS.map(({ key, rows, max, required }) => (
         <label key={key} className="field">
-          <span className="field-label">{label}</span>
-          <span className="field-hint">{hint}</span>
+          <span className="field-label">{t.editor.fields[key].label}</span>
+          <span className="field-hint">{t.editor.fields[key].hint}</span>
           {rows ? (
             <textarea
               rows={rows}
@@ -84,10 +85,10 @@ export function WordEditor({ word, onSaved, onCancel, onUnauthorized }: Props) {
         </label>
       ))}
       <label className="field">
-        <span className="field-label">Tipo</span>
+        <span className="field-label">{t.editor.kind}</span>
         <select value={kind} onChange={(e) => setKind(e.target.value)}>
-          <option value="">Sin tipo</option>
-          {Object.entries(KIND_LABEL).map(([value, label]) => (
+          <option value="">{t.editor.noKind}</option>
+          {Object.entries(t.words.kinds).map(([value, label]) => (
             <option key={value} value={value}>
               {label.charAt(0).toUpperCase() + label.slice(1)}
             </option>
@@ -100,9 +101,9 @@ export function WordEditor({ word, onSaved, onCancel, onUnauthorized }: Props) {
         </p>
       )}
       <div className="settings-actions">
-        <button disabled={busy}>{busy ? 'Guardando…' : 'Guardar cambios'}</button>
+        <button disabled={busy}>{busy ? t.common.saving : t.common.saveChanges}</button>
         <button type="button" className="link" onClick={onCancel}>
-          Cancelar
+          {t.common.cancel}
         </button>
       </div>
     </form>

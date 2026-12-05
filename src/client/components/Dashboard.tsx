@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { MeResponse, StatsResponse, UserSettings } from '../../shared/types';
-import { plural } from '../lib/days';
-import { Link, navigate, ROUTES, useRoute, type Route } from '../lib/router';
+import { useT } from '../i18n';
+import { Link, navigate, useRoute, type Route } from '../lib/router';
 import { derive } from '../lib/stats';
 import { Brand } from './Brand';
 import { CopyPhrase } from './CopyPhrase';
@@ -38,14 +38,15 @@ interface Props {
 
 /** The signed-in app: a sidebar (a tab bar on phones) and one section at a time, each at its own address. */
 export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved, onDataChanged }: Props) {
+  const t = useT();
   const route = useRoute();
   const derived = useMemo(() => derive(stats), [stats]);
   // From the "no words yet" warning, the guide opens at the permission step.
   const [guideAtPermission, setGuideAtPermission] = useState(false);
 
   useEffect(() => {
-    document.title = `${ROUTES[route].title} · Lacuna`;
-  }, [route]);
+    document.title = `${t.routes[route]} · Lacuna`;
+  }, [route, t]);
 
   const openPermissionHelp = () => {
     setGuideAtPermission(true);
@@ -71,12 +72,12 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
   return (
     <TooltipProvider>
       <a className="skip" href="#main">
-        Saltar al contenido
+        {t.shell.skip}
       </a>
       <div className="shell">
         <aside className="sidebar">
           <Brand />
-          <nav aria-label="Secciones">
+          <nav aria-label={t.shell.sections}>
             <ul className="nav">
               {LEARN.map(([r, icon]) => (
                 <NavItem key={r} route={r} icon={icon} current={route === r} />
@@ -92,24 +93,24 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
 
           {/* Practising is what the app is for: it stays in reach from every section but Inicio, which leads with it. */}
           {due > 0 && route !== 'inicio' && (
-            <section className="side-practice" aria-label="Práctica de hoy">
+            <section className="side-practice" aria-label={t.shell.practiceToday}>
               <p className="side-practice-title">
                 <span className="piece" aria-hidden="true" />
-                {plural(due, 'palabra', 'palabras')} para repasar
+                {t.shell.due(due)}
               </p>
-              <p className="side-practice-hint">Abre Claude y pídele practicar.</p>
+              <p className="side-practice-hint">{t.shell.practiceHint}</p>
               <CopyPhrase className="secondary" />
             </section>
           )}
 
           <div className="side-account">
             <span className="side-email" title={me.email ?? undefined}>
-              {me.email ?? 'Administrador'}
+              {me.email ?? t.common.admin}
             </span>
             <ThemeSwitch />
             <button type="button" className="side-logout" onClick={onLogout}>
               <Icon name="logout" size={18} />
-              Cerrar sesión
+              {t.common.logout}
             </button>
           </div>
         </aside>
@@ -122,17 +123,19 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
           <div className="main-inner">
             {page}
             <footer className="foot">
-              Lacuna es software libre (AGPL-3.0) · <a href="https://github.com/yeikobu/lacuna">Código fuente</a> · Hecho con
-              cariño por <a href="https://yeikobu.dev">Yeikobu</a>
+              {t.shell.footer(
+                <a href="https://github.com/yeikobu/lacuna">{t.shell.sourceCode}</a>,
+                <a href="https://yeikobu.dev">Yeikobu</a>,
+              )}
             </footer>
           </div>
         </main>
 
-        <nav className="tabbar" aria-label="Secciones">
+        <nav className="tabbar" aria-label={t.shell.sections}>
           {TABS.map(([r, icon]) => (
             <Link key={r} to={r} current={route === r || (r === 'ajustes' && route === 'conectar')}>
               <Icon name={icon} size={22} />
-              <span>{ROUTES[r].title}</span>
+              <span>{t.routes[r]}</span>
             </Link>
           ))}
         </nav>
@@ -142,11 +145,12 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
 }
 
 function NavItem({ route, icon, current }: { route: Route; icon: IconName; current: boolean }) {
+  const t = useT();
   return (
     <li>
       <Link to={route} current={current}>
         <Icon name={icon} />
-        {ROUTES[route].title}
+        {t.routes[route]}
       </Link>
     </li>
   );

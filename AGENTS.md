@@ -3,7 +3,8 @@
 Read this before changing anything in this repository. Lacuna is a free, open-source (AGPL-3.0)
 service: Claude saves the English words a learner is missing and practises them later, by voice or in
 writing. It runs on Cloudflare Workers (D1, KV) with a React dashboard and a static landing page.
-The product is in Spanish for the learner; code, comments and commit messages are in English.
+The product speaks Spanish and English to the learner (task 4.7); code, comments and commit messages are in
+English.
 
 ## Design language (the rule that matters most)
 
@@ -62,9 +63,18 @@ design language. A change to how something looks is made so that it holds everyw
 - **Layout.** Content and dividing lines share the same edges. Cards: 14px radius, one elevation
   (a border, or a soft shadow with an offset), never both stacked on nested cards. Check every change
   at desktop and at 375px wide, in light and dark.
-- **Copy.** Spanish, addressing the learner as "tú", plain and specific. Headings name a thing; buttons
-  are a verb and an object ("Crear cuenta gratis"). No hype words, no invented facts or figures, no
-  captions under pictures. Claude's own UI is named with the labels the user really sees.
+- **Copy.** Spanish, addressing the learner as "tú", and British English, both plain and specific. Headings
+  name a thing; buttons are a verb and an object ("Crear cuenta gratis", "Create a free account"). No hype
+  words, no invented facts or figures, no captions under pictures. Claude's own UI is named with the labels
+  the user really sees.
+- **Two languages, every time.** Every visible word exists in Spanish and English; add both in the same
+  change. The app's words live in `src/client/i18n/es.tsx` (the source; its type makes `en.tsx` match key
+  for key), read with `useT()`; dates and numbers go through the catalogue (`t.fmt`, `t.number`), never a
+  hard-coded `'es'`. The Worker's own pages take theirs from `src/worker/copy.ts`; word statuses and kinds
+  from `src/shared/labels.ts`. The landing is two files with the same structure, `index.html` (/) and
+  `en/index.html` (/en/), and so is the 404 page: change both together. The language is the learner's
+  choice (the `lacuna-lang` cookie, set in Ajustes or by the landing's language link) or else the
+  browser's first language (`src/shared/locale.ts`); paths stay the same in both.
 - **Images.** Screenshots of Claude or of a user's account are cropped so no email, other chats or other
   connectors show. Generated or edited media keeps the real product as it is.
 

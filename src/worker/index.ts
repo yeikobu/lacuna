@@ -9,6 +9,15 @@ import { createMcpHandler } from 'agents/mcp/server';
 import { handleApi } from './api';
 import { handleAuth } from './auth';
 import { asUserId, Deck, OWNER_ID, type UserId } from './deck';
+import {
+  isLocale,
+  localeCookie,
+  localeFromAcceptLanguage,
+  localeFromCookie,
+  requestLocale,
+  type Locale,
+} from '../shared/locale';
+import { fill, WORKER_COPY, type WorkerCopy } from './copy';
 import { createServer } from './mcp';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
 import { isMedia, withRanges } from './ranges';
@@ -60,20 +69,56 @@ const mcpApi = {
 
 const APP_SECTION = /^\/app\/(palabras|progreso|conectar|ajustes)\/?$/;
 
+/** The landing in each language (task 4.7): Spanish at /, English at /en/. */
+const LANDING: Record<Locale, string> = { es: '/', en: '/en/' };
+const landingLocale = (pathname: string): Locale | null =>
+  pathname === '/' ? 'es' : pathname === '/en/' || pathname === '/en' ? 'en' : null;
+
+function redirect(location: string, headers: Record<string, string> = {}): Response {
+  return new Response(null, { status: 302, headers: { Location: location, 'Cache-Control': 'no-store', ...headers } });
+}
+
+/**
+ * Which landing to show. A language link (?lang=en) remembers the choice and goes to that page. Otherwise
+ * a choice made before wins, and on / a browser whose first language is not Spanish goes to /en/. Visitors
+ * that send no language (search engines) stay where they are, so both pages get indexed.
+ */
+async function landing(request: Request, env: Env, url: URL, current: Locale): Promise<Response> {
+  const chosen = url.searchParams.get('lang');
+  if (isLocale(chosen)) {
+    const target = new URL(LANDING[chosen], url);
+    for (const [key, value] of url.searchParams) if (key !== 'lang') target.searchParams.append(key, value);
+    return redirect(target.pathname + target.search, { 'Set-Cookie': localeCookie(chosen, url.protocol === 'https:') });
+  }
+  // Someone already signed in goes straight to their dashboard.
+  if (await sessionUser(request, env.SESSION_SECRET)) return redirect('/app/');
+  const cookie = localeFromCookie(request.headers.get('Cookie'));
+  const wanted = cookie ?? (current === 'es' ? localeFromAcceptLanguage(request.headers.get('Accept-Language')) : null);
+  const vary = { Vary: 'Cookie, Accept-Language' };
+  if (wanted && wanted !== current) return redirect(LANDING[wanted] + url.search, vary);
+  const page = await env.ASSETS.fetch(request);
+  const response = new Response(page.body, page);
+  response.headers.set('Vary', vary.Vary);
+  return response;
+}
+
 const site = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/authorize') return authorize(request, env);
-    // Someone already signed in who opens the home page goes straight to their dashboard.
-    if (url.pathname === '/' && (await sessionUser(request, env.SESSION_SECRET))) {
-      return new Response(null, { status: 302, headers: { Location: '/app/', 'Cache-Control': 'no-store' } });
-    }
-    // Everything that isn't sign-in or the API is a page: the landing (/), the dashboard (/app/), or 404.html.
+    const landingPage = landingLocale(url.pathname);
+    if (landingPage && request.method === 'GET') return landing(request, env, url, landingPage);
+    // Everything that isn't sign-in or the API is a page: the landing, the dashboard (/app/), or a 404 page.
     const handled = (await handleAuth(request, env)) ?? (await handleApi(request, env));
     if (handled) return handled;
     // The dashboard's sections have their own addresses (src/client/lib/router.tsx): all are the same page.
     if (APP_SECTION.test(url.pathname)) return env.ASSETS.fetch(new Request(new URL('/app/', url), request));
     const asset = await env.ASSETS.fetch(request);
+    // A missing page answers in the learner's language: under /en/ the assets already serve en/404.html.
+    if (asset.status === 404 && !url.pathname.startsWith('/en/') && requestLocale(request) === 'en') {
+      const english = await env.ASSETS.fetch(new Request(new URL('/en/404', url), request));
+      if (english.ok) return new Response(english.body, { status: 404, headers: english.headers });
+    }
     return isMedia(url.pathname) ? withRanges(request, asset) : asset;
   },
 };
@@ -116,6 +161,9 @@ export default {
 
 async function authorize(request: Request, env: Env): Promise<Response> {
   const oauth = env.OAUTH_PROVIDER;
+  const locale = requestLocale(request);
+  const c = WORKER_COPY[locale];
+  const page = (body: string, status: number, headers?: Headers) => htmlPage(body, status, locale, headers);
   try {
     if (request.method === 'GET') {
       const authRequest = await oauth.parseAuthRequest(request);
@@ -127,7 +175,7 @@ async function authorize(request: Request, env: Env): Promise<Response> {
       const googleStart = env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
         ? `/auth/google/start?return=${encodeURIComponent(url.pathname + url.search)}`
         : null;
-      const body = consentPage(details, consent.handle, { user, googleStart, password: Boolean(env.OWNER_PASSWORD) });
+      const body = consentPage(c, details, consent.handle, { user, googleStart, password: Boolean(env.OWNER_PASSWORD) });
       return page(body, 200, consent.headers);
     }
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
@@ -142,20 +190,20 @@ async function authorize(request: Request, env: Env): Promise<Response> {
     let userId: UserId | null;
     if (form.has('password')) {
       // Owner password fallback.
-      if (!env.OWNER_PASSWORD) return page(message('Password sign-in is turned off. Continue with Google.'), 400);
+      if (!env.OWNER_PASSWORD) return page(message(c.passwordOff), 400);
       if (!(await allowAttempt(env.LOGIN_LIMITER, request, 'authorize'))) {
         const headers = new Headers({ 'Retry-After': String(RETRY_AFTER_SECONDS) });
-        return page(passwordForm(handle, '<p class="warn">Too many attempts. Wait a minute and try again.</p>'), 429, headers);
+        return page(passwordForm(c, handle, `<p class="warn">${escape(c.tooManyAttempts)}</p>`), 429, headers);
       }
       if (!(await passwordMatches(String(form.get('password') ?? ''), env.OWNER_PASSWORD))) {
         // The handle is consumed only on approval, so the same form can be tried again.
         await guessDelay();
-        return page(passwordForm(handle, '<p class="warn">Wrong password. Try again.</p>'), 401);
+        return page(passwordForm(c, handle, `<p class="warn">${escape(c.wrongPassword)}</p>`), 401);
       }
       userId = OWNER_ID;
     } else {
       userId = await sessionUser(request, env.SESSION_SECRET);
-      if (!userId) return page(message('Your session expired. Go back to the app and connect again.'), 401);
+      if (!userId) return page(message(c.sessionExpired), 401);
     }
 
     const approved = await oauth.approveConsent(request, handle);
@@ -173,14 +221,14 @@ async function authorize(request: Request, env: Env): Promise<Response> {
       return Response.redirect(error.redirectTo, 302);
     }
     if (error instanceof AuthorizationError) return page(message(error.description), 400);
-    if (error instanceof CimdFetchError) return page(message('This app could not be verified.'), 400);
+    if (error instanceof CimdFetchError) return page(message(c.unverifiable), 400);
     throw error;
   }
 }
 
 const escape = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
-function page(body: string, status: number, headers = new Headers()): Response {
+function htmlPage(body: string, status: number, locale: Locale, headers = new Headers()): Response {
   headers.set('Content-Type', 'text/html; charset=utf-8');
   headers.set('X-Frame-Options', 'DENY');
   // form-action also governs where a submitted form may be redirected: approving sends the browser back to
@@ -190,7 +238,7 @@ function page(body: string, status: number, headers = new Headers()): Response {
     "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; form-action 'self' https: http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'",
   );
   headers.set('Cache-Control', 'no-store');
-  return new Response(layout(body), { status, headers });
+  return new Response(layout(body, locale), { status, headers });
 }
 
 function message(text: string): string {
@@ -198,60 +246,58 @@ function message(text: string): string {
 }
 
 function consentPage(
+  c: WorkerCopy,
   details: ConsentDescription,
   handle: string,
   options: { user: UserRow | null; googleStart: string | null; password: boolean },
 ): string {
   const name = escape(details.clientName);
   const origin = details.clientDomain
-    ? `Published by <strong>${escape(details.clientDomain)}</strong>.`
-    : 'This app registered itself; its name is not verified.';
-  const loopback = details.redirectIsLoopback
-    ? '<p class="warn">This sends access to an app on your computer. Continue only if you just started connecting from it.</p>'
-    : '';
+    ? fill(escape(c.publishedBy), { domain: `<strong>${escape(details.clientDomain)}</strong>` })
+    : escape(c.unverified);
+  const loopback = details.redirectIsLoopback ? `<p class="warn">${escape(c.loopback)}</p>` : '';
   const intro = `
-<h1>Connect ${name}?</h1>
-<p>${name} wants to read and change your Lacuna vocabulary deck. ${origin}
-Access will be sent to <strong>${escape(details.redirectHost)}</strong>.</p>
+<h1>${escape(c.connectTitle(details.clientName))}</h1>
+<p>${fill(escape(c.connectIntro), { name, origin, host: `<strong>${escape(details.redirectHost)}</strong>` })}</p>
 ${loopback}`;
 
   const { user, googleStart, password } = options;
   if (user) {
-    const who = escape(user.email ?? user.name ?? 'your account');
+    const who = `<strong>${escape(user.email ?? user.name ?? c.yourAccount)}</strong>`;
     return `${intro}
-<p class="account">Signed in as <strong>${who}</strong>.${
-      googleStart ? ` <a href="${escape(googleStart)}">Use another Google account</a>` : ''
+<p class="account">${fill(escape(c.signedInAs), { who })}${
+      googleStart ? ` <a href="${escape(googleStart)}">${escape(c.otherAccount)}</a>` : ''
     }</p>
 <form method="post" action="/authorize">
   <input type="hidden" name="handle" value="${escape(handle)}">
   <div class="actions">
-    <button name="decision" value="approve" autofocus>Connect</button>
-    <button name="decision" value="deny" class="secondary">Cancel</button>
+    <button name="decision" value="approve" autofocus>${escape(c.connect)}</button>
+    <button name="decision" value="deny" class="secondary">${escape(c.cancel)}</button>
   </div>
 </form>`;
   }
 
   const google = googleStart
-    ? `<p><a class="button" href="${escape(googleStart)}">Continue with Google</a></p>`
+    ? `<p><a class="button" href="${escape(googleStart)}">${escape(c.continueWithGoogle)}</a></p>`
     : '';
   const fallback = password
-    ? `<details${googleStart ? '' : ' open'}><summary>Owner password</summary>${passwordForm(handle)}</details>`
+    ? `<details${googleStart ? '' : ' open'}><summary>${escape(c.ownerPassword)}</summary>${passwordForm(c, handle)}</details>`
     : '';
   const cancel = `<form method="post" action="/authorize" class="cancel">
   <input type="hidden" name="handle" value="${escape(handle)}">
-  <button name="decision" value="deny" class="secondary">Cancel</button>
+  <button name="decision" value="deny" class="secondary">${escape(c.cancel)}</button>
 </form>`;
   return `${intro}${google}${fallback}${cancel}`;
 }
 
-function passwordForm(handle: string, notice = ''): string {
+function passwordForm(c: WorkerCopy, handle: string, notice = ''): string {
   return `${notice}
 <form method="post" action="/authorize">
   <input type="hidden" name="handle" value="${escape(handle)}">
-  <label>Password <input type="password" name="password" autocomplete="current-password" autofocus></label>
+  <label>${escape(c.password)} <input type="password" name="password" autocomplete="current-password" autofocus></label>
   <div class="actions">
-    <button name="decision" value="approve">Connect</button>
-    <button name="decision" value="deny" class="secondary" formnovalidate>Cancel</button>
+    <button name="decision" value="approve">${escape(c.connect)}</button>
+    <button name="decision" value="deny" class="secondary" formnovalidate>${escape(c.cancel)}</button>
   </div>
 </form>`;
 }
@@ -261,9 +307,9 @@ function passwordForm(handle: string, notice = ''): string {
  * (AGENTS.md, "Design language"; values from src/client/tokens.css and brand.css), copied inline because
  * this page is served by the Worker under a strict CSP rather than built by Vite.
  */
-function layout(body: string): string {
+function layout(body: string, locale: Locale): string {
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Lacuna</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">

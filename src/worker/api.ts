@@ -4,7 +4,8 @@ import { Deck, OWNER_ID, view } from './deck';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
 import { clearedSessionCookie, guessDelay, passwordMatches, sessionCookie, sessionUser } from './session';
 import { getSettings, getUser, parseSettings, saveSettings } from './users';
-import { parseWordPatch, wordsCsv } from './words';
+import { requestLocale } from '../shared/locale';
+import { csvFilename, parseWordPatch, wordsCsv } from './words';
 
 interface ApiEnv {
   DB: D1Database;
@@ -86,12 +87,13 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
   if (route === 'GET /api/words.csv') {
     const separator = url.searchParams.get('sep') === 'semicolon' ? ';' : ',';
     const timeZone = (url.searchParams.get('tz') ?? 'UTC').slice(0, 64);
-    const csv = wordsCsv(await deck.exportRows(), { separator, timeZone });
+    const locale = requestLocale(request);
+    const csv = wordsCsv(await deck.exportRows(), { separator, timeZone, locale });
     const day = new Date().toISOString().slice(0, 10);
     return new Response(csv, {
       headers: {
         'Content-Type': 'text/csv; charset=utf-8',
-        'Content-Disposition': `attachment; filename="lacuna-palabras-${day}.csv"`,
+        'Content-Disposition': `attachment; filename="${csvFilename(locale, day)}"`,
         'Cache-Control': 'no-store',
       },
     });

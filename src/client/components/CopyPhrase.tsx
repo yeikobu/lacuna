@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useT } from '../i18n';
 import { PRACTICE_PHRASE } from '../lib/stats';
 
 /** Copies the phrase that starts a practice conversation with Claude. */
 export function CopyPhrase({ className }: { className?: string }) {
+  const t = useT();
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   useEffect(() => {
@@ -22,7 +24,7 @@ export function CopyPhrase({ className }: { className?: string }) {
 
   return (
     <button type="button" className={className} onClick={() => void copy()} aria-live="polite">
-      {state === 'copied' ? 'Frase copiada' : state === 'failed' ? 'Cópiala a mano' : 'Copiar frase'}
+      {t.copyPhrase[state]}
     </button>
   );
 }
