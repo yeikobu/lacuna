@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { UserSettings } from '../shared/types';
 import { type Deck, present } from './deck';
 import { instructionsFor, translationFieldDescription } from './instructions';
+import { DEFAULT_LIMITS, LIMIT_MESSAGES, type Limits } from './limits';
 
 const text = (value: unknown) => ({
   content: [{ type: 'text' as const, text: typeof value === 'string' ? value : JSON.stringify(value) }],
@@ -25,12 +26,25 @@ const wordFieldsFor = (settings: UserSettings) => ({
   notes: optionalText(500, 'Pronunciation tips, register, false friends or common mistakes.'),
 });
 
+export interface ServerOptions {
+  /** How many words a user may save (task 5.3). */
+  limits?: Limits;
+  /** This user went over the requests-per-minute limit: every tool says so instead of running. */
+  overRequestLimit?: boolean;
+}
+
 /**
  * An MCP server bound to one user's deck: every tool reads and writes only that deck. The instructions and
  * field descriptions follow the user's settings (native language, level).
  */
-export function createServer(deck: Deck, settings: UserSettings): McpServer {
+export function createServer(deck: Deck, settings: UserSettings, options: ServerOptions = {}): McpServer {
+  const limits = options.limits ?? DEFAULT_LIMITS;
   const wordFields = wordFieldsFor(settings);
+  // Over the per-minute limit, a tool answers with what to tell the learner instead of running.
+  const guard =
+    <A extends unknown[], R>(run: (...args: A) => Promise<R>) =>
+    async (...args: A) =>
+      options.overRequestLimit ? failure(LIMIT_MESSAGES.requestsPerMinute) : run(...args);
   const server = new McpServer(
     { name: 'lacuna', title: 'Lacuna: vocabulary trainer', version: '0.1.0' },
     { instructions: instructionsFor(settings) },
@@ -48,7 +62,7 @@ export function createServer(deck: Deck, settings: UserSettings): McpServer {
       }),
       annotations: { readOnlyHint: true },
     },
-    async ({ limit, new_words }) => text(await deck.practiceQueue(limit, new_words)),
+    guard(async ({ limit, new_words }) => text(await deck.practiceQueue(limit, new_words))),
   );
 
   server.registerTool(
@@ -62,10 +76,16 @@ export function createServer(deck: Deck, settings: UserSettings): McpServer {
         ...wordFields,
       }),
     },
-    async (fields) => {
+    guard(async (fields) => {
+      // A word already saved is returned as it is: only new ones count towards the limits.
+      if (!(await deck.findByTerm(fields.term))) {
+        const { lastDay, total } = await deck.wordCounts();
+        if (total >= limits.wordsTotal) return failure(LIMIT_MESSAGES.wordsTotal(limits.wordsTotal));
+        if (lastDay >= limits.wordsPerDay) return failure(LIMIT_MESSAGES.wordsPerDay(limits.wordsPerDay));
+      }
       const { row, created } = await deck.add(fields);
       return text({ already_saved: !created, word: present(row) });
-    },
+    }),
   );
 
   server.registerTool(
@@ -85,10 +105,10 @@ export function createServer(deck: Deck, settings: UserSettings): McpServer {
       }),
       annotations: { idempotentHint: false },
     },
-    async ({ id, rating, mode, note }) => {
+    guard(async ({ id, rating, mode, note }) => {
       const result = await deck.review(id, rating, mode, note);
       return result ? text(result) : failure(`No word with id ${id}.`);
-    },
+    }),
   );
 
   server.registerTool(
@@ -103,7 +123,7 @@ export function createServer(deck: Deck, settings: UserSettings): McpServer {
       }),
       annotations: { readOnlyHint: true },
     },
-    async ({ query, limit }) => text(await deck.search(query, limit)),
+    guard(async ({ query, limit }) => text(await deck.search(query, limit))),
   );
 
   server.registerTool(
@@ -124,14 +144,14 @@ export function createServer(deck: Deck, settings: UserSettings): McpServer {
         suspended: z.boolean().optional(),
       }),
     },
-    async ({ id, ...patch }) => {
+    guard(async ({ id, ...patch }) => {
       if (patch.term) {
         const clash = await deck.findByTerm(patch.term);
         if (clash && clash.id !== id) return failure(`"${clash.term}" is already saved with id ${clash.id}.`);
       }
       const row = await deck.update(id, patch);
       return row ? text(present(row)) : failure(`No word with id ${id}.`);
-    },
+    }),
   );
 
   server.registerTool(
@@ -142,12 +162,12 @@ export function createServer(deck: Deck, settings: UserSettings): McpServer {
       inputSchema: z.object({ id: z.number().int().positive() }),
       annotations: { destructiveHint: true },
     },
-    async ({ id }) => {
+    guard(async ({ id }) => {
       const word = await deck.get(id);
       if (!word) return failure(`No word with id ${id}.`);
       await deck.delete(id);
       return text(`Deleted "${word.term}".`);
-    },
+    }),
   );
 
   server.registerTool(
@@ -158,7 +178,7 @@ export function createServer(deck: Deck, settings: UserSettings): McpServer {
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true },
     },
-    async () => text(await deck.stats()),
+    guard(async () => text(await deck.stats())),
   );
 
   return server;

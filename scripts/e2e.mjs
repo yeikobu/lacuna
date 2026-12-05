@@ -460,4 +460,14 @@ const stillWorks = await rpc('tools/list', {});
 assert.ok(stillWorks.tools.length === 7);
 step('MCP calls are not rate limited');
 
+// Task 5.3: MCP requests per user and minute (MCP_LIMITER, 120 a minute). Past it, a tool answers with what to
+// tell the learner instead of running. The limiter's count is approximate, so allow some slack.
+let mcpLimitedAt = 0;
+for (let i = 1; i <= 200 && !mcpLimitedAt; i++) {
+  const result = await rpc('tools/call', { name: 'get_stats', arguments: {} });
+  if (result.isError && /too many requests to Lacuna/.test(result.content[0].text)) mcpLimitedAt = i;
+}
+assert.ok(mcpLimitedAt > 0, 'MCP requests were never limited');
+step(`MCP requests per user limited after ${mcpLimitedAt} calls in a minute, with a message for Claude`);
+
 console.log('\nAll checks passed.');

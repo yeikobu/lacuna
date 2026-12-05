@@ -360,6 +360,15 @@ export class Deck {
     });
   }
 
+  /** Words saved in the last 24 hours and in all: what the usage limits count (task 5.3). */
+  async wordCounts(now = Date.now()): Promise<{ lastDay: number; total: number }> {
+    const row = await this.db
+      .prepare('SELECT COUNT(*) AS total, SUM(created_at >= ?) AS last_day FROM words WHERE user_id = ?')
+      .bind(now - DAY, this.userId)
+      .first<{ total: number; last_day: number | null }>();
+    return { lastDay: row?.last_day ?? 0, total: row?.total ?? 0 };
+  }
+
   /** Every row of this user's words and reviews, as stored: the data download (task 5.1). */
   async exportAll(): Promise<{ words: WordRow[]; reviews: ReviewRow[] }> {
     const [words, reviews] = await this.db.batch([

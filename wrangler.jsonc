@@ -22,7 +22,10 @@
   // Public settings. Secrets (wrangler secret put … --name lacuna): SESSION_SECRET, GOOGLE_CLIENT_SECRET,
   // OWNER_EMAIL and, while it is still on, OWNER_PASSWORD. Locally they all live in .dev.vars.
   "vars": {
-    "GOOGLE_CLIENT_ID": "855237011755-8t1ts2hh0i7s8iiag43hgokj323rb1va.apps.googleusercontent.com"
+    "GOOGLE_CLIENT_ID": "855237011755-8t1ts2hh0i7s8iiag43hgokj323rb1va.apps.googleusercontent.com",
+    // Usage limits per user (task 5.3): words saved in 24 hours and in all.
+    "LIMIT_WORDS_PER_DAY": "200",
+    "LIMIT_WORDS_TOTAL": "20000"
   },
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "observability": { "enabled": true },
@@ -36,7 +39,9 @@
   ],
   // Password attempts: 5 per minute per IP, counted separately for /api/login and /authorize.
   "ratelimits": [
-    { "name": "LOGIN_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+    { "name": "LOGIN_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    // MCP requests per user and minute (task 5.3).
+    { "name": "MCP_LIMITER", "namespace_id": "1003", "simple": { "limit": 120, "period": 60 } }
   ],
   "kv_namespaces": [
     {
@@ -53,7 +58,9 @@
       "name": "lacuna-staging",
       // The "Lacuna dev" Google client (also used on localhost through .dev.vars).
       "vars": {
-        "GOOGLE_CLIENT_ID": "855237011755-a9si71h1ih7no89nbk8fa9f7h53r8cil.apps.googleusercontent.com"
+        "GOOGLE_CLIENT_ID": "855237011755-a9si71h1ih7no89nbk8fa9f7h53r8cil.apps.googleusercontent.com",
+        "LIMIT_WORDS_PER_DAY": "200",
+        "LIMIT_WORDS_TOTAL": "20000"
       },
       "workers_dev": false,
       "preview_urls": false,
@@ -67,7 +74,8 @@
         }
       ],
       "ratelimits": [
-        { "name": "LOGIN_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
+        { "name": "LOGIN_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } },
+        { "name": "MCP_LIMITER", "namespace_id": "1004", "simple": { "limit": 120, "period": 60 } }
       ],
       "kv_namespaces": [
         {

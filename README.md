@@ -30,6 +30,20 @@ and bring them back in later voice conversations.
 The server also sends Claude usage instructions (see `INSTRUCTIONS` in `src/mcp.ts`), so it knows how to
 weave the words into conversation and when to capture new ones.
 
+### Usage limits
+
+Per user, far above what anyone who practises reaches, to stop abuse and keep Lacuna free. They are set in
+`wrangler.jsonc` (for production and for `env.staging`), not in code:
+
+| Limit | Default | Where |
+| --- | --- | --- |
+| New words saved in 24 hours | 200 | `vars.LIMIT_WORDS_PER_DAY` |
+| Words in the deck | 20,000 | `vars.LIMIT_WORDS_TOTAL` |
+| MCP requests a minute | 120 | `ratelimits` → `MCP_LIMITER` |
+
+A word already saved never counts. Past a limit the tool answers with what Claude should tell the learner, in
+their language (`src/worker/limits.ts`), and nothing is saved.
+
 ## Pages
 
 - `/` is the landing page in Spanish and `/en/` in English: plain HTML and CSS (`index.html`,
@@ -247,7 +261,7 @@ pages for a minute).
   the grant expires after 90 idle days.
 - Where the owner password fallback is on (local, staging), attempts are rate limited per IP: 5 a minute on the dashboard login and 5 a minute on the
   connector's authorize page (Cloudflare's rate limiting binding, `LOGIN_LIMITER`). Wrong passwords also
-  wait 1.5 s before answering. MCP calls are not limited. Cloudflare's limiter is approximate and applies
+  wait 1.5 s before answering. MCP calls have their own limit per user (see "Usage limits"). Cloudflare's limiter is approximate and applies
   with a short delay, so a quick burst can get a few more tries before it blocks; sustained guessing is blocked.
 
 ## License

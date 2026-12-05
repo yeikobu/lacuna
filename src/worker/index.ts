@@ -18,6 +18,7 @@ import {
   type Locale,
 } from '../shared/locale';
 import { fill, WORKER_COPY, type WorkerCopy } from './copy';
+import { limitsFrom } from './limits';
 import { createServer } from './mcp';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
 import { isMedia, withRanges } from './ranges';
@@ -39,6 +40,11 @@ export interface Env {
   OWNER_PASSWORD?: string;
   /** Password attempts per IP: see wrangler.jsonc. */
   LOGIN_LIMITER: RateLimit;
+  /** MCP requests per user and minute (task 5.3): see wrangler.jsonc. */
+  MCP_LIMITER?: RateLimit;
+  /** Words a user may save in 24 hours and in all (task 5.3); defaults in src/worker/limits.ts. */
+  LIMIT_WORDS_PER_DAY?: string;
+  LIMIT_WORDS_TOTAL?: string;
   /** The built React app. */
   ASSETS: Fetcher;
 }
@@ -62,8 +68,11 @@ const mcpApi = {
     const user = await getSettings(env.DB, id);
     if (!user) return Response.json({ error: 'invalid_token' }, { status: 401 });
     const deck = new Deck(env.DB, id);
+    // Over the per-minute limit the request still gets answers, so Claude can tell the learner to wait.
+    const overRequestLimit = env.MCP_LIMITER ? !(await env.MCP_LIMITER.limit({ key: `mcp:${id}` })).success : false;
+    const options = { limits: limitsFrom(env), overRequestLimit };
     // A fresh server per request: stateless, so nothing has to live between calls.
-    return createMcpHandler(() => createServer(deck, user.settings), { route: '/mcp' })(request, env, ctx);
+    return createMcpHandler(() => createServer(deck, user.settings, options), { route: '/mcp' })(request, env, ctx);
   },
 };
 
