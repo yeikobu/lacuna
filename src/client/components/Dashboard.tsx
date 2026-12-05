@@ -13,6 +13,7 @@ import { ConnectPage } from '../pages/ConnectPage';
 import { HomePage } from '../pages/HomePage';
 import { ProgressPage } from '../pages/ProgressPage';
 import { SettingsPage } from '../pages/SettingsPage';
+import { UsagePage } from '../pages/UsagePage';
 import { WordList } from './WordList';
 
 const LEARN: [Route, IconName][] = [
@@ -24,6 +25,8 @@ const ACCOUNT: [Route, IconName][] = [
   ['conectar', 'connect'],
   ['ajustes', 'settings'],
 ];
+/** Only the administrator sees it (task 5.4). */
+const ADMIN: [Route, IconName][] = [['uso', 'usage']];
 /** The phone's tab bar: four places a thumb reaches. Conectar Claude lives in Ajustes (and on Inicio until done). */
 const TABS: [Route, IconName][] = [...LEARN, ['ajustes', 'settings']];
 
@@ -67,6 +70,13 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
         return <ProgressPage stats={stats} derived={derived} />;
       case 'conectar':
         return <ConnectPage me={me} focusPermission={guideAtPermission} />;
+      case 'uso':
+        // Someone else at this address gets Inicio: the panel is the administrator's only.
+        return me.admin ? (
+          <UsagePage onUnauthorized={onUnauthorized} />
+        ) : (
+          <HomePage me={me} stats={stats} derived={derived} onUnauthorized={onUnauthorized} onPermissionHelp={openPermissionHelp} />
+        );
       case 'ajustes':
         return (
           <SettingsPage
@@ -97,7 +107,7 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
             </ul>
             <div className="nav-sep" role="presentation" />
             <ul className="nav">
-              {ACCOUNT.map(([r, icon]) => (
+              {[...ACCOUNT, ...(me.admin ? ADMIN : [])].map(([r, icon]) => (
                 <NavItem key={r} route={r} icon={icon} current={route === r} />
               ))}
             </ul>
@@ -150,7 +160,7 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
 
         <nav className="tabbar" aria-label={t.shell.sections}>
           {TABS.map(([r, icon]) => (
-            <Link key={r} to={r} current={route === r || (r === 'ajustes' && route === 'conectar')}>
+            <Link key={r} to={r} current={route === r || (r === 'ajustes' && (route === 'conectar' || route === 'uso'))}>
               <Icon name={icon} size={22} />
               <span>{t.routes[r]}</span>
             </Link>

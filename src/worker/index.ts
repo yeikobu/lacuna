@@ -18,6 +18,7 @@ import {
   type Locale,
 } from '../shared/locale';
 import { fill, WORKER_COPY, type WorkerCopy } from './copy';
+import { checkErrors, DEFAULT_ALERT_ERRORS, recordError } from './alerts';
 import { limitsFrom } from './limits';
 import { createServer } from './mcp';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
@@ -45,6 +46,13 @@ export interface Env {
   /** Words a user may save in 24 hours and in all (task 5.3); defaults in src/worker/limits.ts. */
   LIMIT_WORDS_PER_DAY?: string;
   LIMIT_WORDS_TOTAL?: string;
+  /** Alert emails (task 5.4): Email Routing's send_email binding, the address to write to (a verified
+   *  destination, set as a secret so it stays out of git) and how many errors in 10 minutes trigger one. */
+  ALERT_EMAIL?: SendEmail;
+  ALERT_TO?: string;
+  ALERT_ERRORS?: string;
+  /** Where this Worker answers ("lacuna-app.com", "staging.lacuna-app.com"), for the alert email. */
+  SITE?: string;
   /** The built React app. */
   ASSETS: Fetcher;
 }
@@ -76,7 +84,7 @@ const mcpApi = {
   },
 };
 
-const APP_SECTION = /^\/app\/(palabras|progreso|conectar|ajustes)\/?$/;
+const APP_SECTION = /^\/app\/(palabras|progreso|conectar|ajustes|uso)\/?$/;
 
 /**
  * The public pages in each language (task 4.7): the landing, and the privacy policy and terms (task 5.2).
@@ -167,6 +175,11 @@ function providerFor(origin: string): OAuthProvider<Env> {
   return provider;
 }
 
+/** The scheduled tasks (task 5.4), as in wrangler.jsonc "triggers". */
+const EVERY_10_MINUTES = '*/10 * * * *';
+const DAILY = '17 4 * * *';
+const PURGE_CURSOR_KEY = 'maintenance:purge-cursor';
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
@@ -174,9 +187,56 @@ export default {
       url.hostname = CANONICAL_HOST;
       return Response.redirect(url.toString(), 301); // keeps path and query
     }
-    return providerFor(url.origin).fetch(request, env, ctx);
+    // Server errors are counted for the alert email (src/worker/alerts.ts), after the response is sent.
+    try {
+      const response = await providerFor(url.origin).fetch(request, env, ctx);
+      if (response.status >= 500) ctx.waitUntil(recordError(env.DB));
+      return response;
+    } catch (error) {
+      ctx.waitUntil(recordError(env.DB));
+      throw error;
+    }
+  },
+
+  async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    if (controller.cron === EVERY_10_MINUTES) ctx.waitUntil(alertOnErrors(env));
+    if (controller.cron === DAILY) ctx.waitUntil(purgeOAuthData(env));
   },
 } satisfies ExportedHandler<Env>;
+
+/** Emails the administrator if server errors went up (task 5.4). Without the binding or address, it only logs. */
+async function alertOnErrors(env: Env): Promise<void> {
+  const site = env.SITE ?? CANONICAL_HOST;
+  const threshold = Number(env.ALERT_ERRORS) > 0 ? Number(env.ALERT_ERRORS) : DEFAULT_ALERT_ERRORS;
+  const send = async (subject: string, text: string) => {
+    if (!env.ALERT_EMAIL || !env.ALERT_TO) {
+      console.warn(`Alert not emailed (no ALERT_EMAIL binding or ALERT_TO): ${subject}`);
+      return;
+    }
+    await env.ALERT_EMAIL.send({ from: { name: 'Lacuna', email: `alertas@${CANONICAL_HOST}` }, to: env.ALERT_TO, subject, text });
+  };
+  const result = await checkErrors({ db: env.DB, kv: env.OAUTH_KV, send, threshold, site });
+  if (result.sent) console.warn(`Alert raised: ${result.errors} server errors in 10 minutes.`);
+}
+
+/**
+ * Removes expired and orphaned OAuth grants and tokens from KV, so it doesn't grow for ever (task 5.4). A
+ * few batches a day, resuming where the last run stopped, to stay well within the subrequest limit.
+ */
+async function purgeOAuthData(env: Env): Promise<void> {
+  const provider = providerFor(`https://${CANONICAL_HOST}`);
+  let cursor = (await env.OAUTH_KV.get(PURGE_CURSOR_KEY)) ?? undefined;
+  const totals = { grantsChecked: 0, grantsPurged: 0, tokensChecked: 0, tokensPurged: 0 };
+  for (let batch = 0; batch < 4; batch++) {
+    const result = await provider.purgeExpiredData(env, { batchSize: 50, ...(cursor ? { cursor } : {}) });
+    for (const key of Object.keys(totals) as (keyof typeof totals)[]) totals[key] += result[key];
+    cursor = result.done ? undefined : result.cursor;
+    if (!cursor) break;
+  }
+  if (cursor) await env.OAUTH_KV.put(PURGE_CURSOR_KEY, cursor);
+  else await env.OAUTH_KV.delete(PURGE_CURSOR_KEY);
+  console.log('OAuth purge:', JSON.stringify({ ...totals, done: !cursor }));
+}
 
 // ---------------------------------------------------------------------------------------------
 // /authorize: connect a client (Claude) to the signed-in user's deck.

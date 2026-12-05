@@ -55,6 +55,7 @@ export const en: Messages = {
     progreso: 'Progress',
     conectar: 'Connect Claude',
     ajustes: 'Settings',
+    uso: 'Usage',
   },
 
   app: {
@@ -90,6 +91,24 @@ export const en: Messages = {
       </>
     ),
     sourceCode: 'Source code',
+  },
+
+  usage: {
+    sub: "Figures for all of Lacuna, only for you as the administrator. Nobody's data: just counts, by day in your time zone.",
+    loadFailed: "Couldn't load the figures. Try again.",
+    users: 'Users',
+    active7: 'Active, 7 days',
+    words: 'Words saved',
+    reviews: 'Reviews',
+    activeTitle: 'Active users per day',
+    activeSub: 'Saved or reviewed at least one word. Last 30 days.',
+    activeUnit: ['user', 'users'],
+    newUsers: 'New users',
+    wordsTitle: 'Words saved and reviews per day',
+    wordsSeries: 'Saved',
+    reviewsSeries: 'Reviews',
+    settingsRow: 'Active users, words and reviews across Lacuna. Only you see it.',
+    open: 'See usage',
   },
 
   legal: {

@@ -57,6 +57,7 @@ export const es = {
     progreso: 'Progreso',
     conectar: 'Conectar Claude',
     ajustes: 'Ajustes',
+    uso: 'Uso',
   },
 
   app: {
@@ -92,6 +93,24 @@ export const es = {
       </>
     ),
     sourceCode: 'Código fuente',
+  },
+
+  usage: {
+    sub: 'Cifras de todo Lacuna, solo para ti como administrador. Sin datos de nadie: solo recuentos, por días en tu zona horaria.',
+    loadFailed: 'No se pudieron cargar las cifras. Inténtalo de nuevo.',
+    users: 'Usuarios',
+    active7: 'Activos, 7 días',
+    words: 'Palabras guardadas',
+    reviews: 'Repasos',
+    activeTitle: 'Usuarios activos por día',
+    activeSub: 'Guardaron o repasaron alguna palabra. Últimos 30 días.',
+    activeUnit: ['usuario', 'usuarios'] as [string, string],
+    newUsers: 'Usuarios nuevos',
+    wordsTitle: 'Palabras guardadas y repasos por día',
+    wordsSeries: 'Guardadas',
+    reviewsSeries: 'Repasos',
+    settingsRow: 'Usuarios activos, palabras y repasos de todo Lacuna. Solo lo ves tú.',
+    open: 'Ver el uso',
   },
 
   legal: {

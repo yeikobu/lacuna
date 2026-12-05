@@ -66,6 +66,9 @@ export async function ensureOwner(db: D1Database): Promise<UserId> {
   return OWNER_ID;
 }
 
+/** The administrator: the owner account, the one OWNER_EMAIL claims (task 5.4: the usage panel). */
+export const isAdmin = (user: Pick<UserRow, 'id'>) => user.id === OWNER_ID;
+
 /** Tolerates how a secret tends to get typed: surrounding spaces or quotes, any capitalisation. */
 export function normaliseEmail(value: string): string {
   return value.trim().replace(/^["']+|["']+$/g, '').trim().toLowerCase();

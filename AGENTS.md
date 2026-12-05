@@ -92,5 +92,9 @@ design language. A change to how something looks is made so that it holds everyw
 - Commit and push only when the user asks. Never commit secrets (`.dev.vars`, `.staging.vars`) or the
   learner's personal data, and never put the user's email in commits, requests to outside services or
   published images.
-- Every SQL query on words and reviews goes through `Deck` (`src/worker/deck.ts`), scoped to one user.
+- Every SQL query on words and reviews goes through `Deck` (`src/worker/deck.ts`), scoped to one user. The
+  one exception is the administrator's usage panel (`src/worker/usage.ts`): it only counts across users and
+  never returns a row, a term, an email or an id. Keep it that way.
+- Scheduled tasks (`scheduled` in `src/worker/index.ts`, crons in `wrangler.jsonc`): every 10 minutes the
+  error check for the alert email (`src/worker/alerts.ts`), once a day the purge of expired OAuth data.
 - The demo video is a HyperFrames project in `video/`; see the README.

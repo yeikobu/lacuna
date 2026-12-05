@@ -3,6 +3,7 @@ import type {
   MeResponse,
   SettingsInput,
   StatsResponse,
+  UsageResponse,
   UserSettings,
   WordEdit,
   WordFilter,
@@ -62,6 +63,9 @@ export const api = {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     return `/api/words.csv?${new URLSearchParams({ sep: decimalComma ? 'semicolon' : 'comma', tz })}`;
   },
+  /** The usage panel, for the administrator (task 5.4), with days in this browser's time zone. */
+  usage: (signal?: AbortSignal) =>
+    request<UsageResponse>(`/api/admin/usage?offset=${-new Date().getTimezoneOffset()}`, { signal }),
   /** Everything Lacuna keeps about the user, as one JSON file (task 5.1). */
   accountUrl: () => '/api/account.json',
   /** Deletes the account for good, Claude's access included (task 5.1). */

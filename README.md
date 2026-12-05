@@ -250,6 +250,19 @@ Run it against the deployed Worker with `BASE_URL=https://… OWNER_PASSWORD=…
 (it creates and then deletes one test word, and its rate-limit checks lock your IP out of the password
 pages for a minute).
 
+## Monitoring
+
+- **Alert email.** Every response of 500 or more, and every uncaught exception, adds one to a per-minute
+  count in D1 (`error_counts`, only numbers, kept 7 days). Every 10 minutes a scheduled check sums the last
+  10; at `ALERT_ERRORS` (10) it emails the administrator, at most once an hour, through Email Routing's
+  `send_email` binding (`ALERT_EMAIL`), from `alertas@lacuna-app.com`. The address it goes to must be a
+  verified destination in Email Routing and is a secret, so it stays out of git:
+  `pnpm wrangler secret put ALERT_TO` (and `--env staging`). Without it, the alert is only logged.
+- **OAuth clean-up.** Once a day the Worker runs the OAuth library's `purgeExpiredData()` in a few batches,
+  keeping its place in KV, so expired and orphaned grants and tokens don't pile up.
+- **Usage panel.** `/app/uso`, only for the owner account: users, active users, words saved and reviews per
+  day, counts only (`src/worker/usage.ts`).
+
 ## Security notes
 
 - Accounts come from Google; Lacuna stores no passwords. Every query on words and reviews is scoped to the

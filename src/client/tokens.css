@@ -15,6 +15,8 @@
   --accent-ink: #ffffff;
   --s-ok: light-dark(#257de0, #338ced);
   --s-fail: light-dark(#f47230, #e76624);
+  /* A second series that is not a failure (the usage panel): the darker step of the blue ramp. */
+  --s-alt: var(--st-review);
   --st-new: light-dark(#84b9f3, #1757ac);
   --st-new-ink: light-dark(#0b0b0b, #ffffff);
   --st-learning: light-dark(#257de0, #338ced);

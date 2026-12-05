@@ -9,6 +9,7 @@ const PATHS = {
   logout: 'M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10',
   moon: 'M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z',
   external: 'M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4',
+  usage: 'M4 4.5V19a1 1 0 0 0 1 1h14.5M8 15.5l3.5-4 3 2.5 5-6.5',
 } as const;
 
 export type IconName = keyof typeof PATHS;

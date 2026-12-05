@@ -46,7 +46,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visib
 .legend li { display: flex; align-items: center; gap: 6px; }
 .legend strong { color: var(--ink); font-weight: 600; }
 .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-.swatch.s-ok { background: var(--s-ok); } .swatch.s-fail { background: var(--s-fail); }
+.swatch.s-ok { background: var(--s-ok); } .swatch.s-fail { background: var(--s-fail); } .swatch.s-alt { background: var(--s-alt); }
 
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .grid2 .card { margin-top: 16px; }
@@ -56,7 +56,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visib
 .cols .grid { stroke: var(--grid); stroke-width: 1; }
 .cols .axis { stroke: var(--axis); stroke-width: 1; }
 .cols .tick { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
-.cols .bar.s-ok { fill: var(--s-ok); } .cols .bar.s-fail { fill: var(--s-fail); }
+.cols .bar.s-ok { fill: var(--s-ok); } .cols .bar.s-fail { fill: var(--s-fail); } .cols .bar.s-alt { fill: var(--s-alt); }
 .cols .hit { fill: transparent; } .cols .hit.on { fill: var(--wash); }
 .table-view { margin-top: 8px; font-size: 13px; color: var(--ink-2); }
 .table-view summary { cursor: pointer; }
@@ -70,7 +70,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visib
 .tip-row span { color: var(--ink-2); }
 .tip-row:first-child strong { font-weight: 500; color: var(--ink-2); }
 .tip-key { width: 12px; height: 2px; border-radius: 1px; }
-.tip-key.s-ok { background: var(--s-ok); } .tip-key.s-fail { background: var(--s-fail); }
+.tip-key.s-ok { background: var(--s-ok); } .tip-key.s-fail { background: var(--s-fail); } .tip-key.s-alt { background: var(--s-alt); }
 
 .hardest { margin: 10px 0 0; padding-left: 20px; }
 .hardest li { padding: 4px 0; }

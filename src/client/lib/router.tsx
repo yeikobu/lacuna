@@ -10,6 +10,8 @@ export const ROUTES = {
   progreso: { path: '/app/progreso' },
   conectar: { path: '/app/conectar' },
   ajustes: { path: '/app/ajustes' },
+  /** The usage panel, for the administrator only (task 5.4). */
+  uso: { path: '/app/uso' },
 } as const;
 
 export type Route = keyof typeof ROUTES;

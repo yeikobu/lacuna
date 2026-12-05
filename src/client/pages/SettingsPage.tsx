@@ -63,6 +63,17 @@ export function SettingsPage({ me, onSaved, onUnauthorized, onLogout, words, onD
             {me.claude.connected ? t.settings.seeGuide : t.settings.connect}
           </Link>
         </div>
+        {me.admin && (
+          <div className="row">
+            <div>
+              <h2>{t.routes.uso}</h2>
+              <p className="sub">{t.usage.settingsRow}</p>
+            </div>
+            <Link to="uso" className="button-secondary">
+              {t.usage.open}
+            </Link>
+          </div>
+        )}
         <div className="row">
           <div>
             <h2>{t.settings.language}</h2>

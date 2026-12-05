@@ -66,6 +66,15 @@ export interface MeResponse {
   needsSetup: boolean;
   /** Whether Claude is connected to this account (an OAuth grant exists), and since when (ms). */
   claude: { connected: boolean; since: number | null };
+  /** The administrator (the owner account) also sees the usage panel (task 5.4). */
+  admin: boolean;
+}
+
+/** The usage panel (task 5.4): counts only, across all users, day by day in the viewer's time zone. */
+export interface UsageResponse {
+  totals: { users: number; words: number; reviews: number; activeLast7Days: number };
+  /** The last 30 days, oldest first; `date` is YYYY-MM-DD. Active: saved or reviewed a word that day. */
+  days: { date: string; newUsers: number; active: number; words: number; reviews: number }[];
 }
 
 // ---------------------------------------------------------------------------------------------

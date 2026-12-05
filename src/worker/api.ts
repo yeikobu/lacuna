@@ -4,7 +4,8 @@ import { accountExport, deleteAccount } from './account';
 import { Deck, view } from './deck';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
 import { clearedSessionCookie, guessDelay, passwordMatches, sessionCookie, sessionUser } from './session';
-import { ensureOwner, getSettings, getUser, parseSettings, saveSettings } from './users';
+import { ensureOwner, getSettings, getUser, isAdmin, parseSettings, saveSettings } from './users';
+import { usageReport } from './usage';
 import { requestLocale } from '../shared/locale';
 import { csvFilename, parseWordPatch, wordsCsv } from './words';
 
@@ -66,7 +67,17 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
       settings: settings.settings,
       needsSetup: !settings.saved,
       claude: await claudeConnection(env.OAUTH_PROVIDER, userId),
+      admin: isAdmin(user),
     } satisfies MeResponse);
+  }
+
+  // The usage panel (task 5.4): counts across all users, for the administrator only.
+  if (route === 'GET /api/admin/usage') {
+    const user = await getUser(env.DB, userId);
+    if (!user) return json({ error: 'unauthorized' }, 401);
+    if (!isAdmin(user)) return json({ error: 'forbidden' }, 403);
+    const offset = Number(url.searchParams.get('offset'));
+    return json(await usageReport(env.DB, Number.isFinite(offset) && Math.abs(offset) <= 14 * 60 ? offset : 0));
   }
 
   if (route === 'PUT /api/settings') {

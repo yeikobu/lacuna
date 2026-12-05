@@ -310,6 +310,15 @@ step('delete_word removes it; missing ids reported as errors');
   assert.equal((await fetch(`${BASE}/api/account.json`)).status, 401);
   step('account: data download as JSON; deleting needs the confirmation and this site');
 
+  // Task 5.4: the usage panel, for the administrator (the owner signs in with the password here).
+  const usage = await fetch(`${BASE}/api/admin/usage?offset=-180`, { headers: { Cookie: session } });
+  assert.equal(usage.status, 200);
+  const report = await usage.json();
+  assert.ok(report.totals.users >= 1 && report.days.length === 30);
+  assert.equal((await (await fetch(`${BASE}/api/me`, { headers: { Cookie: session } })).json()).admin, true);
+  assert.equal((await fetch(`${BASE}/api/admin/usage`)).status, 401);
+  step('usage panel: counts for the administrator only');
+
   // Pages (task 4.3): the landing for visitors, the dashboard at /app/, a real 404, and the home page
   // sending someone signed in straight to their dashboard.
   const page = (path, headers = {}) => fetch(`${BASE}${path}`, { headers, redirect: 'manual' });
@@ -321,7 +330,7 @@ step('delete_word removes it; missing ids reported as errors');
   assert.match(await app.text(), /<div id="root">/);
   assert.equal((await page('/no-such-page')).status, 404);
   // Each section of the dashboard has its own address, all served by the same page; others under /app/ are 404.
-  for (const section of ['/app/palabras', '/app/progreso/', '/app/conectar', '/app/ajustes']) {
+  for (const section of ['/app/palabras', '/app/progreso/', '/app/conectar', '/app/ajustes', '/app/uso']) {
     const res = await page(section);
     assert.equal(res.status, 200, section);
     assert.match(await res.text(), /<div id="root">/, section);
