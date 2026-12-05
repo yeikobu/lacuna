@@ -69,33 +69,47 @@ const mcpApi = {
 
 const APP_SECTION = /^\/app\/(palabras|progreso|conectar|ajustes)\/?$/;
 
-/** The landing in each language (task 4.7): Spanish at /, English at /en/. */
-const LANDING: Record<Locale, string> = { es: '/', en: '/en/' };
-const landingLocale = (pathname: string): Locale | null =>
-  pathname === '/' ? 'es' : pathname === '/en/' || pathname === '/en' ? 'en' : null;
+/**
+ * The public pages in each language (task 4.7): the landing, and the privacy policy and terms (task 5.2).
+ * Spanish is the first of each pair, English the second.
+ */
+const PAGE_PAIRS: Record<Locale, string>[] = [
+  { es: '/', en: '/en/' },
+  { es: '/privacidad', en: '/en/privacy' },
+  { es: '/terminos', en: '/en/terms' },
+];
+
+function pageInPair(pathname: string): { pair: Record<Locale, string>; locale: Locale } | null {
+  const path = pathname === '/en' ? '/en/' : pathname.replace(/\.html$/, '');
+  for (const pair of PAGE_PAIRS) {
+    if (pair.es === path) return { pair, locale: 'es' };
+    if (pair.en === path) return { pair, locale: 'en' };
+  }
+  return null;
+}
 
 function redirect(location: string, headers: Record<string, string> = {}): Response {
   return new Response(null, { status: 302, headers: { Location: location, 'Cache-Control': 'no-store', ...headers } });
 }
 
 /**
- * Which landing to show. A language link (?lang=en) remembers the choice and goes to that page. Otherwise
- * a choice made before wins, and on / a browser whose first language is not Spanish goes to /en/. Visitors
- * that send no language (search engines) stay where they are, so both pages get indexed.
+ * Which language of a public page to show. A language link (?lang=en) remembers the choice and goes to that
+ * page. Otherwise a choice made before wins, and on a Spanish page a browser whose first language is not
+ * Spanish goes to the English one. Visitors that send no language (search engines) stay where they are, so
+ * both get indexed. Someone signed in who opens the landing goes straight to their dashboard.
  */
-async function landing(request: Request, env: Env, url: URL, current: Locale): Promise<Response> {
+async function publicPage(request: Request, env: Env, url: URL, pair: Record<Locale, string>, current: Locale): Promise<Response> {
   const chosen = url.searchParams.get('lang');
   if (isLocale(chosen)) {
-    const target = new URL(LANDING[chosen], url);
+    const target = new URL(pair[chosen], url);
     for (const [key, value] of url.searchParams) if (key !== 'lang') target.searchParams.append(key, value);
     return redirect(target.pathname + target.search, { 'Set-Cookie': localeCookie(chosen, url.protocol === 'https:') });
   }
-  // Someone already signed in goes straight to their dashboard.
-  if (await sessionUser(request, env.SESSION_SECRET)) return redirect('/app/');
+  if (pair.es === '/' && (await sessionUser(request, env.SESSION_SECRET))) return redirect('/app/');
   const cookie = localeFromCookie(request.headers.get('Cookie'));
   const wanted = cookie ?? (current === 'es' ? localeFromAcceptLanguage(request.headers.get('Accept-Language')) : null);
   const vary = { Vary: 'Cookie, Accept-Language' };
-  if (wanted && wanted !== current) return redirect(LANDING[wanted] + url.search, vary);
+  if (wanted && wanted !== current) return redirect(pair[wanted] + url.search, vary);
   const page = await env.ASSETS.fetch(request);
   const response = new Response(page.body, page);
   response.headers.set('Vary', vary.Vary);
@@ -106,8 +120,8 @@ const site = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/authorize') return authorize(request, env);
-    const landingPage = landingLocale(url.pathname);
-    if (landingPage && request.method === 'GET') return landing(request, env, url, landingPage);
+    const known = pageInPair(url.pathname);
+    if (known && request.method === 'GET') return publicPage(request, env, url, known.pair, known.locale);
     // Everything that isn't sign-in or the API is a page: the landing, the dashboard (/app/), or a 404 page.
     const handled = (await handleAuth(request, env)) ?? (await handleApi(request, env));
     if (handled) return handled;
@@ -308,6 +322,7 @@ function passwordForm(c: WorkerCopy, handle: string, notice = ''): string {
  * this page is served by the Worker under a strict CSP rather than built by Vite.
  */
 function layout(body: string, locale: Locale): string {
+  const c = WORKER_COPY[locale];
   return `<!doctype html>
 <html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -342,8 +357,12 @@ function layout(body: string, locale: Locale): string {
   details { margin: 1.25rem 0; }
   summary { cursor: pointer; color: var(--ink-2); }
   form.cancel { margin-top: 1.25rem; }
+  .legal { margin-top: 2.5rem; font-size: .85rem; }
+  .legal a { color: var(--ink-2); text-decoration: none; }
+  .legal a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
 </style></head><body><main>
 <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2370cd"/><rect x="9" y="6" width="5.5" height="13" rx="2" fill="#fff"/><rect x="9" y="20.5" width="5.5" height="5.5" rx="2" fill="#f47230"/><rect x="16" y="20.5" width="8.5" height="5.5" rx="2" fill="#fff"/></svg>Lacuna</div>
 ${body}
+<p class="legal"><a href="${c.privacyPath}">${escape(c.privacy)}</a> · <a href="${c.termsPath}">${escape(c.terms)}</a></p>
 </main></body></html>`;
 }

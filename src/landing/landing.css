@@ -132,6 +132,25 @@ h3 { font-size: 19px; font-weight: 650; margin-bottom: 8px; }
 .closing { text-align: center; padding: 72px 0 104px; }
 .closing h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; margin: 0 auto 28px; max-width: 16em; }
 
+/* Privacy policy and terms (task 5.2): one column, at reading width. */
+.legal { max-width: 42rem; padding: 32px 0 88px; }
+.legal h1 { font-size: clamp(32px, 4.6vw, 46px); font-weight: 800; letter-spacing: -0.03em; text-wrap: balance; }
+.legal .updated { color: var(--ink-2); font-size: 15px; margin: 12px 0 36px; }
+.legal h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 44px 0 12px; text-wrap: balance; scroll-margin-top: 24px; }
+.legal p, .legal li { color: var(--ink-2); text-wrap: pretty; }
+.legal p + p, .legal ul + p, .legal p + ul { margin-top: 12px; }
+.legal ul { margin: 0; padding-left: 1.2em; }
+.legal li + li { margin-top: 8px; }
+.legal li::marker { color: var(--ink-2); }
+.legal strong { color: var(--ink); font-weight: 600; }
+.legal code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); }
+.legal a {
+  color: var(--accent); text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  transition: background-size 150ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) { .legal a:hover { background-size: 100% 1px; } }
+
 /* The line sits on the content's edges (inside the gutter), like the section lines above it. */
 .footer { color: var(--ink-2); font-size: 14px; text-align: center; }
 .footer-inner { border-top: 1px solid var(--border); padding: 28px 0 48px; }

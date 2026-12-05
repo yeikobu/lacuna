@@ -92,6 +92,20 @@ export const en: Messages = {
     sourceCode: 'Source code',
   },
 
+  legal: {
+    privacy: 'Privacy',
+    terms: 'Terms of use',
+    privacyPath: '/en/privacy',
+    termsPath: '/en/terms',
+    accept: (terms, privacy) => (
+      <>
+        By getting started you accept the {terms} and the {privacy}.
+      </>
+    ),
+    termsLink: 'terms of use',
+    privacyLink: 'privacy policy',
+  },
+
   copyPhrase: { idle: 'Copy phrase', copied: 'Phrase copied', failed: 'Copy it by hand' },
 
   home: {

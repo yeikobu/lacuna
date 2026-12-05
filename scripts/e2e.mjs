@@ -74,6 +74,9 @@ assert.match(html, /¿Conectar E2E Claude\?/);
 const english = await (await fetch(authUrl, { headers: { 'Accept-Language': 'en-GB,en;q=0.9' } })).text();
 assert.match(english, /<html lang="en">/);
 assert.match(english, /Connect E2E Claude\?/);
+// Task 5.2: the page Claude opens links the privacy policy and terms, in its language.
+assert.match(html, /href="\/privacidad"/);
+assert.match(english, /href="\/en\/terms"/);
 step('authorize page shows client and redirect host, in Spanish or English');
 
 // Sign-in options, and the Google flow up to the point where a real Google account would be needed.
@@ -352,6 +355,26 @@ step('delete_word removes it; missing ids reported as errors');
   assert.match((await englishCsv.text()).replace(/^\uFEFF/, ''), /^Term,Kind,Meaning,/);
   assert.match(englishCsv.headers.get('Content-Disposition') ?? '', /lacuna-words-/);
   step('languages: /en/ for other browsers, ?lang= remembered in a cookie, English 404 and CSV');
+
+  // Task 5.2: the privacy policy and terms, in each language, linked from both landings.
+  // Each language has its own contact address; both reach the same inbox (Cloudflare Email Routing).
+  for (const [path, text, contact] of [
+    ['/privacidad', /Política de privacidad/, /soporte@lacuna-app\.com/],
+    ['/terminos', /Términos de uso/, /soporte@lacuna-app\.com/],
+    ['/en/privacy', /Privacy policy/, /support@lacuna-app\.com/],
+    ['/en/terms', /Terms of use/, /support@lacuna-app\.com/],
+  ]) {
+    const res = await page(path);
+    assert.equal(res.status, 200, path);
+    const body = await res.text();
+    assert.match(body, text, path);
+    assert.match(body, contact, path);
+  }
+  assert.equal((await page('/privacidad', { 'Accept-Language': 'en' })).headers.get('Location'), '/en/privacy');
+  assert.equal((await page('/en/terms?lang=es')).headers.get('Location'), '/terminos');
+  assert.match(await (await page('/', { 'Accept-Language': 'es' })).text(), /href="\/privacidad"/);
+  assert.match(englishHtml, /href="\/en\/terms"/);
+  step('legal: privacy policy and terms in Spanish and English, linked from the landing');
 
   // The demo video is served in ranges, which Safari needs to play it.
   const video = await page('/demo/lacuna-demo.mp4', { Range: 'bytes=0-1023' });

@@ -4,6 +4,7 @@ import { api, UnauthorizedError } from './api';
 import { Brand } from './components/Brand';
 import { Dashboard } from './components/Dashboard';
 import { Login } from './components/Login';
+import { LegalAccept } from './components/LegalLinks';
 import { SettingsForm } from './components/SettingsForm';
 import { useT } from './i18n';
 
@@ -63,6 +64,7 @@ export function App() {
             onSaved={() => void load()}
             onUnauthorized={signOut}
           />
+          <LegalAccept />
         </main>
       );
     case 'error':

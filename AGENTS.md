@@ -72,7 +72,10 @@ design language. A change to how something looks is made so that it holds everyw
   for key), read with `useT()`; dates and numbers go through the catalogue (`t.fmt`, `t.number`), never a
   hard-coded `'es'`. The Worker's own pages take theirs from `src/worker/copy.ts`; word statuses and kinds
   from `src/shared/labels.ts`. The landing is two files with the same structure, `index.html` (/) and
-  `en/index.html` (/en/), and so is the 404 page: change both together. The language is the learner's
+  `en/index.html` (/en/), and so are the 404 page, the privacy policy (`privacidad.html`, `en/privacy.html`)
+  and the terms (`terminos.html`, `en/terms.html`): change both together, and the "Última actualización"
+  date on both. The privacy policy states facts (what is stored, where, for how long): a change to what
+  Lacuna stores, a new provider or a new cookie means updating it in the same change. The language is the learner's
   choice (the `lacuna-lang` cookie, set in Ajustes or by the landing's language link) or else the
   browser's first language (`src/shared/locale.ts`); paths stay the same in both.
 - **Images.** Screenshots of Claude or of a user's account are cropped so no email, other chats or other

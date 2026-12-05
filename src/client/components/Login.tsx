@@ -3,6 +3,7 @@ import type { AuthOptions } from '../../shared/types';
 import { api, RateLimitedError, UnauthorizedError } from '../api';
 import { useT } from '../i18n';
 import { Brand } from './Brand';
+import { LegalLinks } from './LegalLinks';
 
 export function Login({ onSignedIn }: { onSignedIn: () => Promise<boolean> }) {
   const t = useT();
@@ -64,6 +65,9 @@ export function Login({ onSignedIn }: { onSignedIn: () => Promise<boolean> }) {
           <PasswordForm password={password} setPassword={setPassword} busy={busy} onSubmit={submit} />
         </details>
       )}
+      <p className="foot">
+        <LegalLinks />
+      </p>
     </main>
   );
 }

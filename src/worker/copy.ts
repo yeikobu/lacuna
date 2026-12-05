@@ -28,6 +28,10 @@ export interface WorkerCopy {
   signInLinkExpired: string;
   googleFailed: string;
   backToLacuna: string;
+  privacy: string;
+  terms: string;
+  privacyPath: string;
+  termsPath: string;
 }
 
 export const WORKER_COPY: Record<Locale, WorkerCopy> = {
@@ -54,6 +58,10 @@ export const WORKER_COPY: Record<Locale, WorkerCopy> = {
     signInLinkExpired: 'Este enlace para entrar caducó o se abrió en otro navegador. Empieza de nuevo.',
     googleFailed: 'No se pudo entrar con Google. Empieza de nuevo.',
     backToLacuna: 'Volver a Lacuna',
+    privacy: 'Privacidad',
+    terms: 'Términos de uso',
+    privacyPath: '/privacidad',
+    termsPath: '/terminos',
   },
   en: {
     connectTitle: (name) => `Connect ${name}?`,
@@ -78,6 +86,10 @@ export const WORKER_COPY: Record<Locale, WorkerCopy> = {
     signInLinkExpired: 'This sign-in link expired or was opened in another browser. Start again.',
     googleFailed: "Couldn't sign in with Google. Start again.",
     backToLacuna: 'Back to Lacuna',
+    privacy: 'Privacy',
+    terms: 'Terms of use',
+    privacyPath: '/en/privacy',
+    termsPath: '/en/terms',
   },
 };
 

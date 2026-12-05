@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)" />
+    <!-- Privacy policy (task 5.2), Spanish. Same structure as en/privacy.html: change both together. -->
+    <title>Política de privacidad · Lacuna</title>
+    <meta name="description" content="Qué datos guarda Lacuna, para qué, dónde, cuánto tiempo y cómo descargarlos o borrarlos." />
+    <link rel="canonical" href="https://lacuna-app.com/privacidad" />
+    <link rel="alternate" hreflang="es" href="https://lacuna-app.com/privacidad" />
+    <link rel="alternate" hreflang="en" href="https://lacuna-app.com/en/privacy" />
+    <link rel="alternate" hreflang="x-default" href="https://lacuna-app.com/privacidad" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/landing/landing.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Saltar al contenido</a>
+
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Lacuna, inicio">
+        <img src="/favicon.svg" alt="" width="28" height="28" />
+        Lacuna
+      </a>
+      <nav class="nav-actions" aria-label="Cuenta">
+        <a class="nav-link" href="/en/privacy?lang=en" hreflang="en" lang="en">English</a>
+        <a class="nav-link" href="/app/">Entrar</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <article class="legal">
+        <h1>Política de privacidad</h1>
+        <p class="updated">Última actualización: 5 de diciembre de 2026</p>
+
+        <p>
+          Lacuna es un servicio gratuito para practicar vocabulario de inglés con Claude. Esta página explica qué datos
+          guarda, para qué los usa, dónde están, cuánto tiempo se guardan y cómo puedes descargarlos o borrarlos.
+        </p>
+
+        <h2 id="responsable">Quién es el responsable</h2>
+        <p>
+          Jacob Aguilar, a título personal, desde Chile. Para cualquier pregunta sobre tus datos, escribe a
+          <a href="mailto:soporte@lacuna-app.com">soporte@lacuna-app.com</a>.
+        </p>
+
+        <h2 id="datos">Qué datos guarda Lacuna</h2>
+        <ul>
+          <li>
+            <strong>De tu cuenta de Google:</strong> tu email, tu nombre y el identificador de tu cuenta. Lacuna no recibe tu
+            contraseña ni nada más de tu cuenta de Google.
+          </li>
+          <li><strong>Tus ajustes:</strong> tu idioma nativo, tu nivel de inglés y cuántas palabras nuevas quieres al día.</li>
+          <li>
+            <strong>Las palabras que Claude guarda contigo:</strong> el término, su significado, la traducción, un ejemplo,
+            notas y, a veces, el contexto: lo que intentabas decir cuando te faltó la palabra. Ese contexto lo escribe Claude a
+            partir de tu conversación.
+          </li>
+          <li>
+            <strong>Tus repasos:</strong> cuándo repasaste cada palabra, cómo te fue, una nota opcional y los datos que usa la
+            repetición espaciada para decidir cuándo vuelve a tocar.
+          </li>
+          <li>
+            <strong>La conexión con Claude:</strong> qué app tiene acceso a tus palabras, desde cuándo y las claves que lo
+            autorizan.
+          </li>
+        </ul>
+        <p>
+          Lacuna no recibe tus conversaciones con Claude. Solo recibe lo que Claude le envía al guardar, buscar o repasar una
+          palabra.
+        </p>
+
+        <h2 id="uso">Para qué los usa</h2>
+        <ul>
+          <li>Para que entres con tu cuenta de Google y veas tu panel.</li>
+          <li>Para que Claude guarde las palabras que te faltan y te las vuelva a preguntar cuando toca.</li>
+        </ul>
+        <p>
+          Para nada más. Lacuna no vende datos, no muestra anuncios, no usa tus datos para entrenar modelos y no los comparte
+          con nadie, salvo con los proveedores que necesita para funcionar, que aparecen abajo. La razón para tratarlos es el
+          servicio que pides al crear tu cuenta: sin ellos, Lacuna no puede funcionar.
+        </p>
+
+        <h2 id="proveedores">Dónde están y quién más los trata</h2>
+        <ul>
+          <li>
+            <strong>Cloudflare</strong> aloja Lacuna. Tus datos se guardan en sus centros de datos del este de Estados Unidos.
+          </li>
+          <li>
+            <strong>Google</strong> solo interviene al entrar: comprueba quién eres y devuelve a Lacuna tu email, tu nombre y el
+            identificador de tu cuenta.
+          </li>
+          <li>
+            <strong>Anthropic</strong>, la empresa de Claude: tus conversaciones ocurren en Claude y se rigen por la política
+            de privacidad de Anthropic. Lacuna solo recibe las palabras.
+          </li>
+        </ul>
+        <p>
+          Cloudflare y Google tratan los datos fuera de tu país. Las dos ofrecen garantías para transferencias
+          internacionales, como las cláusulas contractuales tipo de la Unión Europea.
+        </p>
+
+        <h2 id="cookies">Cookies</h2>
+        <p>Lacuna solo usa cookies técnicas, necesarias para funcionar; por eso no hay aviso de cookies:</p>
+        <ul>
+          <li><strong>Sesión</strong> (<code>lacuna_session</code>): mantiene tu sesión abierta durante 30 días.</li>
+          <li>
+            <strong>Inicio de sesión con Google</strong> (<code>lacuna_google</code>): dura 10 minutos, solo mientras entras.
+          </li>
+          <li><strong>Idioma</strong> (<code>lacuna-lang</code>): recuerda durante un año el idioma que eliges.</li>
+        </ul>
+        <p>
+          El modo claro u oscuro se guarda en tu navegador, no en una cookie. No hay cookies de publicidad ni de analítica.
+        </p>
+
+        <h2 id="plazos">Cuánto tiempo se guardan</h2>
+        <ul>
+          <li>
+            Tus datos se guardan mientras tengas la cuenta. Al borrarla, desaparecen al momento de la base de datos.
+          </li>
+          <li>
+            Cloudflare permite recuperar la base de datos tal como estaba en los últimos 30 días, y antes de cada cambio en la
+            base de datos guardo una copia que borro a los 30 días. Así, una cuenta borrada desaparece de todas las copias en
+            30 días como mucho.
+          </li>
+          <li>
+            Cloudflare guarda durante 7 días registros técnicos de cada petición (por ejemplo, la página pedida, la hora y el
+            resultado), que pueden incluir tu dirección IP. Sirven para encontrar errores. Tu dirección IP también se usa un
+            minuto para limitar los intentos de contraseña.
+          </li>
+        </ul>
+
+        <h2 id="derechos">Tus derechos</h2>
+        <p>Puedes hacerlo tú mismo en cualquier momento, sin pedir permiso a nadie:</p>
+        <ul>
+          <li><strong>Ver y descargar todos tus datos:</strong> en Ajustes, «Descargar mis datos», en un archivo JSON.</li>
+          <li><strong>Corregirlos:</strong> tus palabras en Palabras y tus ajustes en Ajustes.</li>
+          <li><strong>Borrar tu cuenta y todo lo que contiene:</strong> en Ajustes, «Borrar la cuenta».</li>
+          <li><strong>Quitar el acceso de Claude:</strong> quita Lacuna de los conectores de Claude.</li>
+        </ul>
+        <p>
+          Para cualquier otra petición, para oponerte a un uso de tus datos o si tienes dudas, escribe a
+          <a href="mailto:soporte@lacuna-app.com">soporte@lacuna-app.com</a>. Respondo en 30 días como mucho. Si crees que no se
+          respetan tus derechos, puedes reclamar ante la autoridad de protección de datos de tu país.
+        </p>
+
+        <h2 id="edad">Edad mínima</h2>
+        <p>
+          Lacuna es para mayores de 18 años, la misma edad que pide Anthropic para usar Claude. Si sé que una cuenta es de un
+          menor, la borro.
+        </p>
+
+        <h2 id="cambios">Cambios en esta política</h2>
+        <p>
+          Si esta política cambia de forma importante, publicaré aquí la nueva versión con su fecha y lo avisaré en el panel
+          antes de que se aplique.
+        </p>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <p>
+          <span>© 2026 Lacuna</span> · <span>Código abierto (AGPL-3.0)</span> ·
+          <span>Hecho con cariño por <a href="https://yeikobu.dev">Yeikobu</a></span>
+        </p>
+        <p class="footer-note"><a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos de uso</a></p>
+        <p class="footer-note">Lacuna no está afiliado a Anthropic. Claude es una marca de Anthropic.</p>
+      </div>
+    </footer>
+  </body>
+</html>

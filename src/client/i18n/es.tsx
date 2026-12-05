@@ -94,6 +94,21 @@ export const es = {
     sourceCode: 'Código fuente',
   },
 
+  legal: {
+    privacy: 'Privacidad',
+    terms: 'Términos de uso',
+    privacyPath: '/privacidad',
+    termsPath: '/terminos',
+    /** On the welcome page, before the account starts. */
+    accept: (terms: ReactNode, privacy: ReactNode): ReactNode => (
+      <>
+        Al empezar aceptas los {terms} y la {privacy}.
+      </>
+    ),
+    termsLink: 'términos de uso',
+    privacyLink: 'política de privacidad',
+  },
+
   copyPhrase: { idle: 'Copiar frase', copied: 'Frase copiada', failed: 'Cópiala a mano' },
 
   home: {

@@ -44,6 +44,8 @@ weave the words into conversation and when to capture new ones.
   account). The same addresses serve both languages. Day buckets use the browser's timezone.
 - Deleting an account (`DELETE /api/account`) revokes its Claude connections first, then removes its
   reviews, words and user row in one batch; `GET /api/account.json` is the full data download.
+- `/privacidad` and `/terminos` (`/en/privacy`, `/en/terms`): the privacy policy and terms of use, plain
+  HTML like the landing, linked from the landing, the dashboard and `/authorize`.
 - `/authorize`, the page Claude opens to connect, and the CSV export follow the same language.
 - Any other unknown path gets `404.html`, or `en/404.html` in English.
 

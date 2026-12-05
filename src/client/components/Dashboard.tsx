@@ -6,6 +6,7 @@ import { derive } from '../lib/stats';
 import { Brand } from './Brand';
 import { CopyPhrase } from './CopyPhrase';
 import { Icon, type IconName } from './Icon';
+import { LegalLinks } from './LegalLinks';
 import { ThemeSwitch } from './ThemeSwitch';
 import { TooltipProvider } from './Tooltip';
 import { ConnectPage } from '../pages/ConnectPage';
@@ -134,10 +135,15 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
           <div className="main-inner">
             {page}
             <footer className="foot">
-              {t.shell.footer(
-                <a href="https://github.com/yeikobu/lacuna">{t.shell.sourceCode}</a>,
-                <a href="https://yeikobu.dev">Yeikobu</a>,
-              )}
+              <p>
+                {t.shell.footer(
+                  <a href="https://github.com/yeikobu/lacuna">{t.shell.sourceCode}</a>,
+                  <a href="https://yeikobu.dev">Yeikobu</a>,
+                )}
+              </p>
+              <p>
+                <LegalLinks />
+              </p>
             </footer>
           </div>
         </main>
