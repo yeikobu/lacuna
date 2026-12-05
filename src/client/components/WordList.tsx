@@ -3,6 +3,7 @@ import type { WordFilter, WordView, WordsResponse } from '../../shared/types';
 import { api, UnauthorizedError } from '../api';
 import { plural, relative } from '../lib/days';
 import { Modal } from './Modal';
+import { PageHead } from './PageHead';
 import { WordEditor } from './WordEditor';
 
 const FILTERS: [WordFilter, string][] = [
@@ -36,9 +37,16 @@ interface Props {
   onChanged: () => void;
 }
 
+/** Starts on the filter in the address (?estado=due from Inicio), if it is one of the list's. */
+function filterFromAddress(): WordFilter {
+  const value = new URLSearchParams(window.location.search).get('estado') ?? '';
+  return FILTERS.some(([f]) => f === value) ? (value as WordFilter) : '';
+}
+
+/** Palabras: search, filter, edit, pause, delete and export the saved words. */
 export function WordList({ onUnauthorized, onChanged }: Props) {
   const [q, setQ] = useState('');
-  const [filter, setFilter] = useState<WordFilter>('');
+  const [filter, setFilter] = useState<WordFilter>(filterFromAddress);
   const [data, setData] = useState<WordsResponse | null>(null);
   const [failed, setFailed] = useState(false);
   // The window shows its word while it plays its exit, so the word outlives the open flag.
@@ -85,13 +93,13 @@ export function WordList({ onUnauthorized, onChanged }: Props) {
   }, [q, filter, onUnauthorized]);
 
   return (
-    <section className="card" id="palabras">
-      <div className="card-head">
-        <h2>Palabras</h2>
+    <>
+      <PageHead title="Palabras" sub="Lo que Claude ha guardado mientras hablabais. Ábrelas para editarlas, pausarlas o borrarlas.">
         <a className="button-secondary" href={api.csvUrl()} download>
           Descargar CSV
         </a>
-      </div>
+      </PageHead>
+    <section className="card">
       <div className="filters">
         <input
           type="search"
@@ -162,6 +170,7 @@ export function WordList({ onUnauthorized, onChanged }: Props) {
         )}
       </Modal>
     </section>
+    </>
   );
 }
 

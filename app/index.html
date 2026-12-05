@@ -10,6 +10,8 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="robots" content="noindex" />
+    <!-- The light or dark mode chosen in the app (src/client/lib/theme.ts), before the first paint. -->
+    <script>try{var t=localStorage.getItem('lacuna-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   </head>
   <body>
     <div id="root"></div>

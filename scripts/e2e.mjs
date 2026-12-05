@@ -293,6 +293,13 @@ step('delete_word removes it; missing ids reported as errors');
   assert.equal(app.status, 200);
   assert.match(await app.text(), /<div id="root">/);
   assert.equal((await page('/no-such-page')).status, 404);
+  // Each section of the dashboard has its own address, all served by the same page; others under /app/ are 404.
+  for (const section of ['/app/palabras', '/app/progreso/', '/app/conectar', '/app/ajustes']) {
+    const res = await page(section);
+    assert.equal(res.status, 200, section);
+    assert.match(await res.text(), /<div id="root">/, section);
+  }
+  assert.equal((await page('/app/no-such-section')).status, 404);
   const home = await page('/', { Cookie: session });
   assert.equal(home.status, 302);
   assert.equal(home.headers.get('Location'), '/app/');
@@ -300,7 +307,7 @@ step('delete_word removes it; missing ids reported as errors');
   const video = await page('/demo/lacuna-demo.mp4', { Range: 'bytes=0-1023' });
   assert.equal(video.status, 206);
   assert.match(video.headers.get('Content-Type') ?? '', /^video\/mp4/);
-  step('pages: landing at /, dashboard at /app/, 404 for unknown paths, signed-in home → /app/, demo video in ranges');
+  step('pages: landing at /, dashboard at /app/ and its sections, 404 for unknown paths, signed-in home → /app/, demo video in ranges');
 }
 
 // 8. Password attempts are limited per IP (5 a minute), separately for the dashboard and /authorize,

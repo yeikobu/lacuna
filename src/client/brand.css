@@ -21,13 +21,13 @@
   --cta: #2370cd;                                /* button fill: white text at 4.9:1 in light and dark */
   --cta-hover: color-mix(in srgb, var(--cta) 86%, #000);
   --danger: #c42b1c;                             /* destructive fills: white text at 5.6:1 */
-  --danger-text: #c42b1c;                        /* destructive text on the page: 5.6:1 on white */
+  --danger-text: light-dark(#c42b1c, #ff7d6e);   /* destructive text: 5.6:1 on white, 7.0:1 on the dark surface */
+  --piece: #f47230;                              /* the missing piece of the mark: what is still to do */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);    /* UI answers: hover, press, exits */
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);  /* something settling on load */
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* windows and sheets coming in */
 }
 
-@media (prefers-color-scheme: dark) { :root { --danger-text: #ff7d6e; } } /* 7.0:1 on the dark surface */
 
 body {
   -webkit-font-smoothing: antialiased;

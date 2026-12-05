@@ -34,9 +34,11 @@ weave the words into conversation and when to capture new ones.
 
 - `/` is the landing page: plain HTML and CSS (`index.html`, `src/landing/`), readable without JavaScript.
   Someone already signed in who opens it is sent to `/app/`.
-- `/app/` is the React dashboard, after signing in with Google: totals, words due, reviews per day, upcoming
-  reviews, the words you forget most, a searchable list of everything saved, and Settings. Day buckets use
-  the browser's timezone.
+- `/app/` is the React dashboard, after signing in with Google, in sections with their own addresses:
+  Inicio (`/app/`: the words due today and the phrase to start practising with Claude), Palabras
+  (`/app/palabras`: search, edit, pause, delete, CSV), Progreso (`/app/progreso`: activity calendar, stages,
+  reviews per day, upcoming reviews, the words you forget most), Conectar Claude (`/app/conectar`) and
+  Ajustes (`/app/ajustes`). Day buckets use the browser's timezone.
 - Any other unknown path gets `404.html`.
 
 The demo video on the landing (`public/demo/`) is a [HyperFrames](https://hyperframes.heygen.com) project in

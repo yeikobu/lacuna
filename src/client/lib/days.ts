@@ -32,3 +32,12 @@ export function relative(now: number, at: number): string {
 }
 
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** "hoy", "ayer", "hace 3 días", or the date beyond a month. */
+export function ago(now: number, at: number): string {
+  const days = Math.round((startOfDay(now) - startOfDay(at)) / DAY);
+  if (days <= 0) return 'hoy';
+  if (days === 1) return 'ayer';
+  if (days < 31) return `hace ${days} días`;
+  return fmtShort.format(at);
+}

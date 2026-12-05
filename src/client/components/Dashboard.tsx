@@ -1,20 +1,30 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { MeResponse, StatsResponse, UserSettings } from '../../shared/types';
-import { addDays, DAY, plural, startOfDay } from '../lib/days';
-import { ChartTable, ColumnChart, type Column, type Series } from './ColumnChart';
+import { plural } from '../lib/days';
+import { Link, navigate, ROUTES, useRoute, type Route } from '../lib/router';
+import { derive } from '../lib/stats';
 import { Brand } from './Brand';
-import { ConnectGuide } from './ConnectGuide';
-import { Modal } from './Modal';
-import { StatusBar } from './StatusBar';
+import { CopyPhrase } from './CopyPhrase';
+import { Icon, type IconName } from './Icon';
+import { ThemeSwitch } from './ThemeSwitch';
 import { TooltipProvider } from './Tooltip';
-import { SettingsForm } from './SettingsForm';
+import { ConnectPage } from '../pages/ConnectPage';
+import { HomePage } from '../pages/HomePage';
+import { ProgressPage } from '../pages/ProgressPage';
+import { SettingsPage } from '../pages/SettingsPage';
 import { WordList } from './WordList';
 
-const REVIEW_SERIES: Series[] = [
-  { key: 'ok', label: 'Acertadas', className: 's-ok' },
-  { key: 'fail', label: 'Falladas', className: 's-fail' },
+const LEARN: [Route, IconName][] = [
+  ['inicio', 'home'],
+  ['palabras', 'words'],
+  ['progreso', 'progress'],
 ];
-const UPCOMING_SERIES: Series[] = [{ key: 'due', label: 'Palabras', className: 's-ok' }];
+const ACCOUNT: [Route, IconName][] = [
+  ['conectar', 'connect'],
+  ['ajustes', 'settings'],
+];
+/** The phone's tab bar: four places a thumb reaches. Conectar Claude lives in Ajustes (and on Inicio until done). */
+const TABS: [Route, IconName][] = [...LEARN, ['ajustes', 'settings']];
 
 interface Props {
   me: MeResponse;
@@ -26,187 +36,118 @@ interface Props {
   onDataChanged: () => void;
 }
 
+/** The signed-in app: a sidebar (a tab bar on phones) and one section at a time, each at its own address. */
 export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved, onDataChanged }: Props) {
+  const route = useRoute();
   const derived = useMemo(() => derive(stats), [stats]);
-  const { counts } = stats;
-  // Settings and the connection guide open as windows over the page.
-  // Someone who hasn't connected Claude and has no words yet gets the guide open: it is their next step.
-  const [panel, setPanel] = useState<'settings' | 'guide' | null>(
-    !me.claude.connected && counts.total === 0 ? 'guide' : null,
-  );
+  // From the "no words yet" warning, the guide opens at the permission step.
   const [guideAtPermission, setGuideAtPermission] = useState(false);
-  const openGuide = (atPermission: boolean) => {
-    setGuideAtPermission(atPermission);
-    setPanel('guide');
+
+  useEffect(() => {
+    document.title = `${ROUTES[route].title} · Lacuna`;
+  }, [route]);
+
+  const openPermissionHelp = () => {
+    setGuideAtPermission(true);
+    navigate('conectar');
   };
-  // Connected but nothing saved: most likely the permission was never approved (it can't be by voice).
-  const savesBlocked = me.claude.connected && counts.total === 0;
+
+  const due = stats.counts.due_now;
+  const page = (() => {
+    switch (route) {
+      case 'inicio':
+        return <HomePage me={me} stats={stats} derived={derived} onUnauthorized={onUnauthorized} onPermissionHelp={openPermissionHelp} />;
+      case 'palabras':
+        return <WordList onUnauthorized={onUnauthorized} onChanged={onDataChanged} />;
+      case 'progreso':
+        return <ProgressPage stats={stats} derived={derived} />;
+      case 'conectar':
+        return <ConnectPage me={me} focusPermission={guideAtPermission} />;
+      case 'ajustes':
+        return <SettingsPage me={me} onSaved={onSettingsSaved} onUnauthorized={onUnauthorized} onLogout={onLogout} />;
+    }
+  })();
 
   return (
     <TooltipProvider>
-      <div className="page">
-        <header className="top">
-          <h1>
-            <Brand />
-          </h1>
-          <div className="account">
-            <span className="muted">{me.email ?? 'Administrador'}</span>
-            <button className="link" onClick={() => openGuide(false)} aria-haspopup="dialog">
-              Conectar Claude
-            </button>
-            <button className="link" onClick={() => setPanel('settings')} aria-haspopup="dialog">
-              Ajustes
-            </button>
-            <button className="link" onClick={onLogout}>
+      <a className="skip" href="#main">
+        Saltar al contenido
+      </a>
+      <div className="shell">
+        <aside className="sidebar">
+          <Brand />
+          <nav aria-label="Secciones">
+            <ul className="nav">
+              {LEARN.map(([r, icon]) => (
+                <NavItem key={r} route={r} icon={icon} current={route === r} />
+              ))}
+            </ul>
+            <div className="nav-sep" role="presentation" />
+            <ul className="nav">
+              {ACCOUNT.map(([r, icon]) => (
+                <NavItem key={r} route={r} icon={icon} current={route === r} />
+              ))}
+            </ul>
+          </nav>
+
+          {/* Practising is what the app is for: it stays in reach from every section but Inicio, which leads with it. */}
+          {due > 0 && route !== 'inicio' && (
+            <section className="side-practice" aria-label="Práctica de hoy">
+              <p className="side-practice-title">
+                <span className="piece" aria-hidden="true" />
+                {plural(due, 'palabra', 'palabras')} para repasar
+              </p>
+              <p className="side-practice-hint">Abre Claude y pídele practicar.</p>
+              <CopyPhrase className="secondary" />
+            </section>
+          )}
+
+          <div className="side-account">
+            <span className="side-email" title={me.email ?? undefined}>
+              {me.email ?? 'Administrador'}
+            </span>
+            <ThemeSwitch />
+            <button type="button" className="side-logout" onClick={onLogout}>
+              <Icon name="logout" size={18} />
               Cerrar sesión
             </button>
           </div>
+        </aside>
+
+        <header className="mobile-top">
+          <Brand />
         </header>
 
-        <Modal open={panel === 'settings'} title="Ajustes" onClose={() => setPanel(null)}>
-          <SettingsForm
-            initial={me.settings}
-            submitLabel="Guardar"
-            onSaved={(settings) => {
-              onSettingsSaved(settings);
-              setPanel(null);
-            }}
-            onCancel={() => setPanel(null)}
-            onUnauthorized={onUnauthorized}
-          />
-        </Modal>
-
-        <Modal open={panel === 'guide'} title="Conecta Lacuna a Claude" onClose={() => setPanel(null)}>
-          <ConnectGuide me={me} focusPermission={guideAtPermission} />
-        </Modal>
-
-        {savesBlocked && (
-          <section className="card alert" role="status">
-            <div>
-              <h2>Claude está conectado, pero aún no ha guardado ninguna palabra</h2>
-              <p>
-                Si se lo pediste y no aparece nada, lo más probable son los permisos: en modo voz hay que aprobarlos tocando el
-                aviso en la pantalla, o dejar Lacuna en «Always allow».
-              </p>
-            </div>
-            <button onClick={() => openGuide(true)}>Ver cómo dar el permiso</button>
-          </section>
-        )}
-
-        <section className="hero" aria-label="Resumen">
-          <div className="hero-figure">
-            <span className="hero-value">{counts.total.toLocaleString('es')}</span>
-            <span className="hero-label">palabras y expresiones guardadas</span>
+        <main className="main" id="main">
+          <div className="main-inner">
+            {page}
+            <footer className="foot">
+              Lacuna es software libre (AGPL-3.0) · <a href="https://github.com/yeikobu/lacuna">Código fuente</a> · Hecho con
+              cariño por <a href="https://yeikobu.dev">Yeikobu</a>
+            </footer>
           </div>
-          <div className="tiles">
-            <Tile label="Para repasar ahora" value={counts.due_now} />
-            <Tile label="Repasos hoy" value={derived.today} />
-            <Tile label="Acierto (30 días)" value={derived.rate === null ? '–' : `${derived.rate} %`} />
-            <Tile label="Racha" value={plural(derived.streak, 'día', 'días')} />
-          </div>
-        </section>
+        </main>
 
-        <section className="card">
-          <h2>En qué punto están</h2>
-          <StatusBar counts={counts} />
-        </section>
-
-        <div className="grid2">
-          <section className="card">
-            <h2>Repasos por día</h2>
-            <p className="sub">Últimos 30 días</p>
-            <ul className="legend" aria-hidden="true">
-              {REVIEW_SERIES.map((s) => (
-                <li key={s.key}>
-                  <span className={`swatch ${s.className}`} />
-                  {s.label}
-                </li>
-              ))}
-            </ul>
-            <div className="chart">
-              <ColumnChart columns={derived.reviewDays} series={REVIEW_SERIES} labelEvery={-7} ariaLabel="Repasos por día, últimos 30 días" />
-            </div>
-            <ChartTable columns={[...derived.reviewDays].reverse()} series={REVIEW_SERIES} />
-          </section>
-          <section className="card">
-            <h2>Próximos repasos</h2>
-            <p className="sub">Palabras que tocan cada día, 14 días</p>
-            <div className="chart">
-              <ColumnChart
-                columns={derived.upcomingDays}
-                series={UPCOMING_SERIES}
-                labelEvery={3}
-                unit={['palabra', 'palabras']}
-                ariaLabel="Palabras que tocan cada uno de los próximos 14 días"
-              />
-            </div>
-            <ChartTable columns={derived.upcomingDays} series={UPCOMING_SERIES} firstLabel="Hoy (incluye atrasadas)" />
-          </section>
-        </div>
-
-        {stats.hardest.length > 0 && (
-          <section className="card">
-            <h2>Las que más se te resisten</h2>
-            <ol className="hardest">
-              {stats.hardest.map((h) => (
-                <li key={h.term}>
-                  <span>{h.term}</span>
-                  <span className="muted">{plural(h.forgotten, 'fallo', 'fallos')}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-
-        <WordList onUnauthorized={onUnauthorized} onChanged={onDataChanged} />
-
-        <footer className="foot">
-          Lacuna es software libre (AGPL-3.0) · <a href="https://github.com/yeikobu/lacuna">Código fuente</a> · Hecho con
-          cariño por <a href="https://yeikobu.dev">Yeikobu</a>
-        </footer>
+        <nav className="tabbar" aria-label="Secciones">
+          {TABS.map(([r, icon]) => (
+            <Link key={r} to={r} current={route === r || (r === 'ajustes' && route === 'conectar')}>
+              <Icon name={icon} size={22} />
+              <span>{ROUTES[r].title}</span>
+            </Link>
+          ))}
+        </nav>
       </div>
     </TooltipProvider>
   );
 }
 
-function Tile({ label, value }: { label: string; value: string | number }) {
+function NavItem({ route, icon, current }: { route: Route; icon: IconName; current: boolean }) {
   return (
-    <div className="tile">
-      <span className="tile-label">{label}</span>
-      <span className="tile-value">{value}</span>
-    </div>
+    <li>
+      <Link to={route} current={current}>
+        <Icon name={icon} />
+        {ROUTES[route].title}
+      </Link>
+    </li>
   );
-}
-
-/** Buckets timestamps into the viewer's local days. */
-function derive({ now, reviews, upcoming }: StatsResponse) {
-  const today = startOfDay(now);
-  const byDay = new Map<number, [ok: number, fail: number]>();
-  for (const { t, r } of reviews) {
-    const k = startOfDay(t);
-    const e = byDay.get(k) ?? [0, 0];
-    e[r > 1 ? 0 : 1]++;
-    byDay.set(k, e);
-  }
-
-  const todayCounts = byDay.get(today);
-  const recent = reviews.filter((x) => x.t >= now - 30 * DAY);
-  const rate = recent.length ? Math.round((100 * recent.filter((x) => x.r > 1).length) / recent.length) : null;
-
-  // Consecutive days with reviews, ending today (or yesterday if nothing yet today).
-  let streak = 0;
-  for (let d = byDay.has(today) ? today : addDays(today, -1); byDay.has(d); d = addDays(d, -1)) streak++;
-
-  const reviewDays: Column[] = Array.from({ length: 30 }, (_, i) => {
-    const day = addDays(today, i - 29);
-    return { day, values: [...(byDay.get(day) ?? [0, 0])] };
-  });
-
-  const upcomingDays: Column[] = Array.from({ length: 14 }, (_, i) => ({ day: addDays(today, i), values: [0] }));
-  for (const t of upcoming) {
-    const idx = Math.max(0, Math.round((startOfDay(t) - today) / DAY)); // overdue counts as today
-    if (idx < 14) upcomingDays[idx]!.values[0]!++;
-  }
-
-  return { today: todayCounts ? todayCounts[0] + todayCounts[1] : 0, rate, streak, reviewDays, upcomingDays };
 }

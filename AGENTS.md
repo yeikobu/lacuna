@@ -7,7 +7,7 @@ The product is in Spanish for the learner; code, comments and commit messages ar
 
 ## Design language (the rule that matters most)
 
-Every screen is one product. The landing (`/`), the app (`/app/`: login, welcome, dashboard, windows),
+Every screen is one product. The landing (`/`), the app (`/app/`: login, welcome, the sections, windows),
 the 404 page and the page Claude opens to connect (`/authorize`, HTML in `src/worker/index.ts`) share one
 design language. A change to how something looks is made so that it holds everywhere, never on one page.
 
@@ -22,13 +22,20 @@ design language. A change to how something looks is made so that it holds everyw
   `<Brand />` component in the app, the inline SVG on `/authorize`. Never a bare "Lacuna" heading.
   Icons: `favicon.svg` (vector, for tabs), `favicon.ico`, `apple-touch-icon.png`, `icon-192/512.png`
   (polished render of the same mark) and `site.webmanifest`, linked from every page's head.
-- **Type.** Headings, the wordmark and big numbers use Bricolage Grotesque (`--display`, self-hosted in
-  `public/fonts/`, weights 600 to 800). Body text uses the system font (`--text`). Tracking on headings
-  -0.02em to -0.03em; `text-wrap: balance` on headings, `pretty` on paragraphs.
-- **Colour.** Blue is the brand and the action, orange is the missing piece (and failures in charts).
+- **Type.** Headings and the wordmark use Bricolage Grotesque (`--display`, self-hosted in `public/fonts/`,
+  weights 600 to 800); so do the landing's big numbers. Body text uses the system font (`--text`). In the
+  app, figures, labels and data stay in the system font with `tabular-nums`: the display face is for the
+  brand and page and card titles only. Tracking on headings -0.02em to -0.03em; `text-wrap: balance` on
+  headings, `pretty` on paragraphs.
+- **Colour.** Blue is the brand and the action, orange is the missing piece (and failures in charts). In
+  the app the orange piece (`.piece`, `--piece`) marks what is still to do, such as the words due today;
+  nothing else uses it.
   Buttons fill with `--cta` (`#2370cd`, white text at 4.9:1 in light and dark), never the lighter dark-mode
   accent. Text contrast at least 4.5:1 (3:1 for large text). Light and dark follow the system and both
-  must look finished.
+  must look finished; in the app the learner can override it ("Modo oscuro", in the sidebar and in
+  Ajustes: `lib/theme.ts` sets `data-theme` on `<html>`, `app/index.html` applies it before the first
+  paint). So every colour token is written as `light-dark(light, dark)` in `tokens.css`, never inside a
+  `prefers-color-scheme` query.
 - **Buttons and links.** Buttons: 10px radius (12px for large landing buttons), weight 600, step up 1px on
   hover (fine pointers only) and press to `scale(0.97)`. Three kinds and no more: primary (`--cta` fill),
   secondary (surface fill with a 1px inset border: `.secondary` / `.button-secondary` in the app,
@@ -40,9 +47,17 @@ design language. A change to how something looks is made so that it holds everyw
   settling on load, `--ease-drawer` for windows coming in. Exits are faster than entrances. Animate
   transform and opacity (plus a small blur on entrances), never layout. Everything has a
   `prefers-reduced-motion` version (a short fade or nothing). No scroll-triggered reveals.
-- **Windows.** Settings and other secondary panels open as windows over the page (`Modal.tsx`, native
-  `<dialog>`), not as sections that push content down: 340ms in, 180ms out, a sheet from the bottom on
-  phones. Esc, the close button and the backdrop close them; focus returns to the opener.
+- **App structure.** The app is a shell (`Dashboard.tsx`): a sidebar on wide screens (Inicio, Palabras,
+  Progreso, then Conectar Claude and Ajustes, the account at the bottom) and a tab bar at the bottom on
+  phones (Inicio, Palabras, Progreso, Ajustes; Conectar Claude is reached from Ajustes and from Inicio until
+  Claude is connected). Each section is a page with its own address under `/app/` (`lib/router.tsx`; the
+  Worker serves `app/index.html` for them, see `APP_SECTION`), headed by `<PageHead>`, which takes focus
+  after moving between sections. Moving between sections is instant: no page transitions. A new section
+  means a route, a sidebar item and, if it is one of the four most used, a tab.
+- **Windows.** Short, focused tasks open as windows over the page (`Modal.tsx`, native `<dialog>`): editing
+  or deleting a word. Whole areas (Ajustes, Conectar Claude) are sections, not windows. Windows come in at
+  340ms and leave at 180ms, as a sheet from the bottom on phones. Esc, the close button and the backdrop
+  close them; focus returns to the opener.
 - **Layout.** Content and dividing lines share the same edges. Cards: 14px radius, one elevation
   (a border, or a soft shadow with an offset), never both stacked on nested cards. Check every change
   at desktop and at 375px wide, in light and dark.

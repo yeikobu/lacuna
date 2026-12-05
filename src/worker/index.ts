@@ -58,6 +58,8 @@ const mcpApi = {
   },
 };
 
+const APP_SECTION = /^\/app\/(palabras|progreso|conectar|ajustes)\/?$/;
+
 const site = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -69,6 +71,8 @@ const site = {
     // Everything that isn't sign-in or the API is a page: the landing (/), the dashboard (/app/), or 404.html.
     const handled = (await handleAuth(request, env)) ?? (await handleApi(request, env));
     if (handled) return handled;
+    // The dashboard's sections have their own addresses (src/client/lib/router.tsx): all are the same page.
+    if (APP_SECTION.test(url.pathname)) return env.ASSETS.fetch(new Request(new URL('/app/', url), request));
     const asset = await env.ASSETS.fetch(request);
     return isMedia(url.pathname) ? withRanges(request, asset) : asset;
   },
