@@ -294,25 +294,31 @@ export const en: Messages = {
       </>
     ),
     desktopConnectedAlt: "Lacuna's connector card in Claude, marked as Connected, with its address and its tools.",
+    mobileShots: {
+      settings: { src: '/guide/en/m1-settings.png', width: 600, height: 308 },
+      add: { src: '/guide/en/m2-add.png', width: 600, height: 308 },
+      form: { src: '/guide/en/m3-form.png', width: 600, height: 548 },
+      continue: { src: '/guide/en/m4-continue.png', width: 600, height: 412 },
+    },
     mobileSettings: (
       <>
         In the Claude app, open <strong>Settings</strong> and go to <strong>Connectors</strong>.
       </>
     ),
-    mobileSettingsAlt: 'Settings in the Claude phone app, with the Connectors option. The screenshot is in Spanish.',
+    mobileSettingsAlt: 'Settings in the Claude phone app, with the Connectors option.',
     mobileAdd: (
       <>
         Tap <strong>+</strong> at the top right and choose <strong>Add custom connector</strong>.
       </>
     ),
-    mobileAddAlt: 'The + menu in Connectors, with the options to browse connectors and to add a custom one. The screenshot is in Spanish.',
+    mobileAddAlt: 'The + menu in Connectors, with "Browse connectors" and "Add custom connector".',
     mobileForm: (
       <>
-        Type <strong>Lacuna</strong> as the name, paste the address into the server URL field and tap{' '}
-        <strong>Continue</strong>.
+        Type <strong>Lacuna</strong> in <strong>Name</strong>, paste the address into <strong>MCP server URL</strong> and
+        tap <strong>Continue</strong>.
       </>
     ),
-    mobileFormAlt: 'The custom connector form with the name Lacuna, the address https://lacuna-app.com/mcp and the Continue button. The screenshot is in Spanish.',
+    mobileFormAlt: 'The "Add custom connector" form, with the Name and MCP server URL fields and the Continue button.',
     mobileSignIn: (email) => (
       <>
         A Lacuna page opens: tap <strong>Continue with Google</strong>, sign in with the same account

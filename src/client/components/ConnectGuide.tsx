@@ -69,16 +69,16 @@ export function ConnectGuide({ me, focusPermission }: Props) {
             <li>
               <h3>{g.addTitle}</h3>
               <p>{g.mobileSettings}</p>
-              <Shot src="/guide/m1-settings.png" width={600} height={308} alt={g.mobileSettingsAlt} narrow />
+              <Shot {...g.mobileShots.settings} alt={g.mobileSettingsAlt} narrow />
               <p>{g.mobileAdd}</p>
-              <Shot src="/guide/m2-add.png" width={600} height={308} alt={g.mobileAddAlt} narrow />
+              <Shot {...g.mobileShots.add} alt={g.mobileAddAlt} narrow />
               <p>{g.mobileForm}</p>
-              <Shot src="/guide/m3-form.png" width={600} height={572} alt={g.mobileFormAlt} narrow />
+              <Shot {...g.mobileShots.form} alt={g.mobileFormAlt} narrow />
             </li>
             <li>
               <h3>{g.signInTitle}</h3>
               <p>{g.mobileSignIn(me.email)}</p>
-              <Shot src="/guide/m4-continue.png" width={600} height={398} alt={g.mobileContinueAlt} narrow />
+              <Shot {...g.mobileShots.continue} alt={g.mobileContinueAlt} narrow />
             </li>
           </>
         )}

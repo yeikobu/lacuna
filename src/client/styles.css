@@ -2,7 +2,7 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 var(--text); }
-.narrow { max-width: 412px; margin: 14vh auto 0; padding: 0 16px 64px; }
+main.narrow { max-width: 412px; margin: 14vh auto 0; padding: 0 16px 64px; }
 .narrow h1 { margin-bottom: 14px; }
 h1 { font-size: 22px; font-weight: 600; margin: 0; }
 h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }

@@ -300,6 +300,13 @@ export const es = {
     ),
     desktopConnectedAlt:
       'Ficha del conector de Lacuna en Claude, marcado como Connected, con su dirección y sus herramientas.',
+    /** The phone screenshots of the Claude app, in this language. The page Claude opens is the same for both. */
+    mobileShots: {
+      settings: { src: '/guide/m1-settings.png', width: 600, height: 308 },
+      add: { src: '/guide/m2-add.png', width: 600, height: 308 },
+      form: { src: '/guide/m3-form.png', width: 600, height: 572 },
+      continue: { src: '/guide/en/m4-continue.png', width: 600, height: 412 },
+    },
     mobileSettings: (
       <>
         En la app de Claude, abre la <strong>Configuración</strong> y entra en <strong>Conectores</strong>.
@@ -327,7 +334,7 @@ export const es = {
         Conectores.
       </>
     ),
-    mobileContinueAlt: 'Página «Connect Claude?» de Lacuna en el móvil, con el botón «Continue with Google».',
+    mobileContinueAlt: 'Página «Connect Claude?» de Lacuna en el móvil, en inglés, con el botón «Continue with Google».',
     permissionTitle: 'Deja que Claude use Lacuna sin preguntar',
     permission: (settings: string): ReactNode => (
       <>
