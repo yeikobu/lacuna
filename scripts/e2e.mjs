@@ -385,6 +385,11 @@ step('delete_word removes it; missing ids reported as errors');
   assert.match(englishHtml, /href="\/en\/terms"/);
   step('legal: privacy policy and terms in Spanish and English, linked from the landing');
 
+  // Task 6.3: a quiet donations link on both landings.
+  assert.match(await (await page('/', { 'Accept-Language': 'es' })).text(), /href="https:\/\/ko-fi\.com\/yeikobu"/);
+  assert.match(englishHtml, /href="https:\/\/ko-fi\.com\/yeikobu"/);
+  step('donations: Ko-fi linked from both landings');
+
   // The demo video is served in ranges, which Safari needs to play it.
   const video = await page('/demo/lacuna-demo.mp4', { Range: 'bytes=0-1023' });
   assert.equal(video.status, 206);

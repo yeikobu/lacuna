@@ -91,6 +91,8 @@ export const en: Messages = {
       </>
     ),
     sourceCode: 'Source code',
+    support: 'Support on Ko-fi',
+    supportUrl: 'https://ko-fi.com/yeikobu',
   },
 
   usage: {

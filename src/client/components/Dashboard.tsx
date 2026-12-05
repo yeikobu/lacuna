@@ -152,7 +152,7 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
                 )}
               </p>
               <p>
-                <LegalLinks />
+                <LegalLinks /> · <a href={t.shell.supportUrl}>{t.shell.support}</a>
               </p>
             </footer>
           </div>

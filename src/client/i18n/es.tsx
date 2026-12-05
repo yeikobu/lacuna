@@ -93,6 +93,9 @@ export const es = {
       </>
     ),
     sourceCode: 'Código fuente',
+    /** Donations (task 6.3): one quiet link in the footer. */
+    support: 'Apoyar en Ko-fi',
+    supportUrl: 'https://ko-fi.com/yeikobu',
   },
 
   usage: {
