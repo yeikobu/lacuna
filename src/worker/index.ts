@@ -8,7 +8,7 @@ import {
 import { createMcpHandler } from 'agents/mcp/server';
 import { handleApi } from './api';
 import { handleAuth } from './auth';
-import { asUserId, Deck, OWNER_ID, type UserId } from './deck';
+import { asUserId, Deck, type UserId } from './deck';
 import {
   isLocale,
   localeCookie,
@@ -22,7 +22,7 @@ import { createServer } from './mcp';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
 import { isMedia, withRanges } from './ranges';
 import { guessDelay, passwordMatches, sessionUser } from './session';
-import { getSettings, getUser, type UserRow } from './users';
+import { ensureOwner, getSettings, getUser, type UserRow } from './users';
 
 export interface Env {
   DB: D1Database;
@@ -200,7 +200,7 @@ async function authorize(request: Request, env: Env): Promise<Response> {
         await guessDelay();
         return page(passwordForm(c, handle, `<p class="warn">${escape(c.wrongPassword)}</p>`), 401);
       }
-      userId = OWNER_ID;
+      userId = await ensureOwner(env.DB);
     } else {
       userId = await sessionUser(request, env.SESSION_SECRET);
       if (!userId) return page(message(c.sessionExpired), 401);

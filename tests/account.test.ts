@@ -134,3 +134,14 @@ describe('deleting the account', () => {
     expect(grants.get(BRUNO)).toHaveLength(1);
   });
 });
+
+describe('the owner password after the owner account was deleted', () => {
+  it('starts the owner account again, empty, instead of signing in to nobody', async () => {
+    const { ensureOwner } = await import('../src/worker/users');
+    await db.prepare("DELETE FROM users WHERE id = 'owner'").run();
+    expect(await getSettings(db, asUserId('owner'))).toBeNull();
+    expect(await ensureOwner(db)).toBe('owner');
+    expect(await getSettings(db, asUserId('owner'))).not.toBeNull();
+    expect(await ensureOwner(db)).toBe('owner'); // and does nothing when it exists
+  });
+});

@@ -1,10 +1,10 @@
 import type { OAuthHelpers } from '@cloudflare/workers-oauth-provider';
 import type { AuthOptions, MeResponse, WordFilter } from '../shared/types';
 import { accountExport, deleteAccount } from './account';
-import { Deck, OWNER_ID, view } from './deck';
+import { Deck, view } from './deck';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
 import { clearedSessionCookie, guessDelay, passwordMatches, sessionCookie, sessionUser } from './session';
-import { getSettings, getUser, parseSettings, saveSettings } from './users';
+import { ensureOwner, getSettings, getUser, parseSettings, saveSettings } from './users';
 import { requestLocale } from '../shared/locale';
 import { csvFilename, parseWordPatch, wordsCsv } from './words';
 
@@ -44,7 +44,7 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
       return json({ error: 'wrong_password' }, 401);
     }
     // The password signs in the owner only; everyone else signs in with Google.
-    const cookie = await sessionCookie(request, env.SESSION_SECRET, OWNER_ID);
+    const cookie = await sessionCookie(request, env.SESSION_SECRET, await ensureOwner(env.DB));
     return new Response(null, { status: 204, headers: { 'Set-Cookie': cookie } });
   }
 

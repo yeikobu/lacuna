@@ -57,6 +57,15 @@ export async function userForGoogle(
   return asUserId(id);
 }
 
+/**
+ * The owner password signs in the 'owner' user. If that account was deleted (task 5.1), signing in with the
+ * password starts it again, empty, instead of signing in to a user that no longer exists.
+ */
+export async function ensureOwner(db: D1Database): Promise<UserId> {
+  await db.prepare('INSERT OR IGNORE INTO users (id, created_at) VALUES (?, ?)').bind(OWNER_ID, Date.now()).run();
+  return OWNER_ID;
+}
+
 /** Tolerates how a secret tends to get typed: surrounding spaces or quotes, any capitalisation. */
 export function normaliseEmail(value: string): string {
   return value.trim().replace(/^["']+|["']+$/g, '').trim().toLowerCase();
