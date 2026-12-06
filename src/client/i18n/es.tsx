@@ -473,7 +473,7 @@ export const es = {
       </>
     ),
     chatgptContinueAlt: 'Diálogo de ChatGPT con el botón «Continue to Lacuna MCP».',
-    chatgptNote: 'Lo hemos probado con ChatGPT Plus. Los servidores MCP personalizados se añaden desde chatgpt.com o la app de escritorio; en las cuentas de empresa puede hacer falta que lo active un administrador.',
+    chatgptNote: 'Lo hemos probado con ChatGPT Plus, también en modo voz. Los servidores MCP personalizados se añaden desde chatgpt.com o la app de escritorio; en las cuentas de empresa puede hacer falta que lo active un administrador.',
 
     // Any other assistant that connects to remote MCP servers.
     otherAdd: (

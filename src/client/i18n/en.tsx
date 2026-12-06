@@ -459,7 +459,7 @@ export const en: Messages = {
       </>
     ),
     chatgptContinueAlt: 'ChatGPT\'s dialog with the "Continue to Lacuna MCP" button.',
-    chatgptNote: 'Tested with ChatGPT Plus. Custom MCP servers are added on chatgpt.com or in the desktop app; on business accounts an administrator may have to allow them.',
+    chatgptNote: 'Tested with ChatGPT Plus, voice mode included. Custom MCP servers are added on chatgpt.com or in the desktop app; on business accounts an administrator may have to allow them.',
 
     otherAdd: (
       <>
