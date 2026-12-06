@@ -146,8 +146,9 @@ h3 { font-size: 19px; font-weight: 650; margin-bottom: 8px; }
 .legal .updated { color: var(--ink-2); font-size: 15px; margin: 12px 0 36px; }
 .legal h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 44px 0 12px; text-wrap: balance; scroll-margin-top: 24px; }
 .legal p, .legal li { color: var(--ink-2); text-wrap: pretty; }
-.legal p + p, .legal ul + p, .legal p + ul { margin-top: 12px; }
-.legal ul { margin: 0; padding-left: 1.2em; }
+.legal h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; margin: 28px 0 8px; text-wrap: balance; }
+.legal p + p, .legal ul + p, .legal ol + p, .legal p + ul, .legal p + ol { margin-top: 12px; }
+.legal ul, .legal ol { margin: 0; padding-left: 1.2em; }
 .legal li + li { margin-top: 8px; }
 .legal li::marker { color: var(--ink-2); }
 .legal strong { color: var(--ink); font-weight: 600; }

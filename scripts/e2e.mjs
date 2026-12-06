@@ -387,6 +387,21 @@ step('delete_word removes it; missing ids reported as errors');
   assert.match(englishHtml, /href="\/en\/terms"/);
   step('legal: privacy policy and terms in Spanish and English, linked from the landing');
 
+  // Task 6.6: the public help (the documentation the connector directories ask for), linked from both landings.
+  for (const [path, title, address, contact] of [
+    ['/ayuda', /<h1>Ayuda<\/h1>/, /https:\/\/lacuna-app\.com\/mcp/, /soporte@lacuna-app\.com/],
+    ['/en/help', /<h1>Help<\/h1>/, /https:\/\/lacuna-app\.com\/mcp/, /support@lacuna-app\.com/],
+  ]) {
+    const res = await page(path);
+    assert.equal(res.status, 200, path);
+    const body = await res.text();
+    for (const pattern of [title, address, contact]) assert.match(body, pattern, path);
+  }
+  assert.equal((await page('/ayuda', { 'Accept-Language': 'en' })).headers.get('Location'), '/en/help');
+  assert.match(await (await page('/', { 'Accept-Language': 'es' })).text(), /href="\/ayuda"/);
+  assert.match(englishHtml, /href="\/en\/help"/);
+  step('help: how to connect and use Lacuna, in Spanish and English, linked from the landing');
+
   // Task 6.3: a quiet donations link on both landings.
   assert.match(await (await page('/', { 'Accept-Language': 'es' })).text(), /href="https:\/\/ko-fi\.com\/yeikobu"/);
   assert.match(englishHtml, /href="https:\/\/ko-fi\.com\/yeikobu"/);

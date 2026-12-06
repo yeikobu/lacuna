@@ -401,9 +401,9 @@ export const en: Messages = {
         By default Claude asks for permission every time it uses a tool, and in voice mode saying yes isn't enough: you
         have to tap the prompt on the screen. To practise speaking without interruptions, on <a href={settings}>claude.ai</a>{' '}
         open Lacuna in <strong>Plugins</strong>, go to <strong>Permissions</strong> and choose <strong>Always allow</strong>{' '}
-        for <strong>Read-only tools</strong> and <strong>Other tools</strong>. Under <strong>Write/delete tools</strong>, set
-        “Record how a word went” to <strong>Always allow</strong> and leave “Delete a saved word” on{' '}
-        <strong>Needs approval</strong>, so deleting always asks you first.
+        for <strong>Read-only tools</strong>. Under <strong>Write/delete tools</strong>, set “Save a word or expression” and
+        “Record how a word went” to <strong>Always allow</strong>, and leave “Edit a saved word” and “Delete a saved word” on{' '}
+        <strong>Needs approval</strong>, so changing or deleting a word always asks you first.
       </>
     ),
     permissionMobile: (

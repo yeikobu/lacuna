@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)" />
+    <!-- Help (task 6.6): how to connect and use Lacuna, the public documentation for the connector directories.
+         English. Same structure as ayuda.html: change both together. -->
+    <title>Help · Lacuna</title>
+    <meta name="description" content="How to connect Lacuna to Claude, ChatGPT or another AI assistant, how to practise, and what your assistant can do with your words." />
+    <link rel="canonical" href="https://lacuna-app.com/en/help" />
+    <link rel="alternate" hreflang="es" href="https://lacuna-app.com/ayuda" />
+    <link rel="alternate" hreflang="en" href="https://lacuna-app.com/en/help" />
+    <link rel="alternate" hreflang="x-default" href="https://lacuna-app.com/ayuda" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/landing/landing.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <a class="brand" href="/en/" aria-label="Lacuna, home">
+        <img src="/favicon.svg" alt="" width="28" height="28" />
+        Lacuna
+      </a>
+      <nav class="nav-actions" aria-label="Account">
+        <a class="nav-link" href="/ayuda?lang=es" hreflang="es" lang="es">Español</a>
+        <a class="nav-link" href="/app/">Sign in</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <article class="legal">
+        <h1>Help</h1>
+        <p class="updated">Last updated: 6 December 2026</p>
+
+        <p>
+          Lacuna saves the English words you're missing while you talk to your AI assistant (Claude, ChatGPT or another that
+          supports MCP) and asks you them again when it's time, with spaced repetition. Here's how to connect it, how to
+          practise, and what your assistant can do with your words.
+        </p>
+
+        <h2 id="needs">What you need</h2>
+        <ul>
+          <li><strong>A Google account</strong>, to sign in to Lacuna. Lacuna is free.</li>
+          <li>
+            <strong>An AI assistant that connects to remote MCP servers.</strong> We've tested it with Claude and with ChatGPT
+            (Plus plan). In Claude, the free plan allows one custom connector, and on Team or Enterprise accounts only the
+            owner can add them. Gemini and Mistral's Le Chat also support custom MCP connectors.
+          </li>
+        </ul>
+
+        <h2 id="connect">Connect Lacuna to your assistant</h2>
+        <p>
+          The connector's address is <code>https://lacuna-app.com/mcp</code>. You connect it once: after that Lacuna is in
+          that assistant on all your devices. If you already have an account, the <a href="/app/conectar">Connect
+          assistant</a> section of the dashboard has this same guide with screenshots.
+        </p>
+
+        <h3>Claude</h3>
+        <ol>
+          <li>
+            On <a href="https://claude.ai">claude.ai</a> or in the desktop app, open <strong>Plugins</strong> (in earlier
+            versions, <em>Settings → Connectors</em>), click <strong>Add</strong> and choose
+            <strong>Add custom connector</strong>. In the phone app: <strong>Settings</strong> →
+            <strong>Connectors</strong> → <strong>+</strong> → <strong>Add custom connector</strong>.
+          </li>
+          <li>
+            Type <strong>Lacuna</strong> as the name, paste the address into <strong>Server URL</strong> and click
+            <strong>Continue</strong>. If OAuth fields appear, leave them empty.
+          </li>
+          <li>
+            A Lacuna page opens: click <strong>Continue with Google</strong>, sign in with your account and click
+            <strong>Connect</strong>. When you're back, Lacuna shows as connected.
+          </li>
+        </ol>
+
+        <h3>ChatGPT</h3>
+        <ol>
+          <li>
+            On <a href="https://chatgpt.com">chatgpt.com</a> or in the desktop app, open the settings, go to
+            <strong>Plugins</strong>, click <strong>Add</strong> and choose <strong>Add custom MCP server</strong>. You can't
+            add it on the phone, but afterwards Lacuna works there too.
+          </li>
+          <li>
+            Type <strong>Lacuna</strong> in <strong>Name</strong>, paste the address into <strong>Server URL</strong> and
+            leave <strong>Authentication</strong> on <strong>OAuth</strong>. Tick that you understand the warning and click
+            <strong>Create as a plugin</strong>.
+          </li>
+          <li>
+            Click <strong>Continue to Lacuna</strong>, sign in with Google and click <strong>Connect</strong>.
+          </li>
+        </ol>
+
+        <h3>Another assistant</h3>
+        <p>
+          Look in its settings for the option to add a <strong>connector</strong> or a <strong>custom MCP server</strong>,
+          paste the address and, if it asks about authentication, choose <strong>OAuth</strong>. Lacuna accepts dynamic
+          client registration and client metadata documents, so there's no key to copy.
+        </p>
+
+        <h2 id="practise">Practise</h2>
+        <p>
+          Open a new conversation, best in <strong>voice mode</strong> to practise speaking, and say for example
+          <em>“Let's practise my English”</em>. Your assistant fetches the words that are due and works them into the
+          conversation. When you're missing a word, talk around it or say it in your own language, it tells you the natural
+          English and saves it.
+        </p>
+        <p>
+          The first few times, your assistant may ask for permission before using Lacuna. In voice mode saying yes isn't
+          enough: you have to tap the prompt on the screen. In Claude you can choose <strong>Always allow</strong> in the
+          connector's permissions for the tools that read, save and review, and let editing and deleting always ask you.
+        </p>
+
+        <h2 id="tools">What your assistant can do with Lacuna</h2>
+        <p>Only what these seven tools do, and only with your words.</p>
+        <ul>
+          <li><strong>Get words to practise:</strong> the words due for review and a few new ones. Read-only.</li>
+          <li><strong>Search saved words:</strong> searches your words. Read-only.</li>
+          <li>
+            <strong>Learning progress:</strong> how many words you have at each stage, your recent reviews, your success rate
+            and the words you forget most. Read-only.
+          </li>
+          <li>
+            <strong>Save a word or expression:</strong> saves a word with its meaning, translation and an example. If it's
+            already saved, nothing changes.
+          </li>
+          <li>
+            <strong>Record how a word went:</strong> notes how you did with a word (from 1, you forgot it, to 4, easy) and
+            schedules its next review.
+          </li>
+          <li><strong>Edit a saved word:</strong> fixes a word or pauses it so it stops coming up.</li>
+          <li><strong>Delete a saved word:</strong> deletes a word and its reviews, only when you ask for it.</li>
+        </ul>
+        <p>
+          Lacuna doesn't receive your conversations: only what your assistant sends it when it uses these tools. The
+          <a href="/en/privacy">privacy policy</a> explains it.
+        </p>
+
+        <h2 id="dashboard">Your words in the dashboard</h2>
+        <p>
+          At <a href="/app/">lacuna-app.com/app</a> you see the words due today, your full list (to search, edit, pause or
+          delete) and your progress. In <strong>Settings</strong> you choose your native language, your level and how many new
+          words you want a day; your assistant reads them at the start of every conversation. There you can also download
+          your words as CSV or all your data as JSON, or delete your account.
+        </p>
+
+        <h2 id="limits">Limits</h2>
+        <p>
+          To prevent abuse and keep Lacuna free, each account can save up to 200 new words in 24 hours and 20,000 in total,
+          and make 120 requests a minute. A word you already had doesn't count. If you reach a limit, your assistant tells
+          you and nothing is saved.
+        </p>
+
+        <h2 id="disconnect">Disconnect</h2>
+        <p>
+          Remove Lacuna from your assistant's connectors (or plugins). Your words stay in Lacuna; to delete them all, delete
+          your account in Settings, and your assistant loses access.
+        </p>
+
+        <h2 id="problems">If something doesn't work</h2>
+        <ul>
+          <li>
+            <strong>You asked for something and nothing happens:</strong> it's most likely the permissions. Approve the prompt
+            on the screen, or approve Lacuna for good.
+          </li>
+          <li>
+            <strong>Connecting fails when you come back from Google:</strong> remove the connector, add it again and sign in
+            with the same Google account.
+          </li>
+          <li>
+            <strong>Anything else:</strong> write to <a href="mailto:support@lacuna-app.com">support@lacuna-app.com</a> or
+            open an issue on <a href="https://github.com/yeikobu/lacuna/issues">GitHub</a>.
+          </li>
+        </ul>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-support">
+          <p>Lacuna is free and ad-free. If it helps you, you can help keep it running.</p>
+          <a class="button secondary small" href="https://ko-fi.com/yeikobu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9.5h11v4.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5c-.7.9-.7 1.9 0 2.8M12 3.5c-.7.9-.7 1.9 0 2.8" /></svg>Support this project on Ko-fi</a>
+        </div>
+        <p>
+          <span>© 2026 Lacuna</span> · <span>Open source (AGPL-3.0)</span> ·
+          <span>Made with care by <a href="https://yeikobu.dev">Yeikobu</a></span>
+        </p>
+        <p class="footer-note"><a href="/en/help">Help</a> · <a href="/en/privacy">Privacy</a> · <a href="/en/terms">Terms of use</a></p>
+        <p class="footer-note">Lacuna is not affiliated with Anthropic or OpenAI. Claude is a trademark of Anthropic; ChatGPT, of OpenAI.</p>
+      </div>
+    </footer>
+  </body>
+</html>

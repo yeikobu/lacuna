@@ -29,7 +29,7 @@ conversations.
 | `delete_word` | Remove an entry (only when you ask) |
 | `get_stats` | Progress: totals, reviews, success rate, most-forgotten words |
 
-The server also sends Claude usage instructions (see `INSTRUCTIONS` in `src/mcp.ts`), so it knows how to
+The server also sends the assistant usage instructions (`src/worker/instructions.ts`), so it knows how to
 weave the words into conversation and when to capture new ones.
 
 ### Usage limits
@@ -62,6 +62,9 @@ their language (`src/worker/limits.ts`), and nothing is saved.
   reviews, words and user row in one batch; `GET /api/account.json` is the full data download.
 - `/privacidad` and `/terminos` (`/en/privacy`, `/en/terms`): the privacy policy and terms of use, plain
   HTML like the landing, linked from the landing, the dashboard and `/authorize`.
+- `/ayuda` (`/en/help`): how to connect Lacuna to an assistant, how to practise, what each tool does, the
+  limits and how to disconnect. It is the public documentation for connector directories, linked from the
+  footers.
 - `/authorize`, the page an assistant opens to connect, and the CSV export follow the same language.
 - Any other unknown path gets `404.html`, or `en/404.html` in English.
 

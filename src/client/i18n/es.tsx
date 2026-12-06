@@ -413,9 +413,9 @@ export const es = {
         Por defecto Claude pide permiso cada vez que usa una herramienta, y en modo voz no basta con decir que sí: hay que
         tocar el aviso en la pantalla. Para practicar hablando sin interrupciones, en <a href={settings}>claude.ai</a> abre
         Lacuna en <strong>Plugins</strong>, ve a <strong>Permissions</strong> y elige <strong>Always allow</strong> en{' '}
-        <strong>Read-only tools</strong> y en <strong>Other tools</strong>. En <strong>Write/delete tools</strong>, pon{' '}
-        <strong>Always allow</strong> en «Record how a word went» y deja «Delete a saved word» en{' '}
-        <strong>Needs approval</strong>, para que borrar siempre te pregunte.
+        <strong>Read-only tools</strong>. En <strong>Write/delete tools</strong>, pon <strong>Always allow</strong> en «Save a
+        word or expression» y «Record how a word went», y deja «Edit a saved word» y «Delete a saved word» en{' '}
+        <strong>Needs approval</strong>, para que cambiar o borrar una palabra siempre te pregunte.
       </>
     ),
     /** The same choice in the Claude phone app, tool by tool. The tool names are Lacuna's, always in English. */

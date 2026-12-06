@@ -10,6 +10,15 @@ const text = (value: unknown) => ({
 });
 const failure = (message: string) => ({ ...text(message), isError: true });
 
+/**
+ * Every tool says what it does to the deck, as the Claude connectors directory requires: a title plus
+ * readOnlyHint, and destructiveHint for those that write. None reaches outside Lacuna (openWorldHint false).
+ * Saving a word or recording a review only adds; editing and deleting change or remove what was there.
+ */
+const READS = { readOnlyHint: true, openWorldHint: false } as const;
+const ADDS = { readOnlyHint: false, destructiveHint: false, openWorldHint: false } as const;
+const CHANGES = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false } as const;
+
 const optionalText = (max: number, description: string) =>
   z.string().trim().max(max).optional().describe(description);
 
@@ -60,7 +69,7 @@ export function createServer(deck: Deck, settings: UserSettings, options: Server
         limit: z.number().int().min(1).max(30).default(8).describe('Maximum due reviews to return.'),
         new_words: z.number().int().min(0).max(10).default(3).describe('Maximum new words to introduce.'),
       }),
-      annotations: { readOnlyHint: true },
+      annotations: READS,
     },
     guard(async ({ limit, new_words }) => text(await deck.practiceQueue(limit, new_words))),
   );
@@ -75,6 +84,8 @@ export function createServer(deck: Deck, settings: UserSettings, options: Server
         term: z.string().trim().min(1).max(120).describe('The English word or expression, e.g. "run out of".'),
         ...wordFields,
       }),
+      // Saving a word already saved returns it unchanged.
+      annotations: { ...ADDS, idempotentHint: true },
     },
     guard(async (fields) => {
       // A word already saved is returned as it is: only new ones count towards the limits.
@@ -103,7 +114,7 @@ export function createServer(deck: Deck, settings: UserSettings, options: Server
           .describe('production: they used it themselves. recognition: they only understood or explained it.'),
         note: optionalText(300, 'Optional: what went wrong or right, e.g. "said *run off of*".'),
       }),
-      annotations: { idempotentHint: false },
+      annotations: { ...ADDS, idempotentHint: false },
     },
     guard(async ({ id, rating, mode, note }) => {
       const result = await deck.review(id, rating, mode, note);
@@ -121,7 +132,7 @@ export function createServer(deck: Deck, settings: UserSettings, options: Server
         query: z.string().trim().max(120).optional(),
         limit: z.number().int().min(1).max(50).default(15),
       }),
-      annotations: { readOnlyHint: true },
+      annotations: READS,
     },
     guard(async ({ query, limit }) => text(await deck.search(query, limit))),
   );
@@ -143,6 +154,7 @@ export function createServer(deck: Deck, settings: UserSettings, options: Server
         notes: wordFields.notes,
         suspended: z.boolean().optional(),
       }),
+      annotations: CHANGES,
     },
     guard(async ({ id, ...patch }) => {
       if (patch.term) {
@@ -160,7 +172,7 @@ export function createServer(deck: Deck, settings: UserSettings, options: Server
       title: 'Delete a saved word',
       description: 'Permanently delete a word and its review history. Only when the learner asks for it.',
       inputSchema: z.object({ id: z.number().int().positive() }),
-      annotations: { destructiveHint: true },
+      annotations: CHANGES,
     },
     guard(async ({ id }) => {
       const word = await deck.get(id);
@@ -176,7 +188,7 @@ export function createServer(deck: Deck, settings: UserSettings, options: Server
       title: 'Learning progress',
       description: 'Totals by status, reviews done recently, 30-day success rate and the most forgotten words.',
       inputSchema: z.object({}),
-      annotations: { readOnlyHint: true },
+      annotations: READS,
     },
     guard(async () => text(await deck.stats())),
   );

@@ -26,7 +26,7 @@ async function connect(s: UserSettings) {
   const { tools } = await client.listTools();
   const addWord = tools.find((t) => t.name === 'add_word')!;
   const translation = (addWord.inputSchema.properties as Record<string, { description?: string }>).translation;
-  return { instructions: client.getInstructions() ?? '', translation: translation?.description };
+  return { instructions: client.getInstructions() ?? '', translation: translation?.description, tools };
 }
 
 describe('instructions', () => {
@@ -75,5 +75,23 @@ describe('instructions', () => {
         expect(text).not.toMatch(/undefined|null/);
       }
     }
+  });
+
+  // The Claude connectors directory flags any tool without a title and readOnlyHint or destructiveHint.
+  it('every tool has a title and says whether it reads, adds or changes', async () => {
+    const { tools } = await connect(settings());
+    expect(tools).toHaveLength(7);
+    for (const tool of tools) {
+      expect(tool.name.length, tool.name).toBeLessThanOrEqual(64);
+      expect(tool.title, tool.name).toBeTruthy();
+      expect(tool.annotations?.openWorldHint, tool.name).toBe(false);
+      const { readOnlyHint, destructiveHint } = tool.annotations ?? {};
+      expect(typeof readOnlyHint, tool.name).toBe('boolean');
+      if (!readOnlyHint) expect(typeof destructiveHint, tool.name).toBe('boolean');
+    }
+    const hints = Object.fromEntries(tools.map((t) => [t.name, t.annotations]));
+    for (const name of ['get_practice_words', 'search_words', 'get_stats']) expect(hints[name]?.readOnlyHint).toBe(true);
+    for (const name of ['add_word', 'review_word']) expect(hints[name]?.destructiveHint).toBe(false);
+    for (const name of ['update_word', 'delete_word']) expect(hints[name]?.destructiveHint).toBe(true);
   });
 });

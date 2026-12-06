@@ -89,13 +89,14 @@ const mcpApi = {
 const APP_SECTION = /^\/app\/(palabras|progreso|conectar|ajustes|uso)\/?$/;
 
 /**
- * The public pages in each language (task 4.7): the landing, and the privacy policy and terms (task 5.2).
+ * The public pages in each language (task 4.7): the landing, the privacy policy and terms (task 5.2) and the help (task 6.6).
  * Spanish is the first of each pair, English the second.
  */
 const PAGE_PAIRS: Record<Locale, string>[] = [
   { es: '/', en: '/en/' },
   { es: '/privacidad', en: '/en/privacy' },
   { es: '/terminos', en: '/en/terms' },
+  { es: '/ayuda', en: '/en/help' },
 ];
 
 function pageInPair(pathname: string): { pair: Record<Locale, string>; locale: Locale } | null {
