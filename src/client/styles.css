@@ -157,6 +157,9 @@ button:disabled { opacity: .6; cursor: default; }
   background: var(--wash); border: 1px solid var(--border);
 }
 .guide .segmented { margin: 14px 0 2px; }
+/* Which assistant, and for Claude where: side by side, wrapping on a phone (task 4.8). */
+.guide-switches { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 2px; }
+.guide-switches .segmented { margin: 0; }
 /* In a row of Ajustes it matches the height of the buttons beside it (32px). */
 .rows .segmented { padding: 2px; }
 .rows .segmented button { padding: 3px 12px; }
@@ -380,6 +383,7 @@ button.secondary { gap: 8px; }
 .chips .chip-more a:hover { color: var(--ink); }
 .say { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--grid); }
 .say p { margin: 0; color: var(--ink-2); }
+.say .say-tip { margin-top: 4px; font-size: 13px; }
 .say q { color: var(--ink); font-weight: 600; }
 /* Quote marks follow the interface language, not the English phrase inside them. */
 :root:lang(es) .say q { quotes: '«' '»'; }

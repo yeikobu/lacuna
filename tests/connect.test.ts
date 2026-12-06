@@ -3,7 +3,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { projectInstructions } from '../src/client/lib/projectInstructions';
-import { claudeConnection, handleApi } from '../src/worker/api';
+import { connectedAssistants, handleApi } from '../src/worker/api';
 import { asUserId } from '../src/worker/deck';
 import { sessionCookie } from '../src/worker/session';
 import { testDatabase } from './helpers';
@@ -23,27 +23,53 @@ afterAll(async () => {
   await dispose?.();
 });
 
-type Grants = Parameters<typeof claudeConnection>[0];
-const grants = (createdAt: number[]): Grants => ({
+type Grants = Parameters<typeof connectedAssistants>[0];
+type Grant = { clientId: string; createdAt: number };
+/** Clients as the OAuth provider keeps them: metadata URLs, or registered clients with a name. */
+const REGISTERED: Record<string, string> = { reg1: 'E2E Claude', reg2: 'Le Chat', reg3: '' };
+const grants = (list: Grant[]): Grants => ({
   listUserGrants: async (userId: string) => ({
-    items: createdAt.map((t, i) => ({ id: `g${i}`, clientId: 'claude', userId, scope: [], metadata: {}, createdAt: t })),
+    items: list.map((g, i) => ({ id: `g${i}`, userId, scope: [], metadata: {}, ...g })),
   }),
+  lookupClient: async (clientId: string) =>
+    clientId in REGISTERED ? ({ clientId, clientName: REGISTERED[clientId] } as Awaited<ReturnType<NonNullable<Grants>['lookupClient']>>) : null,
 });
 
-describe('claudeConnection', () => {
-  it('is connected since the oldest grant, in milliseconds', async () => {
-    expect(await claudeConnection(grants([1_765_000_000, 1_764_000_000]), CARMEN)).toEqual({
-      connected: true,
-      since: 1_764_000_000_000,
-    });
+describe('connectedAssistants', () => {
+  it('names each assistant once, since its oldest grant, in milliseconds, oldest first', async () => {
+    const list = [
+      { clientId: 'https://chatgpt.com/oauth/client.json', createdAt: 1_766_000_000 },
+      { clientId: 'https://claude.ai/oauth/mcp-oauth-client-metadata', createdAt: 1_765_000_000 },
+      { clientId: 'https://claude.ai/oauth/mcp-oauth-client-metadata', createdAt: 1_764_000_000 },
+      { clientId: 'https://chatgpt.com/oauth/codex/client.json', createdAt: 1_767_000_000 },
+    ];
+    expect(await connectedAssistants(grants(list), CARMEN)).toEqual([
+      { name: 'Claude', since: 1_764_000_000_000 },
+      { name: 'ChatGPT', since: 1_766_000_000_000 },
+      { name: 'Codex', since: 1_767_000_000_000 },
+    ]);
   });
 
-  it('is not connected without grants, without the provider, or when listing fails', async () => {
-    const none = { connected: false, since: null };
-    expect(await claudeConnection(grants([]), CARMEN)).toEqual(none);
-    expect(await claudeConnection(undefined, CARMEN)).toEqual(none);
+  it('uses the name a registered client gave, and something sensible when there is none', async () => {
+    const list = [
+      { clientId: 'reg1', createdAt: 1 },
+      { clientId: 'reg2', createdAt: 2 },
+      { clientId: 'reg3', createdAt: 3 },
+      { clientId: 'https://agent.example.org/client.json', createdAt: 4 },
+    ];
+    expect((await connectedAssistants(grants(list), CARMEN)).map((a) => a.name)).toEqual([
+      'Claude',
+      'Le Chat',
+      'MCP',
+      'agent.example.org',
+    ]);
+  });
+
+  it('is empty without grants, without the provider, or when listing fails', async () => {
+    expect(await connectedAssistants(grants([]), CARMEN)).toEqual([]);
+    expect(await connectedAssistants(undefined, CARMEN)).toEqual([]);
     const broken = { listUserGrants: async () => { throw new Error('KV down'); } } as unknown as Grants;
-    expect(await claudeConnection(broken, CARMEN)).toEqual(none);
+    expect(await connectedAssistants(broken, CARMEN)).toEqual([]);
   });
 
   it('asks only for the signed-in user', async () => {
@@ -56,7 +82,7 @@ describe('claudeConnection', () => {
       LOGIN_LIMITER: { limit: async () => ({ success: true }) } as RateLimit,
       OAUTH_PROVIDER: spy,
     });
-    expect(await res!.json()).toMatchObject({ claude: { connected: false, since: null } });
+    expect(await res!.json()).toMatchObject({ assistants: [] });
     expect(asked).toEqual(['carmen']);
   });
 });

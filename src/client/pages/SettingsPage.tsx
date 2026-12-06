@@ -57,10 +57,16 @@ export function SettingsPage({ me, onSaved, onUnauthorized, onLogout, words, onD
         <div className="row">
           <div>
             <h2>{t.settings.claude}</h2>
-            <p className="sub">{me.claude.connected ? t.settings.connected : t.settings.notConnected}</p>
+            <p className="sub">
+              {me.assistants.length
+                ? t.settings.connected(
+                    new Intl.ListFormat(t.locale, { type: 'conjunction' }).format(me.assistants.map((a) => a.name)),
+                  )
+                : t.settings.notConnected}
+            </p>
           </div>
           <Link to="conectar" className="button-secondary">
-            {me.claude.connected ? t.settings.seeGuide : t.settings.connect}
+            {me.assistants.length ? t.settings.seeGuide : t.settings.connect}
           </Link>
         </div>
         {me.admin && (

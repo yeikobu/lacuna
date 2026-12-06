@@ -64,6 +64,8 @@ interface TokenProps {
 
 /** The one public origin; www.lacuna-app.com redirects here. */
 const CANONICAL_HOST = 'lacuna-app.com';
+/** Where plain http is served as it is (wrangler and Vite dev). */
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 
 const mcpApi = {
@@ -183,8 +185,12 @@ const PURGE_CURSOR_KEY = 'maintenance:purge-cursor';
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
-    if (url.hostname === `www.${CANONICAL_HOST}`) {
-      url.hostname = CANONICAL_HOST;
+    // Plain http (crawlers, old links) goes to https first: the OAuth provider only accepts an https origin
+    // and throws on any other, which answered every http:// request with a 500. http stays on localhost.
+    const insecure = url.protocol === 'http:' && !LOOPBACK_HOSTS.has(url.hostname);
+    if (insecure || url.hostname === `www.${CANONICAL_HOST}`) {
+      url.protocol = 'https:';
+      if (url.hostname === `www.${CANONICAL_HOST}`) url.hostname = CANONICAL_HOST;
       return Response.redirect(url.toString(), 301); // keeps path and query
     }
     // Server errors are counted for the alert email (src/worker/alerts.ts), after the response is sent.

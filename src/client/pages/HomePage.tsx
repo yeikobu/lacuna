@@ -8,6 +8,7 @@ import { PageHead } from '../components/PageHead';
 import { useT } from '../i18n';
 import { Link } from '../lib/router';
 import { PRACTICE_PHRASE, type Derived } from '../lib/stats';
+import { assistantUrl } from '../../shared/assistants';
 
 const CHIPS = 8;
 
@@ -42,9 +43,15 @@ export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp 
   }, [counts.total, counts.due_now, onUnauthorized]);
 
   const firstName = me.name?.split(' ')[0];
-  const notConnected = !me.claude.connected && counts.total === 0;
+  const notConnected = me.assistants.length === 0 && counts.total === 0;
   // Connected but nothing saved: most likely the permission was never approved (it can't be by voice).
-  const savesBlocked = me.claude.connected && counts.total === 0;
+  const savesBlocked = me.assistants.length > 0 && counts.total === 0;
+  // The assistant to name, when there is just one; and a button to open each one Lacuna knows (task 4.8).
+  const onlyAssistant = me.assistants.length === 1 ? me.assistants[0]!.name : null;
+  const openable = me.assistants.flatMap((a) => {
+    const url = assistantUrl(a.name);
+    return url ? [{ name: a.name, url }] : [];
+  });
 
   return (
     <>
@@ -66,7 +73,7 @@ export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp 
       {savesBlocked && (
         <section className="card alert" role="status">
           <div>
-            <h2>{t.home.blockedTitle}</h2>
+            <h2>{t.home.blockedTitle(onlyAssistant)}</h2>
             <p>{t.home.blockedText}</p>
           </div>
           <button onClick={onPermissionHelp}>{t.home.blockedButton}</button>
@@ -101,13 +108,18 @@ export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp 
             </p>
           )}
           <div className="say">
-            <p>{t.home.say(PRACTICE_PHRASE)}</p>
+            <div>
+              <p>{t.home.say(PRACTICE_PHRASE)}</p>
+              <p className="say-tip">{t.home.voiceTip}</p>
+            </div>
             <div className="say-actions">
               <CopyPhrase />
-              <a className="button-secondary" href="https://claude.ai/new" target="_blank" rel="noreferrer">
-                {t.home.openClaude}
-                <Icon name="external" size={16} />
-              </a>
+              {openable.map((a) => (
+                <a key={a.name} className="button-secondary" href={a.url} target="_blank" rel="noreferrer">
+                  {t.home.open(a.name)}
+                  <Icon name="external" size={16} />
+                </a>
+              ))}
             </div>
           </div>
         </section>

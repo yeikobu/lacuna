@@ -1,7 +1,8 @@
 # Lacuna: guide for agents
 
 Read this before changing anything in this repository. Lacuna is a free, open-source (AGPL-3.0)
-service: Claude saves the English words a learner is missing and practises them later, by voice or in
+service: an AI assistant (Claude, ChatGPT or any other that connects to MCP servers) saves the English words a
+learner is missing and practises them later, by voice or in
 writing. It runs on Cloudflare Workers (D1, KV) with a React dashboard and a static landing page.
 The product speaks Spanish and English to the learner (task 4.7); code, comments and commit messages are in
 English.
@@ -9,7 +10,7 @@ English.
 ## Design language (the rule that matters most)
 
 Every screen is one product. The landing (`/`), the app (`/app/`: login, welcome, the sections, windows),
-the 404 page and the page Claude opens to connect (`/authorize`, HTML in `src/worker/index.ts`) share one
+the 404 page and the page an assistant opens to connect (`/authorize`, HTML in `src/worker/index.ts`) share one
 design language. A change to how something looks is made so that it holds everywhere, never on one page.
 
 - **One source of truth.** `src/client/tokens.css` (colours, light and dark) and `src/client/brand.css`
@@ -50,14 +51,14 @@ design language. A change to how something looks is made so that it holds everyw
   transform and opacity (plus a small blur on entrances), never layout. Everything has a
   `prefers-reduced-motion` version (a short fade or nothing). No scroll-triggered reveals.
 - **App structure.** The app is a shell (`Dashboard.tsx`): a sidebar on wide screens (Inicio, Palabras,
-  Progreso, then Conectar Claude and Ajustes, the account at the bottom) and a tab bar at the bottom on
-  phones (Inicio, Palabras, Progreso, Ajustes; Conectar Claude is reached from Ajustes and from Inicio until
-  Claude is connected). Each section is a page with its own address under `/app/` (`lib/router.tsx`; the
+  Progreso, then Conectar asistente and Ajustes, the account at the bottom) and a tab bar at the bottom on
+  phones (Inicio, Palabras, Progreso, Ajustes; Conectar asistente is reached from Ajustes and from Inicio until
+  an assistant is connected). Each section is a page with its own address under `/app/` (`lib/router.tsx`; the
   Worker serves `app/index.html` for them, see `APP_SECTION`), headed by `<PageHead>`, which takes focus
   after moving between sections. Moving between sections is instant: no page transitions. A new section
   means a route, a sidebar item and, if it is one of the four most used, a tab.
 - **Windows.** Short, focused tasks open as windows over the page (`Modal.tsx`, native `<dialog>`): editing
-  or deleting a word. Whole areas (Ajustes, Conectar Claude) are sections, not windows. Windows come in at
+  or deleting a word. Whole areas (Ajustes, Conectar asistente) are sections, not windows. Windows come in at
   340ms and leave at 180ms, as a sheet from the bottom on phones. Esc, the close button and the backdrop
   close them; focus returns to the opener.
 - **Layout.** Content and dividing lines share the same edges. Cards: 14px radius, one elevation
@@ -65,8 +66,12 @@ design language. A change to how something looks is made so that it holds everyw
   at desktop and at 375px wide, in light and dark.
 - **Copy.** Spanish, addressing the learner as "tú", and British English, both plain and specific. Headings
   name a thing; buttons are a verb and an object ("Crear cuenta gratis", "Create a free account"). No hype
-  words, no invented facts or figures, no captions under pictures. Claude's own UI is named with the labels
+  words, no invented facts or figures, no captions under pictures. An assistant's own UI (Claude's, ChatGPT's) is named with the labels
   the user really sees.
+- **Any assistant, not only Claude.** Lacuna works with any AI assistant that connects to MCP servers. General
+  copy says "tu asistente" / "your assistant"; Claude or ChatGPT are named only where the text is about that
+  assistant (its guide, its screenshots) or as examples ("Claude, ChatGPT…"). Voice mode is recommended for
+  speaking practice, without promising it works in every assistant.
 - **Two languages, every time.** Every visible word exists in Spanish and English; add both in the same
   change. The app's words live in `src/client/i18n/es.tsx` (the source; its type makes `en.tsx` match key
   for key), read with `useT()`; dates and numbers go through the catalogue (`t.fmt`, `t.number`), never a
@@ -78,7 +83,7 @@ design language. A change to how something looks is made so that it holds everyw
   Lacuna stores, a new provider or a new cookie means updating it in the same change. The language is the learner's
   choice (the `lacuna-lang` cookie, set in Ajustes or by the landing's language link) or else the
   browser's first language (`src/shared/locale.ts`); paths stay the same in both.
-- **Images.** Screenshots of Claude or of a user's account are cropped so no email, other chats or other
+- **Images.** Screenshots of an assistant or of a user's account are cropped so no email, other chats or other
   connectors show. Generated or edited media keeps the real product as it is.
 
 ## Working in this repository

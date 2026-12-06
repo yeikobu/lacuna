@@ -1,5 +1,6 @@
 import type { OAuthHelpers } from '@cloudflare/workers-oauth-provider';
 import type { AuthOptions, MeResponse, WordFilter } from '../shared/types';
+import { KNOWN_ASSISTANTS } from '../shared/assistants';
 import { accountExport, deleteAccount } from './account';
 import { Deck, view } from './deck';
 import { allowAttempt, RETRY_AFTER_SECONDS } from './ratelimit';
@@ -18,7 +19,7 @@ interface ApiEnv {
   /** Optional fallback that signs in the owner; unset it to allow Google sign-in only. */
   OWNER_PASSWORD?: string;
   /** Set by the OAuth provider: whether Claude is connected (/api/me), and its access, revoked with the account. */
-  OAUTH_PROVIDER?: Pick<OAuthHelpers, 'listUserGrants' | 'revokeGrant'>;
+  OAUTH_PROVIDER?: Pick<OAuthHelpers, 'listUserGrants' | 'revokeGrant' | 'lookupClient'>;
 }
 
 /** JSON API for the React dashboard. Returns null for paths outside /api. */
@@ -66,7 +67,7 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
       name: user.name,
       settings: settings.settings,
       needsSetup: !settings.saved,
-      claude: await claudeConnection(env.OAUTH_PROVIDER, userId),
+      assistants: await connectedAssistants(env.OAUTH_PROVIDER, userId),
       admin: isAdmin(user),
     } satisfies MeResponse);
   }
@@ -170,21 +171,41 @@ function sameOrigin(request: Request): boolean {
 }
 
 /**
- * Whether this user has connected Claude: an authorization grant from /authorize that is still active.
- * The oldest one says since when. A failure here never breaks /api/me: it reads as not connected.
+ * The AI assistants connected to a user (task 4.8): each OAuth grant names the client that holds it. Claude and
+ * ChatGPT connect with a client metadata URL on their own domain; other assistants register a client with a
+ * name. One entry per assistant, with its oldest connection. A failure here never breaks /api/me: it reads as
+ * none connected.
  */
-export async function claudeConnection(
-  oauth: Pick<OAuthHelpers, 'listUserGrants'> | undefined,
+export async function connectedAssistants(
+  oauth: Pick<OAuthHelpers, 'listUserGrants' | 'lookupClient'> | undefined,
   userId: string,
-): Promise<MeResponse['claude']> {
-  if (!oauth) return { connected: false, since: null };
+): Promise<MeResponse['assistants']> {
+  if (!oauth) return [];
   try {
     const { items } = await oauth.listUserGrants(userId, { limit: 100 });
-    if (items.length === 0) return { connected: false, since: null };
-    const first = Math.min(...items.map((g) => g.createdAt));
-    // Grants carry Unix seconds; keep milliseconds like the rest of the API.
-    return { connected: true, since: first < 1e12 ? first * 1000 : first };
+    const oldest = new Map<string, number>();
+    for (const grant of items) {
+      const name = await assistantName(oauth, grant.clientId);
+      // Grants carry Unix seconds; keep milliseconds like the rest of the API.
+      const since = grant.createdAt < 1e12 ? grant.createdAt * 1000 : grant.createdAt;
+      oldest.set(name, Math.min(oldest.get(name) ?? Infinity, since));
+    }
+    return [...oldest].map(([name, since]) => ({ name, since })).sort((a, b) => a.since - b.since);
   } catch {
-    return { connected: false, since: null };
+    return [];
   }
+}
+
+async function assistantName(oauth: Pick<OAuthHelpers, 'lookupClient'>, clientId: string): Promise<string> {
+  let host = '';
+  let path = '';
+  let name = '';
+  if (/^https:\/\//.test(clientId)) {
+    const url = new URL(clientId);
+    host = url.hostname;
+    path = url.pathname;
+  } else {
+    name = (await oauth.lookupClient(clientId).catch(() => null))?.clientName ?? '';
+  }
+  return KNOWN_ASSISTANTS.find((a) => a.match(host, path, name))?.name ?? (name.trim().slice(0, 40) || host || 'MCP');
 }

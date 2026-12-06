@@ -3,21 +3,23 @@
 [![CI](https://github.com/yeikobu/lacuna/actions/workflows/ci.yml/badge.svg)](https://github.com/yeikobu/lacuna/actions/workflows/ci.yml)
 
 Fill the gaps in your spoken vocabulary. Lacuna gives everyone their own vocabulary deck with FSRS spaced
-repetition, exposed as a remote MCP server so Claude can collect the words you're missing while you talk,
-and bring them back in later voice conversations.
+repetition, exposed as a remote MCP server so your AI assistant (Claude, ChatGPT or any other that connects
+to MCP servers) can collect the words you're missing while you talk, and bring them back in later voice
+conversations.
 
 - **Runtime:** one Cloudflare Worker (free plan is enough).
 - **Data:** Cloudflare D1 (SQLite): `users`, and their `words` and `reviews`.
 - **Scheduling:** [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs), FSRS-7, 90% target retention.
 - **MCP:** official TypeScript SDK v2, stateless Streamable HTTP at `/mcp`.
 - **Accounts:** sign in with Google (OpenID Connect). Each Google account is a Lacuna user with its own deck.
-- **Auth for Claude:** OAuth 2.1 (`@cloudflare/workers-oauth-provider`) with dynamic client registration, so it
-  can be added as a **custom connector in claude.ai**. Connecting asks you to sign in with Google, and the
+- **Auth for assistants:** OAuth 2.1 (`@cloudflare/workers-oauth-provider`) with dynamic client registration and
+  client metadata documents, so it can be added as a **custom connector** in Claude, ChatGPT or any assistant
+  that supports remote MCP servers. Connecting asks you to sign in with Google, and the
   connection only ever sees your deck.
 
 ## Tools
 
-| Tool | What Claude uses it for |
+| Tool | What the assistant uses it for |
 | --- | --- |
 | `get_practice_words` | At the start of a conversation: words due now + a few new ones |
 | `add_word` | Save a word/expression you were missing (deduplicated) |
@@ -51,16 +53,16 @@ their language (`src/worker/limits.ts`), and nothing is saved.
   Spanish is sent from `/` to `/en/`; the language link on each page remembers the choice in a cookie.
   Someone already signed in who opens either is sent to `/app/`.
 - `/app/` is the React dashboard, after signing in with Google, in sections with their own addresses:
-  Inicio (`/app/`: the words due today and the phrase to start practising with Claude), Palabras
+  Inicio (`/app/`: the words due today and the phrase to start practising with your assistant), Palabras
   (`/app/palabras`: search, edit, pause, delete, CSV), Progreso (`/app/progreso`: activity calendar, stages,
-  reviews per day, upcoming reviews, the words you forget most), Conectar Claude (`/app/conectar`) and
+  reviews per day, upcoming reviews, the words you forget most), Conectar asistente (`/app/conectar`) and
   Ajustes (`/app/ajustes`: the interface language, the CSV, all your data as JSON, and deleting the
   account). The same addresses serve both languages. Day buckets use the browser's timezone.
-- Deleting an account (`DELETE /api/account`) revokes its Claude connections first, then removes its
+- Deleting an account (`DELETE /api/account`) revokes its assistant connections first, then removes its
   reviews, words and user row in one batch; `GET /api/account.json` is the full data download.
 - `/privacidad` and `/terminos` (`/en/privacy`, `/en/terms`): the privacy policy and terms of use, plain
   HTML like the landing, linked from the landing, the dashboard and `/authorize`.
-- `/authorize`, the page Claude opens to connect, and the CSV export follow the same language.
+- `/authorize`, the page an assistant opens to connect, and the CSV export follow the same language.
 - Any other unknown path gets `404.html`, or `en/404.html` in English.
 
 The demo video on the landing (`public/demo/`) is a [HyperFrames](https://hyperframes.heygen.com) project in
@@ -182,7 +184,16 @@ To load an export into a database, empty or new:
 pnpm wrangler d1 execute vocab --remote --file backups/lacuna-<date>.sql
 ```
 
-## Connect it to Claude
+## Connect it to an assistant
+
+Any assistant that connects to remote MCP servers with OAuth works; the dashboard's guide (`/app/conectar`)
+shows the steps for Claude and ChatGPT with screenshots, and generic ones for the rest. In the dashboard, the
+assistants connected to an account are named from their OAuth client (`src/shared/assistants.ts`).
+
+**ChatGPT** (tested with Plus): on chatgpt.com or in the desktop app, **Settings → Plugins → Add → Add custom
+MCP server**, with `https://lacuna-app.com/mcp` and OAuth. Once added, it works in the phone app too.
+
+### Claude
 
 1. In claude.ai (web or desktop): **Settings → Connectors → Add custom connector** (in newer apps: **Plugins → Add → Custom connector**).
 2. URL: `https://lacuna-app.com/mcp` (or your own domain followed by `/mcp`). Leave the OAuth fields empty.

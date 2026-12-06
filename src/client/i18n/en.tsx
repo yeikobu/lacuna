@@ -53,7 +53,7 @@ export const en: Messages = {
     inicio: 'Home',
     palabras: 'Words',
     progreso: 'Progress',
-    conectar: 'Connect Claude',
+    conectar: 'Connect assistant',
     ajustes: 'Settings',
     uso: 'Usage',
   },
@@ -62,7 +62,7 @@ export const en: Messages = {
     loadFailed: "Couldn't load your data. Try again.",
     retry: 'Try again',
     welcomeTitle: 'Welcome to Lacuna',
-    welcomeSub: 'Three questions so Claude adapts to you. You can change them any time in Settings.',
+    welcomeSub: 'Three questions so your AI assistant adapts to you. You can change them any time in Settings.',
     start: 'Get started',
   },
 
@@ -84,7 +84,7 @@ export const en: Messages = {
     sections: 'Sections',
     practiceToday: "Today's practice",
     due: (n) => `${p(n, 'word', 'words')} to review`,
-    practiceHint: 'Open Claude and ask it to practise.',
+    practiceHint: 'Open your assistant and ask it to practise, by voice if you can.',
     footer: (source: ReactNode, author: ReactNode): ReactNode => (
       <>
         Lacuna is free software (AGPL-3.0) · {source} · Made with care by {author}
@@ -131,12 +131,13 @@ export const en: Messages = {
 
   home: {
     hello: (name) => `Hi, ${name}.`,
-    startTitle: 'Connect Lacuna to Claude',
-    startText: "It's the first step and you only do it once. After that, when you talk to Claude, it saves the words you're missing here.",
+    startTitle: 'Connect Lacuna to your AI assistant',
+    startText:
+      "It's the first step and you only do it once, in Claude, ChatGPT or another assistant that works with MCP. After that, when you talk to it, it saves the words you're missing here.",
     startButton: 'See how to connect it',
-    blockedTitle: "Claude is connected but hasn't saved any words yet",
+    blockedTitle: (name) => `${name ?? 'Your assistant'} is connected but hasn't saved any words yet`,
     blockedText:
-      "If you asked it to and nothing shows up, it's most likely the permissions: in voice mode you approve them by tapping the prompt on the screen, or you set Lacuna to “Always allow”.",
+      "If you asked it to and nothing shows up, it's most likely the permissions: in voice mode you approve them by tapping the prompt on the screen, or you approve Lacuna for good (in Claude, “Always allow”).",
     blockedButton: 'See how to give permission',
     dueTitle: (n) => `${p(n, 'word', 'words')} to review today`,
     nothingDue: 'Nothing to review right now',
@@ -147,10 +148,11 @@ export const en: Messages = {
     newWaiting: (n) => ` You have ${p(n, 'new word', 'new words')} to start.`,
     say: (phrase) => (
       <>
-        Open Claude and say <q>{phrase}</q>
+        Open your assistant and say <q>{phrase}</q>
       </>
     ),
-    openClaude: 'Open Claude',
+    open: (name) => `Open ${name}`,
+    voiceTip: 'Best in voice mode: that way you practise speaking.',
     summary: 'Summary',
     saved: 'Saved',
     reviewsToday: 'Reviews today',
@@ -161,7 +163,7 @@ export const en: Messages = {
   },
 
   words: {
-    sub: 'What Claude has saved while you talked. Open one to edit, pause or delete it.',
+    sub: 'What your assistant has saved while you talked. Open one to edit, pause or delete it.',
     csv: 'Download CSV',
     search: 'Search',
     searchPlaceholder: 'Search in English or your language',
@@ -226,7 +228,7 @@ export const en: Messages = {
     standing: 'Where your words stand',
     stages: { new: 'New', learning: 'Learning', review: 'Learned' },
     paused: 'Paused',
-    noWords: "No words yet. They'll appear here when Claude saves them during your conversations.",
+    noWords: "No words yet. They'll appear here when your assistant saves them during your conversations.",
     perDay: 'Reviews per day',
     last30: 'Last 30 days',
     right: 'Right',
@@ -248,7 +250,7 @@ export const en: Messages = {
     streak: (n) => `Streak: ${p(n, 'day', 'days')}`,
     noStreak: 'No streak right now',
     activeDays: (n) => `You've reviewed on ${p(n, 'day', 'days')} in the past year.`,
-    empty: "Here you'll see the days you review with Claude.",
+    empty: "Here you'll see the days you review with your assistant.",
     label: (n) => `Activity calendar: ${p(n, 'day', 'days')} with reviews in the past year.`,
     weekdays: ['M', '', 'W', '', 'F', '', 'S'],
     reviewUnit: ['review', 'reviews'],
@@ -257,16 +259,16 @@ export const en: Messages = {
   },
 
   settings: {
-    claudeTitle: 'How Claude talks to you',
-    claudeSub: 'Claude reads these settings every time it starts a conversation with Lacuna.',
+    claudeTitle: 'How your assistant talks to you',
+    claudeSub: 'Your assistant reads these settings every time it starts a conversation with Lacuna.',
     saved: 'Changes saved.',
-    claude: 'Claude',
-    connected: 'Connected. The guide is still here in case you add it to another account.',
-    notConnected: 'Not connected yet.',
+    claude: 'AI assistant',
+    connected: (names) => `Connected: ${names}. The guide is still here in case you connect another.`,
+    notConnected: 'No assistant connected yet.',
     seeGuide: 'See the guide',
-    connect: 'Connect Claude',
+    connect: 'Connect assistant',
     language: "Lacuna's language",
-    languageSub: "For the menus and text. It doesn't change the language Claude explains things in.",
+    languageSub: "For the menus and text. It doesn't change the language your assistant explains things in.",
     appearance: 'Appearance',
     appearanceSub: 'By default it follows your system. What you choose is remembered in this browser.',
     yourWords: 'Your words',
@@ -279,7 +281,7 @@ export const en: Messages = {
     allDataSub: 'Your account, your settings, your words and their reviews, in a JSON file.',
     downloadData: 'Download my data',
     deleteTitle: 'Delete account',
-    deleteSub: "Your account and all your words are deleted, and Claude loses access. This can't be undone.",
+    deleteSub: "Your account and all your words are deleted, and your assistant loses access. This can't be undone.",
     deleteButton: 'Delete account',
   },
 
@@ -288,7 +290,7 @@ export const en: Messages = {
     text: (words) => (
       <>
         Your account, your settings{words > 0 ? ` and your ${p(words, 'word', 'words')} with their reviews` : ''} will be
-        deleted, and Claude will lose access. This can't be undone.
+        deleted, and your assistant will lose access. This can't be undone.
       </>
     ),
     gentler: (download) => (
@@ -301,7 +303,7 @@ export const en: Messages = {
     deleting: 'Deleting…',
     failed: "Couldn't delete the account. Try again.",
     doneTitle: 'Your account has been deleted',
-    doneText: "Your words, your reviews and Claude's access are gone from Lacuna. You can also remove Lacuna from Claude's connectors.",
+    doneText: "Your words, your reviews and your assistant's access are gone from Lacuna. You can also remove Lacuna from its connectors.",
     home: 'Go to the home page',
   },
 
@@ -312,31 +314,31 @@ export const en: Messages = {
       advanced: { title: 'Advanced', hint: 'C1–C2 · I speak fluently and want to polish nuance and expressions.' },
     },
     native: 'Your native language',
-    nativeHint: 'Claude will give you translations and explanations in this language.',
+    nativeHint: 'Your assistant will give you translations and explanations in this language.',
     level: 'Your English level',
     newPerDay: (n) => (
       <>
         New words a day: <strong>{n}</strong>
       </>
     ),
-    newPerDayHint: "Claude notes down every word you're missing; this only limits how many it starts practising with you each day.",
+    newPerDayHint: "Your assistant notes down every word you're missing; this only limits how many it starts practising with you each day.",
     newPerDayValue: (n) => `${p(n, 'new word', 'new words')} a day`,
     failed: "Couldn't save the settings. Try again.",
   },
 
   connect: {
-    sub: 'Add Lacuna to Claude as a connector so it can save and review your words.',
-    connectedSince: (date) =>
-      date
-        ? `Claude has been connected since ${date}. This guide stays here in case you connect it on another account.`
-        : 'Claude is connected. This guide stays here in case you connect it on another account.',
-    once: 'You only do it once, on your computer or your phone, and then Lacuna is on both.',
+    sub: 'Add Lacuna to your AI assistant as a connector so it can save and review your words. It works with Claude, ChatGPT and any assistant that connects through MCP.',
+    connectedItem: (name, date) => `${name} (since ${date})`,
+    connectedList: (list) => `Connected: ${list}. This guide stays here in case you connect another assistant or account.`,
+    once: 'You only do it once; after that Lacuna is in that assistant on all your devices.',
+    which: 'Which assistant you use',
+    other: 'Other',
     where: "Where you'll connect it",
     desktop: 'On a computer',
     mobile: 'On a phone',
     copyTitle: "Copy Lacuna's address",
     address: 'Connector address',
-    addTitle: 'Add it to Claude as a connector',
+    addTitle: (name) => `Add it to ${name} as a connector`,
     desktopAdd: (settings) => (
       <>
         On <a href={settings}>claude.ai</a> or in the desktop app, open <strong>Plugins</strong> (in older versions,{' '}
@@ -422,14 +424,65 @@ export const en: Messages = {
     practiseTitle: 'Practise',
     practise: (
       <>
-        Open a new conversation, by voice or in writing, and say for example <em>“Let's practise my English”</em>.
-        Claude will start with the words that are due for review.
+        Open a new conversation, best in <strong>voice mode</strong> to practise speaking, and say for example{' '}
+        <em>“Let's practise my English”</em>. Your assistant will start with the words that are due for review.
       </>
     ),
-    projectSummary: 'Optional: instructions for a Claude Project',
+    projectSummary: 'Optional: instructions for a Project',
     projectText:
-      'If you create a Project in Claude (for example, “English speaking”) and paste this into its instructions, every conversation in that Project will start the same way. They already include your language and your level.',
+      'Claude and ChatGPT let you create Projects with their own instructions. If you create one (for example, “English speaking”) and paste this into its instructions, every conversation in that Project will start the same way. They already include your language and your level.',
     projectLabel: 'Project instructions',
     note: 'You need a Claude account that lets you add custom connectors. On the free plan you can only have one, and on business accounts (Team or Enterprise) only the owner can add them.',
+
+    chatgptAdd: (
+      <>
+        On <a href="https://chatgpt.com">chatgpt.com</a> or in the ChatGPT desktop app, open settings and go to{' '}
+        <strong>Plugins</strong>. Click <strong>Add</strong> and choose <strong>Add custom MCP server</strong>. You can't add
+        it on the phone, but afterwards Lacuna works there too.
+      </>
+    ),
+    chatgptAddAlt: 'The Add menu in ChatGPT\'s Plugins, with the "Add custom MCP server" option.',
+    chatgptForm: (
+      <>
+        Type <strong>Lacuna</strong> in <strong>Name</strong>, paste the address into <strong>Server URL</strong> and leave{' '}
+        <strong>OAuth</strong> in <strong>Authentication</strong>. Tick that you understand the warning and click{' '}
+        <strong>Create as a plugin</strong>.
+      </>
+    ),
+    chatgptFormAlt:
+      'ChatGPT\'s "Add custom MCP server" form, with the name, the address https://lacuna-app.com/mcp, OAuth and the "Create as a plugin" button.',
+    chatgptSignIn: (email) => (
+      <>
+        Click <strong>Continue to Lacuna</strong>. A Lacuna page opens: click <strong>Continue with Google</strong>, sign in
+        with the same account{email ? ` (${email})` : ''} and click <strong>Connect</strong>. When you return, Lacuna is in
+        your plugins, turned on.
+      </>
+    ),
+    chatgptContinueAlt: 'ChatGPT\'s dialog with the "Continue to Lacuna MCP" button.',
+    chatgptNote: 'Tested with ChatGPT Plus. Custom MCP servers are added on chatgpt.com or in the desktop app; on business accounts an administrator may have to allow them.',
+
+    otherAdd: (
+      <>
+        In your assistant's settings, look for the option to add a <strong>connector</strong> or a{' '}
+        <strong>custom MCP server</strong> (sometimes "remote MCP server"). Paste the address and, if it asks about
+        authentication, choose <strong>OAuth</strong>.
+      </>
+    ),
+    otherSignIn: (email) => (
+      <>
+        A Lacuna page opens: click <strong>Continue with Google</strong>, sign in with the same account
+        {email ? ` (${email})` : ''} and click <strong>Connect</strong>.
+      </>
+    ),
+    otherNote: 'Your assistant must support remote MCP servers with OAuth. Gemini (on the web, in English for now) and Mistral\'s Le Chat, for example, do.',
+
+    permissionGenericTitle: 'Approve the permission on screen',
+    permissionGeneric: (
+      <>
+        The first few times, your assistant may ask for permission before using Lacuna. In voice mode saying yes isn't
+        enough: you have to tap the prompt on the screen. If your assistant lets you approve it for good, do so for the tools
+        that save and review words, and let it ask before deleting.
+      </>
+    ),
   },
 };

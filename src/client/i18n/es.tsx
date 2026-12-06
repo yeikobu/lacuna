@@ -1,5 +1,5 @@
 // Every word the app shows, in Spanish: the source the English catalogue (en.tsx) must match key for key.
-// Copy rules (AGENTS.md): "tú", plain and specific; buttons are a verb and an object; Claude's own UI is named
+// Copy rules (AGENTS.md): "tú", plain and specific; buttons are a verb and an object; an assistant's own UI is named
 // with the labels the learner really sees.
 
 import type { ReactNode } from 'react';
@@ -55,7 +55,7 @@ export const es = {
     inicio: 'Inicio',
     palabras: 'Palabras',
     progreso: 'Progreso',
-    conectar: 'Conectar Claude',
+    conectar: 'Conectar asistente',
     ajustes: 'Ajustes',
     uso: 'Uso',
   },
@@ -64,7 +64,7 @@ export const es = {
     loadFailed: 'No se pudieron cargar tus datos. Inténtalo de nuevo.',
     retry: 'Reintentar',
     welcomeTitle: 'Te damos la bienvenida a Lacuna',
-    welcomeSub: 'Tres preguntas para que Claude se adapte a ti. Puedes cambiarlas cuando quieras en Ajustes.',
+    welcomeSub: 'Tres preguntas para que tu asistente de IA se adapte a ti. Puedes cambiarlas cuando quieras en Ajustes.',
     start: 'Empezar',
   },
 
@@ -86,7 +86,7 @@ export const es = {
     sections: 'Secciones',
     practiceToday: 'Práctica de hoy',
     due: (n: number) => `${p(n, 'palabra', 'palabras')} para repasar`,
-    practiceHint: 'Abre Claude y pídele practicar.',
+    practiceHint: 'Abre tu asistente y pídele practicar, mejor por voz.',
     footer: (source: ReactNode, author: ReactNode): ReactNode => (
       <>
         Lacuna es software libre (AGPL-3.0) · {source} · Hecho con cariño por {author}
@@ -135,13 +135,14 @@ export const es = {
 
   home: {
     hello: (name: string) => `Hola, ${name}.`,
-    startTitle: 'Conecta Lacuna a Claude',
+    startTitle: 'Conecta Lacuna a tu asistente de IA',
     startText:
-      'Es el primer paso y se hace una sola vez. Después, cuando hables con Claude, guardará aquí las palabras que te falten.',
+      'Es el primer paso y se hace una sola vez, en Claude, ChatGPT u otro asistente compatible con MCP. Después, cuando hables con él, guardará aquí las palabras que te falten.',
     startButton: 'Ver cómo conectarlo',
-    blockedTitle: 'Claude está conectado, pero aún no ha guardado ninguna palabra',
+    blockedTitle: (name: string | null) =>
+      `${name ?? 'Tu asistente'} está conectado, pero aún no ha guardado ninguna palabra`,
     blockedText:
-      'Si se lo pediste y no aparece nada, lo más probable son los permisos: en modo voz hay que aprobarlos tocando el aviso en la pantalla, o dejar Lacuna en «Always allow».',
+      'Si se lo pediste y no aparece nada, lo más probable son los permisos: en modo voz hay que aprobarlos tocando el aviso en la pantalla, o dejar Lacuna aprobado para siempre (en Claude, «Always allow»).',
     blockedButton: 'Ver cómo dar el permiso',
     dueTitle: (n: number) => `${p(n, 'palabra', 'palabras')} para repasar hoy`,
     nothingDue: 'Nada que repasar ahora',
@@ -152,10 +153,11 @@ export const es = {
     newWaiting: (n: number) => ` Tienes ${p(n, 'palabra nueva', 'palabras nuevas')} por estrenar.`,
     say: (phrase: string): ReactNode => (
       <>
-        Abre Claude y dile <q lang="en">{phrase}</q>
+        Abre tu asistente y dile <q lang="en">{phrase}</q>
       </>
     ),
-    openClaude: 'Abrir Claude',
+    open: (name: string) => `Abrir ${name}`,
+    voiceTip: 'Mejor en modo voz: así practicas speaking.',
     summary: 'Resumen',
     saved: 'Guardadas',
     reviewsToday: 'Repasos hoy',
@@ -166,7 +168,7 @@ export const es = {
   },
 
   words: {
-    sub: 'Lo que Claude ha guardado mientras hablabais. Ábrelas para editarlas, pausarlas o borrarlas.',
+    sub: 'Lo que tu asistente ha guardado mientras hablabais. Ábrelas para editarlas, pausarlas o borrarlas.',
     csv: 'Descargar CSV',
     search: 'Buscar',
     searchPlaceholder: 'Buscar en inglés o en tu idioma',
@@ -231,7 +233,7 @@ export const es = {
     standing: 'En qué punto están',
     stages: { new: 'Nuevas', learning: 'Aprendiendo', review: 'Consolidadas' },
     paused: 'Pausadas',
-    noWords: 'Aún no hay palabras. Aparecerán aquí cuando Claude las guarde durante tus conversaciones.',
+    noWords: 'Aún no hay palabras. Aparecerán aquí cuando tu asistente las guarde durante tus conversaciones.',
     perDay: 'Repasos por día',
     last30: 'Últimos 30 días',
     right: 'Acertadas',
@@ -253,7 +255,7 @@ export const es = {
     streak: (n: number) => `Racha: ${p(n, 'día', 'días')}`,
     noStreak: 'Sin racha ahora mismo',
     activeDays: (n: number) => `Has repasado ${p(n, 'día', 'días')} en el último año.`,
-    empty: 'Aquí verás los días en que repasas con Claude.',
+    empty: 'Aquí verás los días en que repasas con tu asistente.',
     label: (n: number) => `Calendario de actividad: ${p(n, 'día', 'días')} con repasos en el último año.`,
     /** Monday first; every other day is labelled. */
     weekdays: ['L', '', 'X', '', 'V', '', 'D'],
@@ -263,16 +265,16 @@ export const es = {
   },
 
   settings: {
-    claudeTitle: 'Cómo te habla Claude',
-    claudeSub: 'Claude lee estos ajustes cada vez que empieza una conversación con Lacuna.',
+    claudeTitle: 'Cómo te habla tu asistente',
+    claudeSub: 'Tu asistente lee estos ajustes cada vez que empieza una conversación con Lacuna.',
     saved: 'Cambios guardados.',
-    claude: 'Claude',
-    connected: 'Conectado. La guía sigue aquí por si lo añades en otra cuenta.',
-    notConnected: 'Aún no está conectado.',
+    claude: 'Asistente de IA',
+    connected: (names: string) => `Conectado: ${names}. La guía sigue aquí por si conectas otro.`,
+    notConnected: 'Aún no hay ningún asistente conectado.',
     seeGuide: 'Ver la guía',
-    connect: 'Conectar Claude',
+    connect: 'Conectar asistente',
     language: 'Idioma de Lacuna',
-    languageSub: 'El de los menús y los textos. No cambia el idioma en que te explica Claude.',
+    languageSub: 'El de los menús y los textos. No cambia el idioma en que te explica tu asistente.',
     appearance: 'Apariencia',
     appearanceSub: 'Por defecto sigue la de tu sistema. Lo que elijas se recuerda en este navegador.',
     yourWords: 'Tus palabras',
@@ -285,7 +287,7 @@ export const es = {
     allDataSub: 'Tu cuenta, tus ajustes, tus palabras y sus repasos, en un archivo JSON.',
     downloadData: 'Descargar mis datos',
     deleteTitle: 'Borrar la cuenta',
-    deleteSub: 'Se borran tu cuenta y todas tus palabras, y Claude deja de tener acceso. No se puede deshacer.',
+    deleteSub: 'Se borran tu cuenta y todas tus palabras, y tu asistente deja de tener acceso. No se puede deshacer.',
     deleteButton: 'Borrar la cuenta',
   },
 
@@ -294,7 +296,7 @@ export const es = {
     text: (words: number): ReactNode => (
       <>
         Se borrarán tu cuenta, tus ajustes{words > 0 ? ` y tus ${p(words, 'palabra', 'palabras')} con sus repasos` : ''}, y
-        Claude dejará de tener acceso. No se puede deshacer.
+        tu asistente dejará de tener acceso. No se puede deshacer.
       </>
     ),
     gentler: (download: string): ReactNode => (
@@ -308,7 +310,7 @@ export const es = {
     failed: 'No se pudo borrar la cuenta. Inténtalo de nuevo.',
     doneTitle: 'Tu cuenta se ha borrado',
     doneText:
-      'Tus palabras, tus repasos y el acceso de Claude ya no están en Lacuna. Si quieres, quita también Lacuna de los conectores de Claude.',
+      'Tus palabras, tus repasos y el acceso de tu asistente ya no están en Lacuna. Si quieres, quita también Lacuna de sus conectores.',
     home: 'Ir a la portada',
   },
 
@@ -319,31 +321,32 @@ export const es = {
       advanced: { title: 'Avanzado', hint: 'C1–C2 · Hablo con soltura y quiero pulir matices y expresiones.' },
     } satisfies Record<Level, { title: string; hint: string }>,
     native: 'Tu idioma nativo',
-    nativeHint: 'Claude te dará traducciones y explicaciones en este idioma.',
+    nativeHint: 'Tu asistente te dará traducciones y explicaciones en este idioma.',
     level: 'Tu nivel de inglés',
     newPerDay: (n: number): ReactNode => (
       <>
         Palabras nuevas al día: <strong>{n}</strong>
       </>
     ),
-    newPerDayHint: 'Claude anota todas las palabras que te falten; esto solo limita cuántas empieza a practicar contigo cada día.',
+    newPerDayHint: 'Tu asistente anota todas las palabras que te falten; esto solo limita cuántas empieza a practicar contigo cada día.',
     newPerDayValue: (n: number) => `${p(n, 'palabra nueva', 'palabras nuevas')} al día`,
     failed: 'No se pudieron guardar los ajustes. Inténtalo de nuevo.',
   },
 
   connect: {
-    sub: 'Añade Lacuna a Claude como conector para que guarde y repase tus palabras.',
-    connectedSince: (date: string | null) =>
-      date
-        ? `Claude está conectado desde el ${date}. Esta guía queda aquí por si lo conectas en otra cuenta.`
-        : 'Claude está conectado. Esta guía queda aquí por si lo conectas en otra cuenta.',
-    once: 'Se hace una sola vez, desde el ordenador o desde el móvil, y después Lacuna está en los dos.',
+    sub: 'Añade Lacuna a tu asistente de IA como conector para que guarde y repase tus palabras. Funciona con Claude, ChatGPT y cualquier asistente que se conecte por MCP.',
+    /** "Claude (desde el 3 de diciembre de 2026)". */
+    connectedItem: (name: string, date: string) => `${name} (desde el ${date})`,
+    connectedList: (list: string) => `Conectado: ${list}. Esta guía queda aquí por si conectas otro asistente u otra cuenta.`,
+    once: 'Se hace una sola vez; después Lacuna está en ese asistente en todos tus dispositivos.',
+    which: 'Qué asistente usas',
+    other: 'Otro',
     where: 'Dónde vas a conectarlo',
     desktop: 'En el ordenador',
     mobile: 'En el móvil',
     copyTitle: 'Copia la dirección de Lacuna',
     address: 'Dirección del conector',
-    addTitle: 'Añádela en Claude como conector',
+    addTitle: (name: string) => `Añádela en ${name} como conector`,
     desktopAdd: (settings: string): ReactNode => (
       <>
         En <a href={settings}>claude.ai</a> o en la app de escritorio, abre <strong>Plugins</strong> (en versiones
@@ -434,15 +437,69 @@ export const es = {
     practiseTitle: 'Practica',
     practise: (
       <>
-        Abre una conversación nueva, por voz o escrita, y di por ejemplo <em lang="en">«Let's practise my English»</em>.
-        Claude empezará con las palabras que te toca repasar.
+        Abre una conversación nueva, mejor en <strong>modo voz</strong> para practicar speaking, y di por ejemplo{' '}
+        <em lang="en">«Let's practise my English»</em>. Tu asistente empezará con las palabras que te toca repasar.
       </>
     ) as ReactNode,
-    projectSummary: 'Opcional: instrucciones para un Proyecto de Claude',
+    projectSummary: 'Opcional: instrucciones para un Proyecto',
     projectText:
-      'Si creas un Proyecto en Claude (por ejemplo, «English speaking») y pegas esto en sus instrucciones, cada conversación de ese Proyecto empezará igual. Ya llevan tu idioma y tu nivel.',
+      'Claude y ChatGPT permiten crear Proyectos con instrucciones propias. Si creas uno (por ejemplo, «English speaking») y pegas esto en sus instrucciones, cada conversación de ese Proyecto empezará igual. Ya llevan tu idioma y tu nivel.',
     projectLabel: 'Instrucciones del Proyecto',
     note: 'Necesitas una cuenta de Claude que permita añadir conectores personalizados. En el plan gratuito solo se puede tener uno, y en las cuentas de empresa (Team o Enterprise) solo el propietario puede añadirlos.',
+
+    // ChatGPT (task 4.8). Its UI is named in English: the labels of the screenshots.
+    chatgptAdd: (
+      <>
+        En <a href="https://chatgpt.com">chatgpt.com</a> o en la app de escritorio de ChatGPT, abre la configuración y
+        entra en <strong>Plugins</strong>. Pulsa <strong>Add</strong> y elige <strong>Add custom MCP server</strong>. En el
+        móvil no se puede añadir, pero después Lacuna también funciona allí.
+      </>
+    ) as ReactNode,
+    chatgptAddAlt: 'Menú Add de Plugins en ChatGPT, con la opción «Add custom MCP server».',
+    chatgptForm: (
+      <>
+        Escribe <strong>Lacuna</strong> en <strong>Name</strong>, pega la dirección en <strong>Server URL</strong> y deja{' '}
+        <strong>OAuth</strong> en <strong>Authentication</strong>. Marca que entiendes el aviso y pulsa{' '}
+        <strong>Create as a plugin</strong>.
+      </>
+    ) as ReactNode,
+    chatgptFormAlt:
+      'Formulario «Add custom MCP server» de ChatGPT, con el nombre, la dirección https://lacuna-app.com/mcp, OAuth y el botón «Create as a plugin».',
+    chatgptSignIn: (email: string | null): ReactNode => (
+      <>
+        Pulsa <strong>Continue to Lacuna</strong>. Se abre una página de Lacuna: pulsa{' '}
+        <strong>Continuar con Google</strong>, entra con la misma cuenta{email ? ` (${email})` : ''} y pulsa{' '}
+        <strong>Conectar</strong>. Al volver, Lacuna aparece en tus plugins, activado.
+      </>
+    ),
+    chatgptContinueAlt: 'Diálogo de ChatGPT con el botón «Continue to Lacuna MCP».',
+    chatgptNote: 'Lo hemos probado con ChatGPT Plus. Los servidores MCP personalizados se añaden desde chatgpt.com o la app de escritorio; en las cuentas de empresa puede hacer falta que lo active un administrador.',
+
+    // Any other assistant that connects to remote MCP servers.
+    otherAdd: (
+      <>
+        Busca en los ajustes de tu asistente la opción para añadir un <strong>conector</strong> o un{' '}
+        <strong>servidor MCP personalizado</strong> (a veces «remote MCP server»). Pega la dirección y, si te pregunta por la
+        autenticación, elige <strong>OAuth</strong>.
+      </>
+    ) as ReactNode,
+    otherSignIn: (email: string | null): ReactNode => (
+      <>
+        Se abre una página de Lacuna: pulsa <strong>Continuar con Google</strong>, entra con la misma cuenta
+        {email ? ` (${email})` : ''} y pulsa <strong>Conectar</strong>.
+      </>
+    ),
+    otherNote: 'Tu asistente tiene que admitir servidores MCP remotos con OAuth. Gemini (en la web, por ahora en inglés) y Le Chat de Mistral, por ejemplo, lo admiten.',
+
+    // Permissions where Lacuna can't show the exact screen.
+    permissionGenericTitle: 'Aprueba el permiso en la pantalla',
+    permissionGeneric: (
+      <>
+        Las primeras veces, tu asistente puede pedirte permiso antes de usar Lacuna. En modo voz no basta con decir que sí:
+        hay que tocar el aviso en la pantalla. Si tu asistente deja aprobarlo para siempre, hazlo para las herramientas que
+        guardan y repasan palabras, y deja que pregunte antes de borrar.
+      </>
+    ) as ReactNode,
   },
 };
 

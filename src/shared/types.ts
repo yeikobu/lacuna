@@ -64,8 +64,11 @@ export interface MeResponse {
   settings: UserSettings;
   /** True until the user has saved their settings once: the dashboard shows the welcome screen. */
   needsSetup: boolean;
-  /** Whether Claude is connected to this account (an OAuth grant exists), and since when (ms). */
-  claude: { connected: boolean; since: number | null };
+  /**
+   * The AI assistants connected to this account (task 4.8), one per name, oldest first: Claude, ChatGPT, or the
+   * name another assistant registered with. Empty when none is connected. `since` is in milliseconds.
+   */
+  assistants: { name: string; since: number }[];
   /** The administrator (the owner account) also sees the usage panel (task 5.4). */
   admin: boolean;
 }
