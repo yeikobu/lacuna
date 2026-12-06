@@ -81,6 +81,11 @@
           <li>So you can sign in with your Google account and see your dashboard.</li>
           <li>So your assistant can save the words you're missing and ask you them again when it's time.</li>
           <li>To know how much Lacuna is used overall: counts of users, words and reviews per day, without seeing anyone's content.</li>
+          <li>
+            To know how many visits the website gets, with Cloudflare Web Analytics: it counts the pages viewed, which country
+            and which page visitors come from, their browser and device, and how long pages take to load. It uses no cookies
+            and stores nothing in your browser, and I only see totals, never one person's visits.
+          </li>
         </ul>
         <p>
           Nothing else. Lacuna doesn't sell data, doesn't show ads, doesn't use your data to train models and doesn't share it
@@ -90,7 +95,10 @@
 
         <h2 id="providers">Where it is and who else processes it</h2>
         <ul>
-          <li><strong>Cloudflare</strong> hosts Lacuna. Your data is stored in its data centres in the eastern United States.</li>
+          <li>
+            <strong>Cloudflare</strong> hosts Lacuna and counts its visits. Your data is stored in its data centres in the eastern
+            United States.
+          </li>
           <li>
             <strong>Google</strong> only takes part when you sign in: it checks who you are and returns your email, your name and
             your account's identifier to Lacuna.
@@ -112,7 +120,8 @@
           <li><strong>Google sign-in</strong> (<code>lacuna_google</code>): lasts 10 minutes, only while you sign in.</li>
           <li><strong>Language</strong> (<code>lacuna-lang</code>): remembers the language you choose for a year.</li>
         </ul>
-        <p>Light or dark mode is kept in your browser, not in a cookie. There are no advertising or analytics cookies.</p>
+        <p>Light or dark mode is kept in your browser, not in a cookie. There are no advertising or analytics cookies: the visit count
+          uses none.</p>
 
         <h2 id="retention">How long it is kept</h2>
         <ul>
