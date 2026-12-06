@@ -420,7 +420,7 @@ export const en: Messages = {
     permissionMobileAlt:
       "The tools of Lacuna's connector in the Claude app: Always for all of them except “Delete a saved word” and “Edit a saved word”, which are on Ask.",
     permissionAlt:
-      "The Permissions tab of Lacuna's connector, with the tools grouped into Read-only tools, Write/delete tools and Other tools, each with its permission.",
+      "The Permissions tab of Lacuna's connector, with the tools grouped into Read-only tools and Write/delete tools, all on Needs approval.",
     practiseTitle: 'Practise',
     practise: (
       <>

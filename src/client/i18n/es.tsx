@@ -433,7 +433,7 @@ export const es = {
     permissionMobileAlt:
       'Herramientas del conector de Lacuna en la app de Claude: Siempre en todas menos «Delete a saved word» y «Edit a saved word», que están en Preguntar.',
     permissionAlt:
-      'Pestaña Permissions del conector de Lacuna, con las herramientas agrupadas en Read-only tools, Write/delete tools y Other tools, cada una con su permiso.',
+      'Pestaña Permissions del conector de Lacuna, con las herramientas agrupadas en Read-only tools y Write/delete tools, todas en Needs approval.',
     practiseTitle: 'Practica',
     practise: (
       <>

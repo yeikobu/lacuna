@@ -146,7 +146,7 @@ export function ConnectGuide({ me, focusPermission }: Props) {
               {device === 'desktop' ? (
                 <>
                   <p>{g.permission(SETTINGS)}</p>
-                  <Shot src="/guide/4-permissions.png" width={594} height={607} alt={g.permissionAlt} />
+                  <Shot src="/guide/4-permissions.png" width={640} height={430} alt={g.permissionAlt} />
                 </>
               ) : (
                 <>
