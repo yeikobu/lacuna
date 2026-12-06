@@ -402,6 +402,10 @@ step('delete_word removes it; missing ids reported as errors');
   assert.match(englishHtml, /href="\/en\/help"/);
   step('help: how to connect and use Lacuna, in Spanish and English, linked from the landing');
 
+  // Task 4.3: the public repository, linked from both landings' footers.
+  assert.match(await (await page('/', { 'Accept-Language': 'es' })).text(), /href="https:\/\/github\.com\/yeikobu\/lacuna"/);
+  assert.match(englishHtml, /href="https:\/\/github\.com\/yeikobu\/lacuna"/);
+
   // Task 6.3: a quiet donations link on both landings.
   assert.match(await (await page('/', { 'Accept-Language': 'es' })).text(), /href="https:\/\/ko-fi\.com\/yeikobu"/);
   assert.match(englishHtml, /href="https:\/\/ko-fi\.com\/yeikobu"/);
