@@ -1,8 +1,8 @@
 # Security
 
-Lacuna keeps people's accounts and the words they save, and gives Claude access to them. If you find a way
-to get at someone else's data, to act as another user, or to get around the sign-in or Claude's access,
-please tell me privately first.
+Lacuna keeps people's accounts and the words they save, and gives the learner's AI assistant access to them. If
+you find a way to get at someone else's data, to act as another user, or to get around the sign-in or an
+assistant's access, please tell me privately first.
 
 ## How to report
 
@@ -17,10 +17,10 @@ want.
 
 ## Scope
 
-In scope: the service at `lacuna-app.com` (the dashboard, its API, the `/mcp` endpoint Claude connects to, the
-sign-in and the page Claude opens to connect) and the code in this repository.
+In scope: the service at `lacuna-app.com` (the dashboard, its API, the `/mcp` endpoint assistants connect to, the
+sign-in and the page an assistant opens to connect) and the code in this repository.
 
-Out of scope: Claude and other Anthropic services, Google sign-in itself, the Cloudflare platform, denial of
+Out of scope: the assistants themselves (Claude, ChatGPT and others) and their providers' services, Google sign-in itself, the Cloudflare platform, denial of
 service or traffic floods, social engineering, and reports from automated scanners with no demonstrated
 impact.
 

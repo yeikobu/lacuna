@@ -1,8 +1,8 @@
 # Contributing to Lacuna
 
-Thanks for wanting to help. Lacuna is a free, open-source service: Claude saves the English words a learner is
-missing and practises them later, by voice or in writing. It is run by one person, so small, focused changes
-with a clear reason are the easiest to take in.
+Thanks for wanting to help. Lacuna is a free, open-source service: an AI assistant (Claude, ChatGPT or any other
+that connects to MCP servers) saves the English words a learner is missing and practises them later, by voice or
+in writing. It is run by one person, so small, focused changes with a clear reason are the easiest to take in.
 
 You can write issues and pull requests in **Spanish or English**. Code, comments and commit messages are in
 English; the product speaks Spanish and English to the learner.
@@ -17,7 +17,7 @@ English; the product speaks Spanish and English to the learner.
 Read [AGENTS.md](AGENTS.md) before changing anything. It holds the rules this codebase follows; the most
 important ones:
 
-- **One design language** for the landing, the app and the page Claude opens to connect. A visual change is
+- **One design language** for the landing, the app and the page an assistant opens to connect. A visual change is
   made so it holds everywhere, from the shared tokens in `src/client/tokens.css` and `src/client/brand.css`.
 - **Two languages, every time.** Every visible word exists in Spanish and English and is added in the same
   change (`src/client/i18n/es.tsx` is the source, `en.tsx` must match it).
@@ -84,7 +84,7 @@ and in Spanish and English (Settings → "Lacuna's language").
 - Say why in the description, and how you checked it. The template asks for both.
 - Commit messages in English: a short first line in the imperative ("Add …", "Fix …"), then the why.
 - Don't commit secrets (`.dev.vars`, `.staging.vars`), database backups or anyone's personal data. Screenshots
-  of Claude or of an account must not show an email, other chats or other connectors.
+  of an assistant or of an account must not show an email, other chats or other connectors.
 - New behaviour comes with a test: `tests/` (Vitest, against a real in-memory D1) or `scripts/e2e.mjs`.
 
 Deploys to staging and production are done by the maintainer.

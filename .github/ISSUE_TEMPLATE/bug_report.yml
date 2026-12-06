@@ -31,8 +31,8 @@ body:
       label: Where / Dónde
       options:
         - The dashboard (lacuna-app.com/app)
-        - In a conversation with Claude (the connector)
-        - Connecting Claude (the page Claude opens)
+        - In a conversation with your assistant (the connector)
+        - Connecting your assistant (the page it opens)
         - The landing, privacy policy or terms
         - Other
     validations:
@@ -40,8 +40,8 @@ body:
   - type: input
     id: device
     attributes:
-      label: Device, browser or Claude app / Dispositivo, navegador o app de Claude
-      placeholder: e.g. iPhone, Claude app in voice mode / Chrome on Windows
+      label: Device, browser and assistant / Dispositivo, navegador y asistente
+      placeholder: e.g. iPhone, Claude app in voice mode / ChatGPT in Chrome on Windows
   - type: textarea
     id: more
     attributes:
