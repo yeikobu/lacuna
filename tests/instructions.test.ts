@@ -94,4 +94,15 @@ describe('instructions', () => {
     for (const name of ['add_word', 'review_word']) expect(hints[name]?.destructiveHint).toBe(false);
     for (const name of ['update_word', 'delete_word']) expect(hints[name]?.destructiveHint).toBe(true);
   });
+
+  // The directory asks that tool descriptions hold no instructions about other tools; that guidance lives in
+  // the server instructions instead.
+  it('tool descriptions never send the model to another tool', async () => {
+    const { tools, instructions } = await connect(settings());
+    const names = tools.map((t) => t.name);
+    for (const tool of tools) {
+      for (const other of names) if (other !== tool.name) expect(tool.description, tool.name).not.toContain(other);
+    }
+    expect(instructions).toContain('If add_word answers already_saved');
+  });
 });

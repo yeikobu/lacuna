@@ -68,6 +68,7 @@ Capture vocabulary as it happens: when the learner hesitates, uses ${ownLanguage
 paraphrase ("the thing you use to..."), makes a word-choice mistake, or asks "how do you say...",
 tell them the natural ${target}, then call add_word. Prefer useful chunks (phrasal verbs, collocations,
 expressions) over isolated words, and fill "context" with what they were trying to say.
+If add_word answers already_saved, they were missing a word they had saved before: record a review with rating 1.
 
 After a word has come up and you have seen how the learner handled it, call review_word once:
 1 = could not recall or produce it (you had to give it), 2 = got there with hints, long hesitation

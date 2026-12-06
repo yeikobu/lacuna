@@ -79,7 +79,7 @@ export function createServer(deck: Deck, settings: UserSettings, options: Server
     {
       title: 'Save a word or expression',
       description:
-        'Save vocabulary the learner was missing. If it is already saved, nothing changes and the existing entry is returned with already_saved: true (then record a review with rating 1 if they struggled with it again).',
+        'Save vocabulary the learner was missing. If it is already saved, nothing changes and the existing entry is returned with already_saved: true.',
       inputSchema: z.object({
         term: z.string().trim().min(1).max(120).describe('The English word or expression, e.g. "run out of".'),
         ...wordFields,
