@@ -1,7 +1,7 @@
 {
   "name": "Lacuna",
   "short_name": "Lacuna",
-  "description": "Vocabulario de inglés para practicar hablando con Claude.",
+  "description": "Aprende inglés hablando con tu asistente de IA.",
   "lang": "es",
   "start_url": "/app/",
   "display": "standalone",

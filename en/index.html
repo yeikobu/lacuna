@@ -7,10 +7,10 @@
     <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)" />
     <!-- The English landing (task 4.7). Same structure as /index.html: change both together. -->
-    <title>Lacuna · English vocabulary to practise speaking with your AI assistant</title>
+    <title>Lacuna · Learn English by speaking with your AI assistant</title>
     <meta
       name="description"
-      content="When you don't know how to say something in English, your AI assistant (Claude, ChatGPT…) gives you the word and saves it in Lacuna. In your next conversations it asks you again. Free and ad-free."
+      content="Lessons with everyday situations to practise speaking with Claude, ChatGPT or another AI assistant. The words you're missing are saved and come back in your next conversations. Free and ad-free."
     />
     <link rel="canonical" href="https://lacuna-app.com/en/" />
     <link rel="alternate" hreflang="es" href="https://lacuna-app.com/" />
@@ -25,11 +25,11 @@
     <meta property="og:locale:alternate" content="es_ES" />
     <meta property="og:site_name" content="Lacuna" />
     <meta property="og:url" content="https://lacuna-app.com/en/" />
-    <meta property="og:title" content="Lacuna · English vocabulary to practise speaking with your AI assistant" />
+    <meta property="og:title" content="Lacuna · Learn English by speaking with your AI assistant" />
     <meta property="og:image" content="https://lacuna-app.com/demo/lacuna-demo-poster.jpg" />
     <meta
       property="og:description"
-      content="Your AI assistant saves the words you're missing as you speak and asks you them again when it's time."
+      content="Practise everyday situations with your AI assistant. The words you're missing are saved and come back when it's time."
     />
     <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/landing/landing.css" />
@@ -52,18 +52,19 @@
     <main id="main">
       <section class="hero">
         <div class="hero-text">
-          <h1>English vocabulary to practise <span class="accent">speaking with AI</span></h1>
+          <h1>Learn English by <span class="accent">speaking with your AI assistant</span></h1>
           <p class="lead">
-            When you don't know how to say something, your AI assistant gives you the word and saves it in Lacuna. In your next
-            conversations it asks you again, just before you forget it.
+            Choose a situation, such as ordering in a café or complaining at a hotel, and practise it with Claude, ChatGPT or
+            another assistant. The words you're missing are saved in Lacuna and come back in your next conversations.
           </p>
           <div class="actions">
             <a class="button" href="/auth/google/start?return=/app/">Create a free account</a>
-            <a class="button secondary" href="#steps">See the steps</a>
+            <!-- The Spanish page opens a lesson here. Lessons are written in Spanish, so this one goes to where that is said. -->
+            <a class="button secondary" href="#lessons">See the lessons</a>
           </div>
           <p class="fine">
-            Free and ad-free. You sign in with your Google account. Works with Claude, ChatGPT and other assistants that
-            support MCP.
+            Free and ad-free. Lessons open without an account; to save your words, you sign in with Google and connect Lacuna
+            to Claude, ChatGPT or another assistant that supports MCP.
           </p>
         </div>
 
@@ -87,26 +88,74 @@
         </div>
       </section>
 
-      <section id="steps" class="section">
-        <h2>Three steps to get started</h2>
-        <ol class="steps">
-          <li>
-            <h3>Create your account</h3>
-            <p>Sign in with Google and choose your native language, your English level and how many new words you want a day.</p>
-          </li>
-          <li>
-            <h3>Connect Lacuna to your assistant</h3>
-            <p>Once, in Claude, ChatGPT or another assistant that supports MCP: add Lacuna as a connector and accept the permissions.</p>
-          </li>
-          <li>
-            <h3>Practise speaking</h3>
-            <p>Open a conversation, best in voice mode to practise speaking, and ask it to practise English with you.</p>
-          </li>
-        </ol>
+      <!-- Titles and goals as in the app (src/client/i18n); which lessons are ready, in src/shared/lessons.ts. -->
+      <section id="lessons" class="section">
+        <h2>Lessons for everyday situations</h2>
+        <div class="lessons">
+          <div class="lesson-points">
+            <div>
+              <h3>You prepare before you speak</h3>
+              <p>The expressions that will help you, the mistakes Spanish speakers usually make and a few exercises to warm up.</p>
+            </div>
+            <div>
+              <h3>Your assistant plays the other part</h3>
+              <p>It serves you in the café or at the hotel reception, and you have a mission with four goals. At the end, it tells you which ones you met and what to correct.</p>
+            </div>
+            <div>
+              <h3>You do them again with a surprise</h3>
+              <p>Something in the scene changes and you don't know what, so learning the dialogue by heart isn't enough.</p>
+            </div>
+          </div>
+          <div>
+            <ul class="lesson-list">
+              <li>
+                <a href="/app/lecciones/presentarte">
+                  <span class="lesson-level">A1</span>
+                  <span class="lesson-name">Introducing yourself</span>
+                  <span class="lesson-goal">Say who you are, where you're from and what you do.</span>
+                  <span class="chevron" aria-hidden="true"></span>
+                </a>
+              </li>
+              <li>
+                <a href="/app/lecciones/pedir-en-una-cafeteria">
+                  <span class="lesson-level">A1</span>
+                  <span class="lesson-name">Ordering in a café</span>
+                  <span class="lesson-goal">Order food and drink, ask the price and pay.</span>
+                  <span class="chevron" aria-hidden="true"></span>
+                </a>
+              </li>
+              <li>
+                <a href="/app/lecciones/entender-numeros-precios-y-horas">
+                  <span class="lesson-level">A1</span>
+                  <span class="lesson-name">Understanding numbers, prices and times</span>
+                  <span class="lesson-goal">Book an appointment by phone without mixing up a single number.</span>
+                  <span class="chevron" aria-hidden="true"></span>
+                </a>
+              </li>
+              <li>
+                <a href="/app/lecciones/preguntar-como-llegar">
+                  <span class="lesson-level">A1</span>
+                  <span class="lesson-name">Asking the way</span>
+                  <span class="lesson-goal">Ask where a place is and follow the directions.</span>
+                  <span class="chevron" aria-hidden="true"></span>
+                </a>
+              </li>
+              <li>
+                <a href="/app/lecciones/quejarte-en-un-hotel">
+                  <span class="lesson-level">B1</span>
+                  <span class="lesson-name">Complaining at a hotel</span>
+                  <span class="lesson-goal">Explain a problem, ask for a solution and don't settle for the first answer.</span>
+                  <span class="chevron" aria-hidden="true"></span>
+                </a>
+              </li>
+            </ul>
+            <p class="lesson-note">The lessons are written in Spanish, for Spanish speakers. Level A1 is complete, with 12 lessons, and there is one for B1. The rest, up to B2, are being prepared.</p>
+          </div>
+        </div>
       </section>
 
       <section class="section">
-        <h2>What Lacuna does in every conversation</h2>
+        <h2>What you can't say is saved and comes back</h2>
 
         <div class="row">
           <div class="row-text">
@@ -153,9 +202,27 @@
           </div>
           <div>
             <h3>Shows your progress</h3>
-            <p>A dashboard with your words, what's due for review, how often you get them right and your streak of days.</p>
+            <p>A dashboard with your lessons and your words, what's due for review, how often you get them right and your streak of days.</p>
           </div>
         </div>
+      </section>
+
+      <section id="steps" class="section">
+        <h2>Three steps to get started</h2>
+        <ol class="steps">
+          <li>
+            <h3>Create your account</h3>
+            <p>Sign in with Google and choose your native language, your English level and how many new words you want a day.</p>
+          </li>
+          <li>
+            <h3>Connect Lacuna to your assistant</h3>
+            <p>Once, in Claude, ChatGPT or another assistant that supports MCP: add Lacuna as a connector and accept the permissions.</p>
+          </li>
+          <li>
+            <h3>Practise speaking</h3>
+            <p>Choose a lesson and open it in your assistant, or start a conversation and ask to practise English. Voice mode is best, to practise speaking.</p>
+          </li>
+        </ol>
       </section>
 
       <section class="section faq">
@@ -165,6 +232,13 @@
           <p>
             A Google account to sign in to Lacuna, and an AI assistant that lets you add custom MCP connectors, such as
             Claude or ChatGPT.
+          </p>
+        </details>
+        <details>
+          <summary>Can I try a lesson without an account?</summary>
+          <p>
+            Yes. Open it and practise it with the assistant you already use. Without Lacuna connected, nothing is saved:
+            neither the result of the lesson nor the words you're missing.
           </p>
         </details>
         <details>
@@ -201,16 +275,17 @@
         <details>
           <summary>What data does Lacuna keep?</summary>
           <p>
-            Your Google email and name, your settings and the words your assistant notes down with you, with their reviews. It
-            doesn't sell data or show ads. Your conversations stay in your assistant: Lacuna only receives the words. From
-            Settings you can download all of it or delete your account with everything in it.
+            Your Google email and name, your settings, the words your assistant notes down with you, with their reviews, and
+            how your lessons are going. It doesn't sell data or show ads. Your conversations stay in your assistant: Lacuna
+            only receives the words and the result of each lesson. From Settings you can download all of it or delete your account with everything in it.
           </p>
         </details>
         <details>
           <summary>Is it only for English?</summary>
           <p>
-            For now, yes: Lacuna is for practising English. Your native language can be Spanish, Portuguese, French,
-            Italian, German or 13 other languages.
+            For now, yes: Lacuna is for practising English. Words are translated into your native language, which can be
+            Spanish, Portuguese, French, Italian, German or 13 other languages. The lessons, for the moment, are only
+            written in Spanish.
           </p>
         </details>
         <details>
@@ -220,7 +295,7 @@
       </section>
 
       <section class="closing">
-        <h2>Start saving the words you're missing</h2>
+        <h2>Start practising English with your assistant</h2>
         <a class="button" href="/auth/google/start?return=/app/">Create a free account</a>
       </section>
     </main>
