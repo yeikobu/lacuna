@@ -3,12 +3,14 @@ import type { MeResponse, StatsResponse, WordView } from '../../shared/types';
 import { api, UnauthorizedError } from '../api';
 import { ActivityCard } from '../components/Activity';
 import { CopyPhrase } from '../components/CopyPhrase';
-import { Icon } from '../components/Icon';
 import { PageHead } from '../components/PageHead';
+import { PracticeWords } from '../components/PracticeWords';
 import { useT } from '../i18n';
 import { Link } from '../lib/router';
 import { PRACTICE_PHRASE, type Derived } from '../lib/stats';
-import { assistantUrl } from '../../shared/assistants';
+import { nextLesson } from '../../shared/lessons';
+import { useLessons } from '../lib/lessons';
+import { NextLesson } from './LessonsPage';
 
 const CHIPS = 8;
 
@@ -20,7 +22,10 @@ interface Props {
   onPermissionHelp: () => void;
 }
 
-/** Inicio: what to practise today first, the figures small underneath, the latest words last. */
+/**
+ * Inicio: what to do now, one press away (the words due, or else the lesson to go on with), the figures small
+ * underneath, the latest words last. Only one of its buttons is the primary one.
+ */
 export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp }: Props) {
   const t = useT();
   const { counts } = stats;
@@ -46,12 +51,10 @@ export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp 
   const notConnected = me.assistants.length === 0 && counts.total === 0;
   // Connected but nothing saved: most likely the permission was never approved (it can't be by voice).
   const savesBlocked = me.assistants.length > 0 && counts.total === 0;
-  // The assistant to name, when there is just one; and a button to open each one Lacuna knows (task 4.8).
+  // The assistant to name, when there is just one.
   const onlyAssistant = me.assistants.length === 1 ? me.assistants[0]!.name : null;
-  const openable = me.assistants.flatMap((a) => {
-    const url = assistantUrl(a.name);
-    return url ? [{ name: a.name, url }] : [];
-  });
+  const { progress } = useLessons(true, onUnauthorized);
+  const lesson = progress && nextLesson(Object.values(progress), me.settings.level);
 
   return (
     <>
@@ -108,22 +111,15 @@ export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp 
             </p>
           )}
           <div className="say">
-            <div>
-              <p>{t.home.say(PRACTICE_PHRASE)}</p>
-              <p className="say-tip">{t.home.voiceTip}</p>
-            </div>
-            <div className="say-actions">
-              <CopyPhrase />
-              {openable.map((a) => (
-                <a key={a.name} className="button-secondary" href={a.url} target="_blank" rel="noreferrer">
-                  {t.home.open(a.name)}
-                  <Icon name="external" size={16} />
-                </a>
-              ))}
-            </div>
+            <PracticeWords me={me} className={counts.due_now > 0 ? undefined : 'secondary'} />
+            <p>
+              {t.home.say(PRACTICE_PHRASE)} <CopyPhrase className="link" />
+            </p>
           </div>
         </section>
       )}
+
+      {lesson && <NextLesson id={lesson} progress={progress} secondary={counts.due_now > 0 || notConnected || savesBlocked} />}
 
       <section className="figures" aria-label={t.home.summary}>
         <Figure label={t.home.saved} value={t.number(counts.total)} />

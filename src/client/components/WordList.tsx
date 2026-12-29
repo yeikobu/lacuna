@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { WordFilter, WordView, WordsResponse } from '../../shared/types';
+import type { StatsResponse, WordFilter, WordView, WordsResponse } from '../../shared/types';
 import { api, UnauthorizedError } from '../api';
 import { useT } from '../i18n';
 import { Modal } from './Modal';
@@ -9,6 +9,8 @@ import { WordEditor } from './WordEditor';
 const FILTERS: WordFilter[] = ['', 'due', 'new', 'learning', 'review', 'suspended'];
 
 interface Props {
+  /** How many words each filter has. */
+  counts: StatsResponse['counts'];
   onUnauthorized: () => void;
   /** A word was edited, paused or deleted: the totals and charts above need a reload. */
   onChanged: () => void;
@@ -20,8 +22,19 @@ function filterFromAddress(): WordFilter {
   return FILTERS.some((f) => f === value) ? (value as WordFilter) : '';
 }
 
-/** Palabras: search, filter, edit, pause, delete and export the saved words. */
-export function WordList({ onUnauthorized, onChanged }: Props) {
+const COUNT_OF: Record<WordFilter, keyof StatsResponse['counts']> = {
+  '': 'total',
+  due: 'due_now',
+  new: 'new',
+  learning: 'learning',
+  review: 'review',
+  suspended: 'suspended',
+};
+
+const isDue = (word: WordView, now: number) => word.status !== 'new' && word.status !== 'suspended' && word.dueAt <= now;
+
+/** Palabras: search, filter, edit, pause and delete the saved words; those due today come first. */
+export function WordList({ counts, onUnauthorized, onChanged }: Props) {
   const t = useT();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<WordFilter>(filterFromAddress);
@@ -70,47 +83,60 @@ export function WordList({ onUnauthorized, onChanged }: Props) {
     };
   }, [q, filter, onUnauthorized]);
 
+  // Looking at everything, what is due today goes first; a search or a filter is already an order of its own.
+  const due = data && !q && !filter ? data.words.filter((w) => isDue(w, data.now)) : [];
+  const groups: { title?: string; due?: boolean; words: WordView[] }[] = due.length
+    ? [
+        { title: t.home.dueList, due: true, words: due },
+        { title: t.words.others, words: data!.words.filter((w) => !due.includes(w)) },
+      ].filter((group) => group.words.length > 0)
+    : [{ words: data?.words ?? [] }];
+
   return (
     <>
-      <PageHead title={t.routes.palabras} sub={t.words.sub}>
-        <a className="button-secondary" href={api.csvUrl()} download>
-          {t.words.csv}
-        </a>
-      </PageHead>
-    <section className="card">
-      <div className="filters">
-        <input
-          type="search"
-          placeholder={t.words.searchPlaceholder}
-          aria-label={t.words.search}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <select aria-label={t.words.statusFilter} value={filter} onChange={(e) => setFilter(e.target.value as WordFilter)}>
-          {FILTERS.map((value) => (
-            <option key={value} value={value}>
-              {t.words.filters[value]}
-            </option>
-          ))}
-        </select>
+      <PageHead title={t.routes.palabras} />
+      <input
+        className="word-search"
+        type="search"
+        placeholder={t.words.searchPlaceholder}
+        aria-label={t.words.search}
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
+      <div className="word-filters" role="group" aria-label={t.words.statusFilter}>
+        {FILTERS.filter((value) => value === '' || value === filter || counts[COUNT_OF[value]] > 0).map((value) => (
+          <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>
+            {t.words.filters[value]} <span>{t.number(counts[COUNT_OF[value]])}</span>
+          </button>
+        ))}
       </div>
       {failed && <p className="notice">{t.words.loadFailed}</p>}
       {data &&
         (data.words.length ? (
           <>
-            <ul className="words">
-              {data.words.map((w) => (
-                <WordItem
-                  key={w.id}
-                  word={w}
-                  now={data.now}
-                  error={rowError?.id === w.id ? rowError.text : ''}
-                  onEdit={() => open('edit', w)}
-                  onTogglePause={() => void togglePause(w)}
-                  onDelete={() => open('delete', w)}
-                />
-              ))}
-            </ul>
+            {groups.map(({ title, due, words }) => (
+              <section key={title ?? 'all'} aria-label={title}>
+                {title && (
+                  <h2 className="word-group">
+                    {due && <span className="piece" aria-hidden="true" />}
+                    {title}
+                  </h2>
+                )}
+                <ul className="card words">
+                  {words.map((w) => (
+                    <WordItem
+                      key={w.id}
+                      word={w}
+                      now={data.now}
+                      error={rowError?.id === w.id ? rowError.text : ''}
+                      onEdit={() => open('edit', w)}
+                      onTogglePause={() => void togglePause(w)}
+                      onDelete={() => open('delete', w)}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ))}
             {data.truncated && <p className="sub">{t.words.truncated}</p>}
           </>
         ) : (
@@ -147,7 +173,6 @@ export function WordList({ onUnauthorized, onChanged }: Props) {
           />
         )}
       </Modal>
-    </section>
     </>
   );
 }
@@ -204,6 +229,7 @@ function WordItem({ word: w, now, error, onEdit, onTogglePause, onDelete }: Item
   const t = useT();
   const next = w.status === 'new' ? t.words.unpractised : w.status === 'suspended' ? '' : t.words.reviewWhen(t.relative(now, w.dueAt));
   const extra = [
+    [t.words.meaning, w.translation ? w.meaning : null],
     [t.words.example, w.example],
     [t.words.context, w.context],
     [t.words.notes, w.notes],
@@ -212,22 +238,15 @@ function WordItem({ word: w, now, error, onEdit, onTogglePause, onDelete }: Item
     <li className="word">
       <details>
         <summary>
-          <div className="word-main">
+          <span className="word-main">
             <span className="term">{w.term}</span>
-            {w.kind && <span className="kind">{t.words.kinds[w.kind] ?? w.kind}</span>}
-            <span className="meaning">{w.translation ? `${w.translation} · ${w.meaning}` : w.meaning}</span>
-          </div>
-          <div className="word-meta">
-            <span className={`pill pill-${w.status}`}>
-              <span className="dot" />
-              {t.words.status[w.status]}
-            </span>
-            {next && <span className="next">{next}</span>}
-            <span className="reps">
-              {t.words.reps(w.reps)}
-              {w.lapses > 0 && ` · ${t.words.lapses(w.lapses)}`}
-            </span>
-          </div>
+            <span className="meaning">{w.translation ?? w.meaning}</span>
+          </span>
+          <span className={`pill pill-${w.status}`}>
+            <span className="dot" />
+            {t.words.status[w.status]}
+          </span>
+          <span className="chevron" aria-hidden="true" />
         </summary>
         <div className="word-extra">
           {extra.map(([k, v]) => (
@@ -236,6 +255,16 @@ function WordItem({ word: w, now, error, onEdit, onTogglePause, onDelete }: Item
               {v}
             </p>
           ))}
+          <p className="word-facts">
+            {[
+              w.kind && (t.words.kinds[w.kind] ?? w.kind),
+              next,
+              w.reps > 0 && t.words.reps(w.reps),
+              w.lapses > 0 && t.words.lapses(w.lapses),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
           <div className="word-actions">
             <button type="button" className="secondary" onClick={onEdit}>
               {t.words.edit}

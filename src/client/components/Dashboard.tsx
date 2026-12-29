@@ -5,9 +5,9 @@ import { isLesson } from '../lessons';
 import { Link, navigate, useRoute, type Section } from '../lib/router';
 import { derive } from '../lib/stats';
 import { Brand } from './Brand';
-import { CopyPhrase } from './CopyPhrase';
 import { Icon, type IconName } from './Icon';
 import { LegalLinks } from './LegalLinks';
+import { PracticeWords } from './PracticeWords';
 import { ThemeSwitch } from './ThemeSwitch';
 import { TooltipProvider } from './Tooltip';
 import { ConnectPage } from '../pages/ConnectPage';
@@ -74,7 +74,7 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
       case 'lecciones':
         return <LessonsPage me={me} onUnauthorized={onUnauthorized} />;
       case 'palabras':
-        return <WordList onUnauthorized={onUnauthorized} onChanged={onDataChanged} />;
+        return <WordList counts={stats.counts} onUnauthorized={onUnauthorized} onChanged={onDataChanged} />;
       case 'progreso':
         return <ProgressPage stats={stats} derived={derived} />;
       case 'conectar':
@@ -129,8 +129,7 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
                 <span className="piece" aria-hidden="true" />
                 {t.shell.due(due)}
               </p>
-              <p className="side-practice-hint">{t.shell.practiceHint}</p>
-              <CopyPhrase className="secondary" />
+              <PracticeWords me={me} className="secondary" />
             </section>
           )}
 

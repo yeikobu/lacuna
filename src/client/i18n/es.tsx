@@ -88,7 +88,6 @@ export const es = {
     sections: 'Secciones',
     practiceToday: 'Práctica de hoy',
     due: (n: number) => `${p(n, 'palabra', 'palabras')} para repasar`,
-    practiceHint: 'Abre tu asistente y pídele practicar, mejor por voz.',
     footer: (source: ReactNode, author: ReactNode): ReactNode => (
       <>
         Lacuna es software libre (AGPL-3.0) · {source} · Hecho con cariño por {author}
@@ -141,19 +140,26 @@ export const es = {
     connectText:
       'Puedes practicar sin conectarla, pero entonces nada se guarda en Palabras ni vuelve en los repasos. Se conecta una sola vez.',
     connectButton: 'Ver cómo conectarla',
-    connected: (names: string) => `Lacuna está conectada a ${names}: si practicas ahí, lo que no te salga se guarda en Palabras.`,
-    open: 'Abrir lección',
     all: 'Todas las lecciones',
     expressions: 'Expresiones que te van a servir',
     mistakes: 'Errores típicos si hablas español',
     dialogue: 'Así suena',
     exercises: 'Calienta antes de hablar',
     exercisesHint: 'Dilo en voz alta antes de abrir la respuesta. Hay más de una forma correcta.',
-    openNamed: (title: string) => `Abrir lección: ${title}`,
-    contents: 'Gramática y palabras',
     grammar: 'Gramática',
     words: 'Palabras y expresiones',
-    passedOf: (n: number, total: number) => `${n} de ${total} lecciones aprobadas`,
+    passedOf: (n: number, total: number) => `${n} de ${total}`,
+    passedCount: (n: number) => p(n, 'aprobada', 'aprobadas'),
+    level: 'Nivel',
+    next: { label: 'Sigue por aquí', start: 'Empezar la lección', goOn: 'Seguir la lección', retry: 'Repetir la lección' },
+    result: {
+      passed: 'Lección aprobada',
+      missing: (n: number) => (n === 1 ? 'Te faltó un objetivo para aprobarla' : `Te faltaron ${n} objetivos para aprobarla`),
+      again: 'Repítela para aprobarla.',
+      level: (n: number, total: number, level: LessonLevel) => `Llevas ${n} de ${total} lecciones de ${level}.`,
+      next: (title: string) => `Siguiente: ${title}`,
+      surprise: 'Repetir con sorpresa',
+    },
     status: { todo: 'Sin empezar', studying: 'Estudiando', retry: 'Por repetir', passed: 'Aprobada', soon: 'En preparación' },
     levels: {
       A1: { name: 'Principiante', goal: 'Te presentas, pides lo que necesitas y sales del paso.' },
@@ -315,6 +321,16 @@ export const es = {
     },
     copyFailed: 'No se pudo copiar. Abre «Ver el guion» y cópialo a mano.',
     seeScript: 'Ver el guion',
+    change: 'Cambiar',
+    words: {
+      start: { Claude: 'Practicar con Claude', ChatGPT: 'Practicar con ChatGPT', other: 'Copiar la frase' },
+      copied: {
+        Claude: 'Frase copiada. Si Claude se abre vacío, pégala y envíala.',
+        ChatGPT: 'Frase copiada. Pégala en ChatGPT y envíala.',
+        other: 'Frase copiada. Pégala en tu asistente y envíala.',
+      },
+      copyFailed: (phrase: string) => `No se pudo copiar. Escríbela en tu asistente: ${phrase}`,
+    },
     script: 'Guion de la práctica',
   },
 
@@ -338,11 +354,9 @@ export const es = {
     newWaiting: (n: number) => ` Tienes ${p(n, 'palabra nueva', 'palabras nuevas')} por estrenar.`,
     say: (phrase: string): ReactNode => (
       <>
-        Abre tu asistente y dile <q lang="en">{phrase}</q>
+        O díselo tú, mejor en modo voz: <q lang="en">{phrase}</q>
       </>
     ),
-    open: (name: string) => `Abrir ${name}`,
-    voiceTip: 'Mejor en modo voz: así practicas speaking.',
     summary: 'Resumen',
     saved: 'Guardadas',
     reviewsToday: 'Repasos hoy',
@@ -353,7 +367,6 @@ export const es = {
   },
 
   words: {
-    sub: 'Lo que tu asistente ha guardado mientras hablabais. Ábrelas para editarlas, pausarlas o borrarlas.',
     csv: 'Descargar CSV',
     search: 'Buscar',
     searchPlaceholder: 'Buscar en inglés o en tu idioma',
@@ -386,6 +399,8 @@ export const es = {
     deleting: 'Borrando…',
     deleteWord: 'Borrar palabra',
     unpractised: 'Sin practicar',
+    others: 'Las demás',
+    meaning: 'Significado',
     reviewWhen: (when: string) => `Repaso ${when}`,
     example: 'Ejemplo',
     context: 'Contexto',

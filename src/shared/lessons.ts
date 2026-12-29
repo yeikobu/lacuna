@@ -2,6 +2,8 @@
 // by the app (which shows it) and the Worker (which serves their addresses and keeps how each one is going).
 // Titles and goals are in the catalogues (`lessons.list`); grammar and words in src/client/lessons/roadmap.ts.
 
+import type { Level } from './types';
+
 export const ROADMAP = {
   A1: [
     'introduce', 'repair', 'numbers', 'family', 'routine', 'cafe',
@@ -39,6 +41,28 @@ export const isReady = (id: string): id is ReadyLesson => Object.hasOwn(READY, i
 
 export const levelOf = (id: LessonId): LessonLevel =>
   LESSON_LEVELS.find((level) => (ROADMAP[level] as readonly string[]).includes(id))!;
+
+/** Where someone who has not started any lesson begins, by the level of their settings. */
+const START: Record<Level, LessonLevel> = { beginner: 'A1', intermediate: 'B1', advanced: 'B2' };
+
+/**
+ * The lesson to go on with: the last one left halfway; or else the next one after the last they started; or else,
+ * for someone starting, the first of their level. Null when every written lesson is passed. `progress` comes in
+ * the order the lessons were started; `except` is the one on screen.
+ */
+export function nextLesson(progress: LessonProgress[], level: Level | null, except?: ReadyLesson): ReadyLesson | null {
+  const written = LESSON_LEVELS.flatMap((l) => [...ROADMAP[l]]).filter(isReady);
+  const passed = new Set(progress.filter((l) => l.status === 'passed').map((l) => l.lesson));
+  const open = (id: ReadyLesson) => id !== except && !passed.has(id);
+  const halfway = progress.findLast((l) => open(l.lesson));
+  if (halfway) return halfway.lesson;
+  const last = except ?? progress.at(-1)?.lesson;
+  const from = last
+    ? written.indexOf(last) + 1
+    : written.findIndex((id) => LESSON_LEVELS.indexOf(levelOf(id)) >= LESSON_LEVELS.indexOf(START[level ?? 'beginner']));
+  const at = Math.max(from, 0);
+  return [...written.slice(at), ...written.slice(0, at)].find(open) ?? null;
+}
 
 /** Not started has no record. `retry`: practised, with goals still missing. */
 export type LessonStatus = 'studying' | 'retry' | 'passed';

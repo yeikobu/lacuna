@@ -54,10 +54,10 @@ their language (`src/worker/limits.ts`), and nothing is saved.
   Spanish is sent from `/` to `/en/`; the language link on each page remembers the choice in a cookie.
   Someone already signed in who opens either is sent to `/app/`.
 - `/app/` is the React dashboard, after signing in with Google, in sections with their own addresses:
-  Inicio (`/app/`: the words due today and the phrase to start practising with your assistant), Lecciones
+  Inicio (`/app/`: the words due today, one press from practising them with your assistant, and the lesson to go on with), Lecciones
   (`/app/lecciones`: the roadmap from A1 to B2 and how each lesson is going; a lesson is a situation to prepare and
   then practise with your assistant, at its own address and open without an account), Palabras
-  (`/app/palabras`: search, edit, pause, delete, CSV), Progreso (`/app/progreso`: activity calendar, stages,
+  (`/app/palabras`: those due first, search, filter, edit, pause, delete), Progreso (`/app/progreso`: activity calendar, stages,
   reviews per day, upcoming reviews, the words you forget most), Conectar asistente (`/app/conectar`) and
   Ajustes (`/app/ajustes`: the interface language, the CSV, all your data as JSON, and deleting the
   account). The same addresses serve both languages. Day buckets use the browser's timezone.

@@ -86,7 +86,6 @@ export const en: Messages = {
     sections: 'Sections',
     practiceToday: "Today's practice",
     due: (n) => `${p(n, 'word', 'words')} to review`,
-    practiceHint: 'Open your assistant and ask it to practise, by voice if you can.',
     footer: (source: ReactNode, author: ReactNode): ReactNode => (
       <>
         Lacuna is free software (AGPL-3.0) · {source} · Made with care by {author}
@@ -137,19 +136,26 @@ export const en: Messages = {
     connectText:
       "You can practise without connecting it, but then nothing is saved in Words or comes back in your reviews. You only connect it once.",
     connectButton: 'See how to connect it',
-    connected: (names: string) => `Lacuna is connected to ${names}: practise there and what you couldn't say is saved in Words.`,
-    open: 'Open lesson',
     all: 'All lessons',
     expressions: "Expressions you'll use",
     mistakes: 'Common mistakes for Spanish speakers',
     dialogue: 'How it sounds',
     exercises: 'Warm up before you speak',
     exercisesHint: 'Say it out loud before you open the answer. More than one way is right.',
-    openNamed: (title: string) => `Open lesson: ${title}`,
-    contents: 'Grammar and words',
     grammar: 'Grammar',
     words: 'Words and expressions',
-    passedOf: (n: number, total: number) => `${n} of ${total} lessons passed`,
+    passedOf: (n: number, total: number) => `${n} of ${total}`,
+    passedCount: (n: number) => `${n} passed`,
+    level: 'Level',
+    next: { label: 'Go on here', start: 'Start the lesson', goOn: 'Go on with the lesson', retry: 'Do the lesson again' },
+    result: {
+      passed: 'Lesson passed',
+      missing: (n: number) => (n === 1 ? 'You were one goal short of passing' : `You were ${n} goals short of passing`),
+      again: 'Do it again to pass.',
+      level: (n: number, total: number, level: LessonLevel) => `You've passed ${n} of ${total} ${level} lessons.`,
+      next: (title: string) => `Next: ${title}`,
+      surprise: 'Do it again with a surprise',
+    },
     status: { todo: 'Not started', studying: 'Studying', retry: 'Try again', passed: 'Passed', soon: 'In preparation' },
     levels: {
       A1: { name: 'Beginner', goal: 'You introduce yourself, ask for what you need and get by.' },
@@ -311,6 +317,16 @@ export const en: Messages = {
     },
     copyFailed: "Couldn't copy it. Open “See the script” and copy it by hand.",
     seeScript: 'See the script',
+    change: 'Change',
+    words: {
+      start: { Claude: 'Practise with Claude', ChatGPT: 'Practise with ChatGPT', other: 'Copy the phrase' },
+      copied: {
+        Claude: 'Phrase copied. If Claude opens empty, paste it and send it.',
+        ChatGPT: 'Phrase copied. Paste it into ChatGPT and send it.',
+        other: 'Phrase copied. Paste it into your assistant and send it.',
+      },
+      copyFailed: (phrase: string) => `Couldn't copy it. Type it into your assistant: ${phrase}`,
+    },
     script: 'Practice script',
   },
 
@@ -333,11 +349,9 @@ export const en: Messages = {
     newWaiting: (n) => ` You have ${p(n, 'new word', 'new words')} to start.`,
     say: (phrase) => (
       <>
-        Open your assistant and say <q>{phrase}</q>
+        Or say it yourself, best in voice mode: <q>{phrase}</q>
       </>
     ),
-    open: (name) => `Open ${name}`,
-    voiceTip: 'Best in voice mode: that way you practise speaking.',
     summary: 'Summary',
     saved: 'Saved',
     reviewsToday: 'Reviews today',
@@ -348,7 +362,6 @@ export const en: Messages = {
   },
 
   words: {
-    sub: 'What your assistant has saved while you talked. Open one to edit, pause or delete it.',
     csv: 'Download CSV',
     search: 'Search',
     searchPlaceholder: 'Search in English or your language',
@@ -381,6 +394,8 @@ export const en: Messages = {
     deleting: 'Deleting…',
     deleteWord: 'Delete word',
     unpractised: 'Not practised yet',
+    others: 'The rest',
+    meaning: 'Meaning',
     reviewWhen: (when) => (when === 'now' ? 'Due now' : `Review ${when}`),
     example: 'Example',
     context: 'Context',

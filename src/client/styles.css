@@ -76,23 +76,39 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visib
 .hardest li { padding: 4px 0; }
 .hardest li span:first-child { font-weight: 500; margin-right: 8px; }
 
-.filters { display: flex; gap: 8px; margin: 12px 0 8px; flex-wrap: wrap; }
-.filters input { flex: 1 1 220px; }
-.words { list-style: none; padding: 0; margin: 0; }
-.word { border-top: 1px solid var(--grid); }
-.word summary { list-style: none; display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; cursor: pointer; }
-.word summary::-webkit-details-marker { display: none; }
-.word-main { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-.term { font-weight: 600; font-size: 16px; }
-.kind { font-size: 12px; color: var(--ink-2); }
-.meaning { flex-basis: 100%; color: var(--ink-2); font-size: 14px; }
-.word-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.words { list-style: none; padding: 4px 20px; margin: 0; }
+.word + .word { border-top: 1px solid var(--grid); }
+.word summary { list-style: none; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 0; cursor: pointer; }
+.word summary::-webkit-details-marker, .roadmap summary::-webkit-details-marker { display: none; }
+.word-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.term { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+.meaning { color: var(--ink-2); font-size: 14px; }
+.word .pill { flex: none; font-size: 12px; }
+.word-group { display: flex; align-items: center; gap: 9px; margin: 24px 0 8px; }
+.word-group + .card { margin-top: 0; }
+.word-search { display: block; width: 100%; font-size: 16px; padding: 11px 14px; border-radius: 10px; }
+/* The filters, with how many words each has: they scroll sideways on a phone, to its edges. */
+.word-filters { display: flex; gap: 6px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+.word-filters button {
+  flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 500;
+  background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--border);
+}
+.word-filters button span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.word-filters button[aria-pressed='true'] { background: var(--ink); color: var(--page); box-shadow: none; }
+.word-filters button[aria-pressed='true'] span { color: inherit; }
+@media (hover: hover) and (pointer: fine) { .word-filters button[aria-pressed='false']:hover { background: var(--wash); } }
+@media (max-width: 860px) { .word-filters { margin-inline: -16px; padding: 2px 16px; } }
+/* Says a row opens (down, then up) or leads somewhere (right). */
+.chevron { flex: none; width: 8px; height: 8px; margin: 0 4px; border: solid var(--ink-2); border-width: 0 1.75px 1.75px 0; transform: rotate(-45deg); }
+summary > .chevron { transform: translateY(-2px) rotate(45deg); }
+details[open] > summary > .chevron { transform: translateY(2px) rotate(225deg); }
 .pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--ink); }
 .pill .dot { width: 8px; height: 8px; border-radius: 50%; }
 .pill-new .dot { background: var(--st-new); } .pill-learning .dot { background: var(--st-learning); }
 .pill-review .dot { background: var(--st-review); } .pill-suspended .dot { background: var(--st-suspended); }
 .word-extra { padding: 0 0 14px; font-size: 14px; }
 .word-extra p { margin: 4px 0; }
+.word-extra .word-facts { color: var(--ink-2); font-size: 13px; }
 .word-extra .k { display: inline-block; min-width: 72px; color: var(--ink-2); font-size: 12px; margin-right: 8px; }
 .empty { color: var(--ink-2); margin: 12px 0 4px; }
 .foot { margin-top: 28px; text-align: center; font-size: 12px; color: var(--ink-2); }
@@ -106,7 +122,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visib
 @media (hover: hover) and (pointer: fine) { .foot a:hover, .legal-note a:hover { color: var(--ink); background-size: 100% 1px; } }
 .legal-note { margin: 16px 0 0; font-size: 13px; color: var(--ink-2); text-wrap: pretty; }
 
-@media (max-width: 560px) { .word summary { flex-direction: column; gap: 6px; } .word-meta { align-items: flex-start; flex-direction: row; gap: 10px; } }
 button:disabled { opacity: .6; cursor: default; }
 .google-button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 11px 16px; border-radius: 10px; transition: background-color 150ms ease, transform 150ms var(--ease-out); border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-weight: 600; text-decoration: none; margin-top: 20px; }
 .google-button:hover { background: var(--wash); }
@@ -383,14 +398,27 @@ button.secondary { gap: 8px; }
 .chips .chip-more { border-style: dashed; background: transparent; }
 .chips .chip-more a { color: var(--ink-2); text-decoration: none; }
 .chips .chip-more a:hover { color: var(--ink); }
-.say { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--grid); }
-.say p { margin: 0; color: var(--ink-2); }
-.say .say-tip { margin-top: 4px; font-size: 13px; }
+.say { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--grid); }
+.say > p { margin: 12px 0 0; color: var(--ink-2); font-size: 14px; }
 .say q { color: var(--ink); font-weight: 600; }
+.say .link { margin-left: 6px; padding: 4px 0; font-size: inherit; color: var(--accent); }
+.practice-words p { margin: 10px 0 0; font-size: 14px; color: var(--ink); }
+.practice-words p:empty { display: none; }
+.side-practice .practice-words { margin-top: 8px; }
+.side-practice .practice-words button { width: 100%; font-size: 13px; }
+.side-practice .practice-words p { font-size: 13px; }
+/* The lesson to go on with: Inicio and Lecciones. */
+.next-lesson { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 22px 24px; }
+.next-lesson h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin: 2px 0 4px; }
+.next-lesson p { margin: 0; color: var(--ink-2); }
+.next-lesson .next-kicker { font-size: 13px; font-weight: 500; }
+@media (max-width: 640px) {
+  .next-lesson { flex-direction: column; align-items: stretch; }
+  .next-lesson > a, .today .practice-words button { width: 100%; min-height: 46px; }
+}
 /* Quote marks follow the interface language, not the English phrase inside them. */
 :root:lang(es) .say q { quotes: '«' '»'; }
 :root:lang(en) .say q { quotes: '“' '”'; }
-.say-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .figure { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
 .figure-label { color: var(--ink-2); font-size: 13px; }
@@ -426,7 +454,6 @@ button.secondary { gap: 8px; }
 .rows .row .sub { margin: 0; }
 .saved { margin: 10px 0 0; min-height: 1.5em; color: var(--ink-2); font-size: 14px; }
 @media (max-width: 560px) { .rows .row { flex-direction: column; align-items: flex-start; gap: 10px; } }
-.card > .filters:first-child { margin-top: 0; }
 .activity-day { position: sticky; left: 0; height: 100%; display: flex; align-items: center; background: var(--surface); z-index: 1; }
 /* The corner above the weekdays stays put too, so a month scrolled under it is hidden, not cut. */
 .activity-grid > span:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; }
@@ -537,31 +564,31 @@ button.theme-switch-boxed {
 .lesson-pill .dot { background: var(--state); }
 .lesson-pill.lesson-soon { color: var(--ink-2); font-weight: 400; }
 .lesson-pill.lesson-todo .dot, .lesson-pill.lesson-soon .dot { background: none; box-shadow: inset 0 0 0 1.5px var(--axis); }
-.path { display: flex; gap: 12px; margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
-.path > div { flex-basis: 0; min-width: 0; }
 .path-bar { display: flex; gap: 3px; margin-bottom: 6px; }
 .path-bar span { flex: 1; height: 8px; border-radius: 3px; background: var(--state); }
+.levels { display: flex; margin-top: 16px; }
+.levels button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; line-height: 1.25; }
+.levels-count { font-size: 12px; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .roadmap { padding: 22px 24px 10px; }
 .roadmap h2 { font-size: 18px; margin-bottom: 4px; }
 .roadmap .sub { margin-bottom: 6px; font-size: 14px; }
-.roadmap ol { list-style: none; margin: 0; padding: 0; }
-.roadmap li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 14px; padding: 14px 0; border-top: 1px solid var(--grid); }
-.roadmap li:first-child { border-top: 0; }
+.roadmap ul { list-style: none; margin: 0; padding: 0; }
+.roadmap li + li, .roadmap li li { border-top: 1px solid var(--grid); }
+.roadmap-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; align-items: center; column-gap: 14px; min-height: 60px; padding: 10px 0; color: inherit; text-decoration: none; list-style: none; cursor: pointer; }
+.roadmap-text { display: flex; flex-direction: column; }
+.roadmap-row .chevron { grid-column: 4; }
+.roadmap-title { font-weight: 600; }
+.roadmap-goal { color: var(--ink-2); font-size: 14px; text-wrap: pretty; }
+@media (hover: hover) and (pointer: fine) { a.roadmap-row:hover .roadmap-title { color: var(--accent); } }
 .lesson-mark {
-  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; font-weight: 700;
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; font-weight: 700;
   font-variant-numeric: tabular-nums; color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--state);
 }
 .lesson-mark.lesson-studying, .lesson-mark.lesson-retry { color: var(--ink); box-shadow: inset 0 0 0 2px var(--state); }
 .lesson-mark.lesson-passed { background: var(--state); color: var(--st-review-ink); }
-.roadmap h3 { margin: 3px 0 2px; font-size: 15px; font-weight: 600; }
-.roadmap-text p { margin: 0; color: var(--ink-2); font-size: 14px; }
-.roadmap details { margin-top: 6px; font-size: 13px; color: var(--ink-2); }
-.roadmap summary { width: fit-content; cursor: pointer; }
-.roadmap dl { margin: 8px 0 0; }
-.roadmap dt { font-weight: 600; }
-.roadmap dd { margin: 0 0 8px; color: var(--ink); }
-.roadmap-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-top: 3px; }
-.roadmap-goals { font-size: 12px; color: var(--ink-2); }
+.roadmap dl { margin: 0 0 14px 42px; font-size: 14px; }
+.roadmap dt { font-weight: 600; color: var(--ink-2); }
+.roadmap dd { margin: 0 0 8px; }
 .page-actions { align-items: center; }
 .page-actions .lesson-pill { margin-right: 6px; }
 .lesson .notice { margin-top: 16px; }
@@ -570,7 +597,58 @@ button.theme-switch-boxed {
 .lesson-result button { flex: none; }
 @media (max-width: 640px) {
   .roadmap { padding: 18px 16px 6px; }
-  .roadmap li { grid-template-columns: 28px minmax(0, 1fr); gap: 10px 12px; }
-  .roadmap-side { grid-column: 2; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 0; }
+  .roadmap-row { grid-template-columns: 28px minmax(0, 1fr) auto; }
+  .roadmap-row .lesson-pill { grid-area: 2 / 2; justify-self: start; margin-top: 4px; }
+  .roadmap-row .chevron { grid-area: 1 / 3 / span 2; }
   .lesson-result { flex-direction: column; align-items: flex-start; }
+}
+
+.lesson .lesson-grammar { margin-top: 14px; font-size: 14px; }
+
+/* How the lesson went, first on its page. Just passed, it is the one moment of the app with a flourish: the
+   mark settles and its tick is drawn, once. */
+.result { display: flex; align-items: center; gap: 14px 18px; margin-top: 0; margin-bottom: 16px; padding: 18px 24px; }
+.result-text { flex: 1; min-width: 0; }
+.result h2 { font-size: 18px; margin: 0; }
+.result h2:focus { outline: none; }
+.result p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.result .goals { max-width: 180px; margin: 8px 0 6px; }
+.result-mark { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--st-review); color: var(--st-review-ink); }
+.result-mark svg { width: 58%; }
+.result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.result-new { flex-direction: column; padding: 34px 24px 28px; text-align: center; }
+.result-new h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
+.result-new .goals { margin: 16px auto 8px; }
+.result-new p { font-size: 15px; }
+.result-new .result-mark { width: 72px; height: 72px; }
+.result-new .result-actions { justify-content: center; margin-top: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .result-new .result-mark { animation: result-settle 420ms var(--ease-enter) both; }
+  .result-new .result-mark path { stroke-dasharray: 1; animation: result-draw 320ms var(--ease-out) 220ms both; }
+}
+@keyframes result-settle { from { opacity: 0; transform: scale(0.9); } }
+@keyframes result-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Practising is always in reach: in the heading on wide screens, above the tab bar on phones. */
+.practice-dock { display: none; }
+.practice-said { margin: 0 0 16px; }
+#practice { scroll-margin-top: 16px; }
+@media (max-width: 860px) {
+  .practice-top, .practice-said { display: none; }
+  .practice-dock {
+    display: flex; flex-wrap: wrap; gap: 10px; position: fixed; left: 0; right: 0; bottom: calc(63px + env(safe-area-inset-bottom)); z-index: 4; padding: 10px 16px;
+    background: var(--surface); border-top: 1px solid var(--border);
+  }
+  .practice-dock p { flex-basis: 100%; margin: 0; font-size: 14px; }
+  .practice-dock button { flex: 1; min-height: 46px; }
+  .practice-dock a { min-height: 46px; }
+  .lesson-public .practice-dock { bottom: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .main:has(.practice-dock), .lesson-public:has(.practice-dock) { padding-bottom: calc(164px + env(safe-area-inset-bottom)); }
+  #practice { scroll-margin-top: 68px; }
+}
+@media (max-width: 640px) {
+  .result { padding: 18px 16px; flex-wrap: wrap; }
+  .result-actions { width: 100%; }
+  .result-new .result-actions { flex-direction: column; }
+  .result-new .result-actions > * { min-height: 46px; }
 }

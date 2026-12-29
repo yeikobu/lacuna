@@ -1,7 +1,11 @@
-import type { LessonStatus as Status } from '../../shared/lessons';
+import { isReady, type LessonId, type LessonStatus as Status } from '../../shared/lessons';
 import { useT } from '../i18n';
+import type { LessonsState } from '../lib/lessons';
 
 export type LessonState = Status | 'todo' | 'soon';
+
+export const stateOf = (id: LessonId, progress: LessonsState['progress']): LessonState =>
+  isReady(id) ? (progress?.[id]?.status ?? 'todo') : 'soon';
 
 /** How a lesson is going, in words with a dot of its colour. */
 export function LessonPill({ state }: { state: LessonState }) {

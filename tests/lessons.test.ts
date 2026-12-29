@@ -9,7 +9,7 @@ import { asUserId, Deck, type UserId } from '../src/worker/deck';
 import { sessionCookie } from '../src/worker/session';
 import { LESSONS } from '../src/client/lessons';
 import { withVariation } from '../src/client/lessons/script';
-import { LESSON_LEVELS, READY, READY_LESSONS, ROADMAP, type LessonProgress } from '../src/shared/lessons';
+import { LESSON_LEVELS, nextLesson, READY, READY_LESSONS, ROADMAP, type LessonProgress } from '../src/shared/lessons';
 
 const SECRET = 'lessons-test-session-secret-0123456789';
 const ANA = asUserId('ana');
@@ -43,6 +43,26 @@ describe('the roadmap', () => {
     const ids = LESSON_LEVELS.flatMap((level) => [...ROADMAP[level]] as string[]);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of READY_LESSONS) expect(ids).toContain(id);
+  });
+});
+
+describe('the lesson to go on with', () => {
+  const at = (lesson: LessonProgress['lesson'], status: LessonProgress['status']): LessonProgress => ({ lesson, status, goalsMet: null, attempts: 0 });
+  it('starts at the level of the settings', () => {
+    expect(nextLesson([], 'beginner')).toBe('introduce');
+    expect(nextLesson([], 'intermediate')).toBe('hotel');
+    expect(nextLesson([], null)).toBe('introduce');
+    // Nothing written yet for that level: the roadmap from its start.
+    expect(nextLesson([], 'advanced')).toBe('introduce');
+  });
+  it('goes back to what was left halfway, the latest first', () => {
+    expect(nextLesson([at('introduce', 'retry'), at('cafe', 'studying'), at('repair', 'passed')], 'beginner')).toBe('cafe');
+  });
+  it('follows the last one started, then fills the gaps, then ends', () => {
+    expect(nextLesson([at('introduce', 'passed'), at('cafe', 'passed')], 'beginner')).toBe('groceries');
+    expect(nextLesson([at('hotel', 'passed')], 'intermediate')).toBe('introduce');
+    expect(nextLesson([at('cafe', 'passed')], 'beginner', 'cafe')).toBe('groceries');
+    expect(nextLesson(READY_LESSONS.map((id) => at(id, 'passed')), 'beginner')).toBeNull();
   });
 });
 
