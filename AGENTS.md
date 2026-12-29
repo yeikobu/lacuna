@@ -101,9 +101,11 @@ design language. A change to how something looks is made so that it holds everyw
 
 - **pnpm only, never npm** (`pnpm install`, `pnpm dlx` for one-off tools). Node 24 (`.nvmrc`).
 - Checks before any commit: `pnpm typecheck`, `pnpm test` and, with `pnpm dev` running, `pnpm test:e2e`.
-- Deploy order: staging first (`pnpm run deploy:staging`, then `pnpm build` so local wrangler commands
-  target production again), check it, then production (`pnpm run deploy`) from a clean tree that
-  matches the pushed commit. Migrations: `pnpm db:migrate:staging`, then `pnpm db:backup` and
+- Deploy order: staging first (`pnpm run deploy:staging`), check it, then production (`pnpm run deploy`) from
+  a clean tree that matches the pushed commit. Never a bare `wrangler deploy`: `scripts/deploy.mjs`
+  deploys the new files before the pages that ask for them and keeps the earlier ones, so no one gets a page
+  without its files, and waits until the site has settled.
+  A new page gets `src/client/recover.js` from `vite.config.ts` by being one of its inputs. Migrations: `pnpm db:migrate:staging`, then `pnpm db:backup` and
   `pnpm db:migrate:remote` for production.
 - Commit and push only when the user asks. Never commit secrets (`.dev.vars`, `.staging.vars`) or the
   learner's personal data, and never put the user's email in commits, requests to outside services or

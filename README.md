@@ -86,6 +86,7 @@ in git), and `pnpm dlx hyperframes@0.10.10 render video` renders it.
 | `migrations` | D1 schema: `0001` words and reviews, `0002` users (every word and review belongs to one), `0005` how each user's lessons are going, `0006` each time they practised one |
 | `tests` | Vitest: isolation between users |
 | `scripts/e2e.mjs` | End-to-end check of the OAuth flow and every MCP tool |
+| `scripts/deploy.mjs` | Builds and deploys, to production or staging, without breaking pages already cached |
 
 Every request reaches the Worker first (`run_worker_first` in `wrangler.jsonc`): it redirects
 `www.lacuna-app.com` to `lacuna-app.com`, handles `/mcp`, `/api/*` and the OAuth routes (`/authorize`, `/token`,
@@ -133,7 +134,11 @@ without it).
 pnpm run deploy
 ```
 
-This builds the React app and the Worker with Vite, then deploys both. The official instance is the
+This builds the React app and the Worker with Vite, then deploys both (`scripts/deploy.mjs`) in two steps: first
+the new files with the pages as they were, then, once those files are everywhere, the new pages. The files of
+the last week's deployments go along too, so nobody gets a page without its files. It takes about three minutes.
+Add `--dry-run` to rehearse it without publishing. It reads the site from `SITE` in `wrangler.jsonc`: change it
+along with `routes`. The official instance is the
 `lacuna` Worker on `lacuna-app.com` (`routes` in `wrangler.jsonc`). To run your own, put your domain in
 `routes`, or replace `routes` with `"workers_dev": true` to get a `lacuna.<your-subdomain>.workers.dev` URL.
 

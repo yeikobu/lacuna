@@ -10,8 +10,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "deploy": "vite build && wrangler deploy",
-    "deploy:staging": "CLOUDFLARE_ENV=staging vite build && wrangler deploy",
+    "deploy": "node scripts/deploy.mjs",
+    "deploy:staging": "node scripts/deploy.mjs staging",
     "typecheck": "tsc --noEmit -p tsconfig.worker.json && tsc --noEmit -p tsconfig.client.json",
     "test": "vitest run",
     "db:migrate:local": "wrangler d1 migrations apply vocab --local",
