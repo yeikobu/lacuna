@@ -280,7 +280,7 @@ button.danger-link { color: var(--ink-2); }
 .word-editor textarea { width: 100%; resize: vertical; line-height: 1.5; }
 .word-editor input:not([type]) { width: 100%; }
 .word-editor .field select { max-width: 260px; }
-.modal-small { width: min(440px, calc(100vw - 32px)); }
+@media (min-width: 641px) { .modal-small { width: min(440px, calc(100vw - 32px)); } } /* on phones, a full-width sheet like the rest */
 .confirm p { margin: 0 0 10px; }
 .confirm .settings-actions { margin-top: 18px; }
 
@@ -405,7 +405,7 @@ button.secondary { gap: 8px; }
 .practice-words p { margin: 10px 0 0; font-size: 14px; color: var(--ink); }
 .practice-words p:empty { display: none; }
 .side-practice .practice-words { margin-top: 8px; }
-.side-practice .practice-words button { width: 100%; font-size: 13px; }
+.side-practice .practice-words > button { width: 100%; font-size: 13px; }
 .side-practice .practice-words p { font-size: 13px; }
 /* The lesson to go on with: Inicio and Lecciones. */
 .next-lesson { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 22px 24px; }
@@ -414,7 +414,7 @@ button.secondary { gap: 8px; }
 .next-lesson .next-kicker { font-size: 13px; font-weight: 500; }
 @media (max-width: 640px) {
   .next-lesson { flex-direction: column; align-items: stretch; }
-  .next-lesson > a, .today .practice-words button { width: 100%; min-height: 46px; }
+  .next-lesson > a, .today .practice-words > button { width: 100%; min-height: 46px; }
 }
 /* Quote marks follow the interface language, not the English phrase inside them. */
 :root:lang(es) .say q { quotes: '«' '»'; }
@@ -632,6 +632,11 @@ button.theme-switch-boxed {
 /* Practising is always in reach: in the heading on wide screens, above the tab bar on phones. */
 .practice-dock { display: none; }
 .practice-said { margin: 0 0 16px; }
+/* The window that asks which assistant: a row each, pressed whole. */
+.assistants { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.assistants button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; text-align: left; font-size: 16px; }
+.assistants-text { flex: 1; display: flex; flex-direction: column; }
+.assistants-hint { font-size: 13px; font-weight: 400; color: var(--ink-2); }
 #practice { scroll-margin-top: 16px; }
 @media (max-width: 860px) {
   .practice-top, .practice-said { display: none; }
@@ -640,8 +645,7 @@ button.theme-switch-boxed {
     background: var(--surface); border-top: 1px solid var(--border);
   }
   .practice-dock p { flex-basis: 100%; margin: 0; font-size: 14px; }
-  .practice-dock button { flex: 1; min-height: 46px; }
-  .practice-dock a { min-height: 46px; }
+  .practice-dock > button { flex: 1; min-height: 46px; }
   .lesson-public .practice-dock { bottom: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   .main:has(.practice-dock), .lesson-public:has(.practice-dock) { padding-bottom: calc(164px + env(safe-area-inset-bottom)); }
   #practice { scroll-margin-top: 68px; }

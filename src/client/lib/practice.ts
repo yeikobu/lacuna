@@ -58,8 +58,8 @@ export interface Practice {
   surprise: boolean;
   chooseSurprise: (surprise: boolean) => void;
   script: string;
-  /** Opens the assistant with the script; `surprise` overrides the choice, and becomes it. */
-  start: (surprise?: boolean) => void;
+  /** Opens an assistant with the script. What is given here overrides the choices, and becomes them. */
+  start: (override?: { assistant?: Assistant; surprise?: boolean }) => void;
   /** What happened with the last start, for the learner to read. */
   status: string;
 }
@@ -94,15 +94,17 @@ export function usePractice(me: MeResponse | null, lesson: Lesson, repeating: bo
     },
     script: scriptOf(surprise, turn),
     start: (override) => {
-      const now = override ?? surprise;
-      if (override !== undefined) setPicked(override);
+      const now = override?.surprise ?? surprise;
+      const which = override?.assistant ?? assistant;
+      if (override?.surprise !== undefined) setPicked(override.surprise);
+      setAssistant(which);
       // A surprise already practised gives way to the next one.
       const n = now && used.current ? turn + 1 : turn;
       setTurn(n);
       used.current ||= now;
       onStart();
-      void handOver(assistant, scriptOf(now, n)).then((ok) =>
-        setStatus(ok ? t.practice.copied[assistant] : t.practice.copyFailed),
+      void handOver(which, scriptOf(now, n)).then((ok) =>
+        setStatus(ok ? t.practice.copied[which] : t.practice.copyFailed),
       );
     },
     status,

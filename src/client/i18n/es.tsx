@@ -304,7 +304,9 @@ export const es = {
     how: '¿Cómo la practicas?',
     asTaught: { title: 'Como en la lección', hint: 'La situación que acabas de leer.' },
     surprise: { title: 'Con sorpresa', hint: 'Algo cambia y no sabes qué. Para repetirla.' },
+    open: 'Practica con tu asistente',
     which: '¿Con qué asistente practicas?',
+    otherHint: 'Copia el texto y pégalo donde quieras',
     other: 'Otro',
     connected: 'Lacuna conectada',
     notConnected: 'Lacuna sin conectar',
@@ -321,9 +323,7 @@ export const es = {
     },
     copyFailed: 'No se pudo copiar. Abre «Ver el guion» y cópialo a mano.',
     seeScript: 'Ver el guion',
-    change: 'Cambiar',
     words: {
-      start: { Claude: 'Practicar con Claude', ChatGPT: 'Practicar con ChatGPT', other: 'Copiar la frase' },
       copied: {
         Claude: 'Frase copiada. Si Claude se abre vacío, pégala y envíala.',
         ChatGPT: 'Frase copiada. Pégala en ChatGPT y envíala.',

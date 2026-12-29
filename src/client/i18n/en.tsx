@@ -300,7 +300,9 @@ export const en: Messages = {
     how: 'How will you practise it?',
     asTaught: { title: 'As in the lesson', hint: 'The situation you have just read.' },
     surprise: { title: 'With a surprise', hint: "Something changes and you don't know what. For doing it again." },
+    open: 'Practise with your assistant',
     which: 'Which assistant will you practise with?',
+    otherHint: 'Copy the text and paste it wherever you like',
     other: 'Another one',
     connected: 'Lacuna connected',
     notConnected: 'Lacuna not connected',
@@ -317,9 +319,7 @@ export const en: Messages = {
     },
     copyFailed: "Couldn't copy it. Open “See the script” and copy it by hand.",
     seeScript: 'See the script',
-    change: 'Change',
     words: {
-      start: { Claude: 'Practise with Claude', ChatGPT: 'Practise with ChatGPT', other: 'Copy the phrase' },
       copied: {
         Claude: 'Phrase copied. If Claude opens empty, paste it and send it.',
         ChatGPT: 'Phrase copied. Paste it into ChatGPT and send it.',

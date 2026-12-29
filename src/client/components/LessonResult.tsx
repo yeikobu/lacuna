@@ -1,17 +1,21 @@
 import { useEffect, useRef } from 'react';
 import { levelOf, READY, ROADMAP, type LessonProgress, type ReadyLesson } from '../../shared/lessons';
+import type { MeResponse } from '../../shared/types';
 import { useT } from '../i18n';
 import type { LessonsState } from '../lib/lessons';
+import type { Assistant } from '../lib/practice';
 import { Link } from '../lib/router';
 import { stateOf } from './LessonStatus';
+import { PracticeButton } from './PracticeButton';
 
 interface Props {
+  me: MeResponse | null;
   mine: LessonProgress;
   progress: NonNullable<LessonsState['progress']>;
   next: ReadyLesson | null;
   /** The assistant has just recorded it: the one moment worth a flourish. */
   justPassed: boolean;
-  onRepeat: () => void;
+  onRepeat: (assistant: Assistant) => void;
 }
 
 /** A filled piece per goal met. */
@@ -26,7 +30,7 @@ function Goals({ met, goals }: { met: number; goals: number }) {
 }
 
 /** How the lesson went, first thing on its page, and what comes next. */
-export function LessonResult({ mine, progress, next, justPassed, onRepeat }: Props) {
+export function LessonResult({ me, mine, progress, next, justPassed, onRepeat }: Props) {
   const t = useT();
   const heading = useRef<HTMLHeadingElement>(null);
   const goals = READY[mine.lesson].goals;
@@ -68,9 +72,7 @@ export function LessonResult({ mine, progress, next, justPassed, onRepeat }: Pro
             </Link>
           )}
           {justPassed && (
-            <button type="button" className="secondary" onClick={onRepeat}>
-              {t.lessons.result.surprise}
-            </button>
+            <PracticeButton me={me} className="secondary" label={t.lessons.result.surprise} onPick={onRepeat} />
           )}
         </div>
       )}

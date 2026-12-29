@@ -1,23 +1,21 @@
 import { useState } from 'react';
 import type { MeResponse } from '../../shared/types';
 import { useT } from '../i18n';
-import { handOver, usualAssistant } from '../lib/practice';
+import { handOver, type Assistant } from '../lib/practice';
 import { PRACTICE_PHRASE } from '../lib/stats';
+import { PracticeButton } from './PracticeButton';
 
-/** One press to practise the words due: opens the learner's assistant with the phrase that starts it. */
+/** Practise the words due: opens the assistant the learner picks with the phrase that starts it. */
 export function PracticeWords({ me, className }: { me: MeResponse; className?: string }) {
   const t = useT();
   const [status, setStatus] = useState('');
-  const assistant = usualAssistant(me);
-  const start = () =>
+  const start = (assistant: Assistant) =>
     void handOver(assistant, PRACTICE_PHRASE).then((ok) =>
       setStatus(ok ? t.practice.words.copied[assistant] : t.practice.words.copyFailed(PRACTICE_PHRASE)),
     );
   return (
     <div className="practice-words">
-      <button type="button" className={className} onClick={start}>
-        {t.practice.words.start[assistant]}
-      </button>
+      <PracticeButton me={me} className={className} onPick={start} />
       <p role="status">{status}</p>
     </div>
   );

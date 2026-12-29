@@ -4,12 +4,13 @@ import type { MeResponse } from '../../shared/types';
 import { LessonResult } from '../components/LessonResult';
 import { LessonPill } from '../components/LessonStatus';
 import { PageHead } from '../components/PageHead';
+import { PracticeButton } from '../components/PracticeButton';
 import { PracticePanel } from '../components/PracticePanel';
 import { useT } from '../i18n';
 import { LESSONS } from '../lessons';
 import { SYLLABUS } from '../lessons/roadmap';
 import { useLessons } from '../lib/lessons';
-import { usePractice } from '../lib/practice';
+import { usePractice, type Assistant } from '../lib/practice';
 import { Link } from '../lib/router';
 
 interface Props {
@@ -51,9 +52,9 @@ export function LessonPage({ route, me, onUnauthorized }: Props) {
   }, []);
 
   const showResult = Boolean(mine && (status === 'passed' || (status === 'retry' && mine.goalsMet !== null)));
-  const repeatWithSurprise = () => {
+  const repeatWithSurprise = (assistant: Assistant) => {
     setJustPassed(false);
-    practice.start(true);
+    practice.start({ assistant, surprise: true });
   };
   // The shell names the tab; without a session there is no shell.
   useEffect(() => {
@@ -76,15 +77,14 @@ export function LessonPage({ route, me, onUnauthorized }: Props) {
           </Link>
         )}
         {!justPassed && (
-          <button type="button" className="practice-top" onClick={() => practice.start()}>
-            {t.practice.start[practice.assistant]}
-          </button>
+          <PracticeButton me={me} className="practice-top" onPick={(assistant) => practice.start({ assistant })} />
         )}
       </PageHead>
       {practice.status && !buttonSeen && !justPassed && <p className="notice practice-said">{practice.status}</p>}
 
       {progress && mine && showResult && (
         <LessonResult
+          me={me}
           mine={mine}
           progress={progress}
           next={nextLesson(Object.values(progress), me?.settings.level ?? null, route)}
@@ -206,12 +206,7 @@ export function LessonPage({ route, me, onUnauthorized }: Props) {
       {!buttonSeen && !justPassed && (
         <div className="practice-dock">
           {practice.status && <p>{practice.status}</p>}
-          <button type="button" onClick={() => practice.start()}>
-            {t.practice.start[practice.assistant]}
-          </button>
-          <a href="#practice" className="button-secondary">
-            {t.practice.change}
-          </a>
+          <PracticeButton me={me} onPick={(assistant) => practice.start({ assistant })} />
         </div>
       )}
       <p className="sr-only" role="status">

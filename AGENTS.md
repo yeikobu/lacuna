@@ -51,8 +51,9 @@ design language. A change to how something looks is made so that it holds everyw
   transform and opacity (plus a small blur on entrances), never layout. Everything has a
   `prefers-reduced-motion` version (a short fade or nothing). No scroll-triggered reveals.
 - **What to do now.** Each screen of the app has one primary button, for the thing to do next, and it is in reach
-  without scrolling (on phones, a lesson's stays above the tab bar). What starts practice opens the assistant
-  itself (`lib/practice.ts`), with the text copied in case it opens empty. A row that opens or leads somewhere
+  without scrolling (on phones, a lesson's stays above the tab bar). What starts practice says "tu asistente" /
+  "your assistant" and asks which one on pressing it (`<PracticeButton>`); then it opens that assistant itself,
+  with the text copied in case it opens empty. A row that opens or leads somewhere
   is pressable whole and says so with a chevron; it shows one state, and the rest on opening it.
 - **App structure.** The app is a shell (`Dashboard.tsx`): a sidebar on wide screens (Inicio, Lecciones,
   Palabras, Progreso, then Conectar asistente and Ajustes, the account at the bottom) and a tab bar at the bottom on
