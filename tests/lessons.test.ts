@@ -8,6 +8,7 @@ import { handleApi } from '../src/worker/api';
 import { asUserId, Deck, type UserId } from '../src/worker/deck';
 import { sessionCookie } from '../src/worker/session';
 import { LESSONS } from '../src/client/lessons';
+import { withVariation } from '../src/client/lessons/script';
 import { LESSON_LEVELS, READY, READY_LESSONS, ROADMAP, type LessonProgress } from '../src/shared/lessons';
 
 const SECRET = 'lessons-test-session-secret-0123456789';
@@ -51,8 +52,14 @@ describe('every lesson that can be opened', () => {
     expect(lesson.mission.goals).toHaveLength(READY[id].goals);
     expect(lesson.script).toContain(`lesson "${id}"`);
     for (const [term] of lesson.expressions) expect(lesson.script).toContain(term.split(/…|\(/)[0]!.trim());
-    // Claude's link takes about 14,000 characters of prompt.
-    expect(lesson.script.length).toBeLessThan(8000);
+    // Claude's link takes about 14,000 characters of prompt; a variation goes in before the help and the goals.
+    for (const change of lesson.variations) {
+      const script = withVariation(lesson.script, change);
+      expect(script).toContain(change);
+      expect(script.indexOf(change)).toBeLessThan(script.indexOf('HELPING ME'));
+      expect(script.length).toBeLessThan(8000);
+    }
+    expect(lesson.variations).toHaveLength(3);
   });
 });
 

@@ -106,7 +106,8 @@ design language. A change to how something looks is made so that it holds everyw
   words are in `src/client/lessons/roadmap.ts`, and a lesson is written from them. A lesson is passed only by
   meeting every goal of its mission: the assistant records it (`record_lesson`) or the learner marks it. To
   write one: its content in `src/client/lessons/` (added to `index.ts`) and its id in `READY`. A1 scripts share
-  `beginnerScript`. Try every new script in a real conversation before it ships.
+  `beginnerScript`. A variation changes the
+  scene, never the goals. Try every new script in a real conversation before it ships.
 - Scheduled tasks (`scheduled` in `src/worker/index.ts`, crons in `wrangler.jsonc`): every 10 minutes the
   error check for the alert email (`src/worker/alerts.ts`), once a day the purge of expired OAuth data.
 - The demo video is a HyperFrames project in `video/`; see the README.

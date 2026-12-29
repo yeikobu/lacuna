@@ -122,7 +122,8 @@ button:disabled { opacity: .6; cursor: default; }
 .field select { max-width: 320px; }
 .field input[type=range] { width: 100%; max-width: 420px; accent-color: var(--accent); }
 .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
-@media (max-width: 560px) { .choices { grid-template-columns: 1fr; } }
+.choices.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 560px) { .choices, .choices.two { grid-template-columns: 1fr; } }
 .choice { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); cursor: pointer; }
 .choice input { position: absolute; opacity: 0; pointer-events: none; }
 .choice.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
@@ -536,7 +537,8 @@ button.theme-switch-boxed {
 .lesson-pill .dot { background: var(--state); }
 .lesson-pill.lesson-soon { color: var(--ink-2); font-weight: 400; }
 .lesson-pill.lesson-todo .dot, .lesson-pill.lesson-soon .dot { background: none; box-shadow: inset 0 0 0 1.5px var(--axis); }
-.path { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.path { display: flex; gap: 12px; margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.path > div { flex-basis: 0; min-width: 0; }
 .path-bar { display: flex; gap: 3px; margin-bottom: 6px; }
 .path-bar span { flex: 1; height: 8px; border-radius: 3px; background: var(--state); }
 .roadmap { padding: 22px 24px 10px; }
@@ -562,6 +564,7 @@ button.theme-switch-boxed {
 .roadmap-goals { font-size: 12px; color: var(--ink-2); }
 .page-actions { align-items: center; }
 .page-actions .lesson-pill { margin-right: 6px; }
+.lesson .notice { margin-top: 16px; }
 .lesson-result { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--grid); }
 .lesson-result p { margin-top: 2px; }
 .lesson-result button { flex: none; }

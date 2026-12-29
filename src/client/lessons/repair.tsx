@@ -123,4 +123,9 @@ export const repair: Lesson = {
       'I said back the breakfast time and the password to check them, and they were right.',
     ],
   }),
+  variations: [
+    'The facts are different: breakfast is from quarter to eight to half past nine, on the top floor; the lift is broken, so I have to use the stairs; the Wi-Fi password is "greenriver42". Use the words "top floor", "broken" and "stairs" instead of "basement" and "locked".',
+    "I'm phoning the hostel from the airport and it's a bad line. The first time I ask you to repeat, some of it is lost: say only half of it, with \"…\" where the words are missing, so that I have to ask again.",
+    "The first time I say the breakfast time back to you, say \"Sorry, what did you say?\" even if it's right, so that I have to say it again more clearly.",
+  ],
 };

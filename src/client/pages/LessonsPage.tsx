@@ -46,7 +46,7 @@ export function LessonsPage({ me, onUnauthorized }: { me: MeResponse; onUnauthor
           <h2 id="path-title">{t.lessons.passedOf(passed, TOTAL)}</h2>
           <div className="path" aria-hidden="true">
             {LESSON_LEVELS.map((level) => (
-              <div key={level}>
+              <div key={level} style={{ flexGrow: ROADMAP[level].length }}>
                 <div className="path-bar">
                   {ROADMAP[level].map((id) => (
                     <span key={id} className={`lesson-${stateOf(id)}`} />

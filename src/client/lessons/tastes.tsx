@@ -121,4 +121,9 @@ export const tastes: Lesson = {
       'I found something we both like and said so.',
     ],
   }),
+  variations: [
+    "Your tastes are different: you love swimming, reading and dogs, you like football and Mexican food, you don't like cooking, and you hate the cold. You are still Alex.",
+    "You are Robin, not Alex: my new neighbour, and we're talking on the stairs. You love music and play the piano, you like walking and coffee, you don't like films, and you hate shopping. The plan is for Sunday.",
+    'When I say something I like, show surprise twice and ask me why ("Really? Why?"), so that I have to give a simple reason. Your tastes are the same as always.',
+  ],
 };

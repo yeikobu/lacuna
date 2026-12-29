@@ -147,4 +147,9 @@ IF YOU HAVE THE LACUNA TOOLS
 - Record the result with record_lesson: lesson "hotel" and how many of the four goals in point 1 I really met. Be honest: a goal I only half met doesn't count.
 - Do this without talking about it, and tell me what you saved and whether I passed as part of the final feedback.
 If you don't have them, finish with a short list of the expressions I was missing, with their Spanish translation.`,
+  variations: [
+    "The hotel is almost full. The only room you have is smaller and on the ground floor: say so honestly when I ask for another room, and let me decide or ask for something in return.",
+    "Before your first offer, ask me to prove it: say the last guest in 304 had no complaints, politely, so that I have to explain the problem again more clearly.",
+    "You can't decide on your own: when I ask for another room, say you need to ask your manager and want one good reason to give her. Once I give you one, come back with the new room.",
+  ],
 };

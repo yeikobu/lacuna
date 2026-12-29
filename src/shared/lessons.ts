@@ -3,7 +3,10 @@
 // Titles and goals are in the catalogues (`lessons.list`); grammar and words in src/client/lessons/roadmap.ts.
 
 export const ROADMAP = {
-  A1: ['introduce', 'repair', 'routine', 'cafe', 'directions', 'tastes'],
+  A1: [
+    'introduce', 'repair', 'numbers', 'family', 'routine', 'cafe',
+    'groceries', 'home', 'directions', 'tastes', 'abilities', 'now',
+  ],
   A2: ['weekend', 'shopping', 'plans', 'doctor', 'trip', 'people'],
   B1: ['experiences', 'hotel', 'story', 'advice', 'opinion', 'interview'],
   B2: ['negotiate', 'news', 'guesses', 'regrets', 'presentation', 'debate'],
@@ -17,10 +20,16 @@ export const LESSON_LEVELS = Object.keys(ROADMAP) as LessonLevel[];
 export const READY = {
   introduce: { slug: 'presentarte', goals: 4 },
   repair: { slug: 'pedir-ayuda-cuando-no-entiendes', goals: 4 },
+  numbers: { slug: 'entender-numeros-precios-y-horas', goals: 4 },
+  family: { slug: 'hablar-de-tu-familia', goals: 4 },
   routine: { slug: 'contar-tu-dia-a-dia', goals: 4 },
   cafe: { slug: 'pedir-en-una-cafeteria', goals: 4 },
+  groceries: { slug: 'hacer-la-compra', goals: 4 },
+  home: { slug: 'describir-tu-casa', goals: 4 },
   directions: { slug: 'preguntar-como-llegar', goals: 4 },
   tastes: { slug: 'hablar-de-lo-que-te-gusta', goals: 4 },
+  abilities: { slug: 'decir-que-sabes-hacer', goals: 4 },
+  now: { slug: 'contar-que-estas-haciendo', goals: 4 },
   hotel: { slug: 'quejarte-en-un-hotel', goals: 4 },
 } as const satisfies Partial<Record<LessonId, { slug: string; goals: number }>>;
 

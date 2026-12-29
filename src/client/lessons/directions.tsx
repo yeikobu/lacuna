@@ -113,6 +113,7 @@ export const directions: Lesson = {
       'Start with just "Hello!", as someone who has been stopped in the street, and wait for me to ask.',
       "Give the directions to a place only when I ask for it, in two short sentences. Then wait: don't ask me to repeat them, but if I just say thank you, ask: \"Are you sure?\"",
       'If I repeat them wrong, say so kindly and give them again.',
+      'If you had to give me the question about the museum, find a reason for me to ask it again on my own before we finish, such as: "Sorry, I forgot: what are you looking for?"',
       "Don't tell me how far it is, or mention the pharmacy, unless I ask. If I say goodbye before asking for the pharmacy, ask once: \"Do you need anything else?\"",
     ],
     expressions,
@@ -123,4 +124,9 @@ export const directions: Lesson = {
       'I asked if there was a pharmacy near here.',
     ],
   }),
+  variations: [
+    "The street by the bank is closed, so the way to the museum is different: turn right at the traffic lights, go past the church, and it's on the left, opposite the theatre, fifteen minutes on foot. The pharmacy is next to the church.",
+    "You're not completely sure of the way. Give the directions once with a mistake (\"turn right at the bank\"), stop, and correct yourself (\"no, sorry, left!\"), so that I have to listen carefully and check.",
+    "You're in a hurry because your bus is coming: say so at the start, and give the directions a bit faster and in one go. If I ask you to repeat or to slow down, do it kindly.",
+  ],
 };

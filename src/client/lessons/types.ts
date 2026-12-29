@@ -17,4 +17,9 @@ export interface Lesson {
   mission: { title: string; text: string; goals: string[] };
   /** What the learner sends their assistant: the scene, how to play it and what to save. */
   script: string;
+  /**
+   * What can be different when the lesson is practised again, addressed to the assistant. Each changes the scene
+   * and never the goals, so a pass means the same; the learner isn't told what it is.
+   */
+  variations: string[];
 }

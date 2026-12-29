@@ -124,4 +124,9 @@ export const routine: Lesson = {
       'I asked you at least two questions about your day.',
     ],
   }),
+  variations: [
+    "You work at night in a hospital: you start at ten in the evening, get home at seven in the morning and sleep until two. You are still Sam. Our problem isn't only the bathroom: you need the flat to be quiet in the morning. The plan you suggest at the end is about that.",
+    'You get up at exactly the same time as me, whatever time I say, and you need the bathroom for half an hour. Find a plan with me: ask me what we can do.',
+    "We're not flatmates: we're colleagues on our first day, having lunch, and you want us to travel to work together in your car. You are still Sam. You leave home at half past seven and you go to the gym before going home. The plan at the end is about the car.",
+  ],
 };

@@ -16,6 +16,14 @@ export const SYLLABUS: Record<LessonId, { grammar: string[]; words: string[] }> 
     grammar: ['Questions with do and can', "don't / can't"],
     words: ['sorry', 'understand', 'know', 'mean', 'say', 'again', 'slowly', 'word', 'help', 'how do you say…?'],
   },
+  numbers: {
+    grammar: ['How much…? What time…?', 'on + day, at + time', 'Ordinals for dates: first, second, third'],
+    words: ['half past', 'quarter to', 'pounds', 'thirteen / thirty', 'phone number', 'Monday', 'today', 'tomorrow', 'open', 'closed'],
+  },
+  family: {
+    grammar: ['have got', "Possessive 's", 'he works, she lives'],
+    words: ['parents', 'brother', 'sister', 'husband', 'wife', 'son', 'daughter', 'children', 'older', 'younger'],
+  },
   routine: {
     grammar: ['Present simple', 'at, in, on for time', 'always, usually, sometimes, never'],
     words: ['get up', 'have breakfast', 'go to work', 'start', 'finish', 'get home', 'every day', 'early', 'late', 'at the weekend'],
@@ -24,6 +32,14 @@ export const SYLLABUS: Record<LessonId, { grammar: string[]; words: string[] }> 
     grammar: ["I'd like…, can I have…?", 'a, some, any', 'How much…?'],
     words: ['coffee', 'water', 'something to eat', 'with', 'without', 'hot', 'cold', 'to take away', 'anything else', 'pay by card'],
   },
+  groceries: {
+    grammar: ['How much / how many', 'this, that, these, those', 'a kilo of, a bottle of'],
+    words: ['egg', 'bread', 'potato', 'fruit', 'half a kilo', 'the red ones', 'bag', 'fresh', 'need', 'enough'],
+  },
+  home: {
+    grammar: ['there is / there are', 'Adjectives before nouns', 'on the second floor, next to, near'],
+    words: ['flat', 'kitchen', 'bathroom', 'bedroom', 'living room', 'bed', 'window', 'garden', 'quiet', 'rent'],
+  },
   directions: {
     grammar: ['there is / there are', 'in, on, at, next to, opposite', 'Imperatives: go, turn, take'],
     words: ['where', 'near', 'far', 'left', 'right', 'straight on', 'street', 'station', 'corner', 'get to'],
@@ -31,6 +47,14 @@ export const SYLLABUS: Record<LessonId, { grammar: string[]; words: string[] }> 
   tastes: {
     grammar: ['like, love, hate + -ing', 'Object pronouns: it, them, him, her', 'Short answers: yes, I do'],
     words: ['music', 'film', 'food', 'play', 'watch', 'listen to', 'favourite', 'free time', 'friend', 'me too'],
+  },
+  abilities: {
+    grammar: ["can / can't", 'very well, quite well, a little', "I'm good at…"],
+    words: ['swim', 'drive', 'cook', 'sing', 'play', 'speak', 'use a computer', 'help with', 'learn', 'try'],
+  },
+  now: {
+    grammar: ['Present continuous', 'Present continuous or present simple', "It's raining, it's cold"],
+    words: ['wait for', 'look for', 'wear', 'sit', 'stand', 'hold', 'jacket', 'over there', 'next to me', "I'm coming"],
   },
   // A2
   weekend: {
@@ -54,7 +78,7 @@ export const SYLLABUS: Record<LessonId, { grammar: string[]; words: string[] }> 
     words: ['ticket', 'return', 'platform', 'leave', 'arrive', 'miss', 'change trains', 'delayed', 'get on', 'get off'],
   },
   people: {
-    grammar: ["have got, possessive 's", 'Adjectives in -ed and -ing', "What's he like?"],
+    grammar: ['as … as, not as … as', 'Adjectives in -ed and -ing', "What's he like?"],
     words: ['tall', 'kind', 'funny', 'quiet', 'boring', 'interested in', 'get on with', 'look like', 'best friend', 'both'],
   },
   // B1

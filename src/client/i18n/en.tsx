@@ -132,7 +132,7 @@ export const en: Messages = {
   copyPhrase: { idle: 'Copy phrase', copied: 'Phrase copied', failed: 'Copy it by hand' },
 
   lessons: {
-    sub: 'The way from A1 to B2, speaking: each lesson is a situation you practise with your AI assistant.',
+    sub: "Situations to practise speaking with your AI assistant, from A1 to B2. Do them again with a surprise and they won't go the same way.",
     connectTitle: "Connect Lacuna to save what you couldn't say",
     connectText:
       "You can practise without connecting it, but then nothing is saved in Words or comes back in your reviews. You only connect it once.",
@@ -175,6 +175,14 @@ export const en: Messages = {
         title: "Asking for help when you don't understand",
         goal: 'Ask people to repeat, to slow down or how to say something.',
       },
+      numbers: {
+        title: 'Understanding numbers, prices and times',
+        goal: 'Book an appointment by phone without mixing up a single number.',
+      },
+      family: {
+        title: 'Talking about your family',
+        goal: "Say who's who, what they do and where they live.",
+      },
       routine: {
         title: 'Talking about your day',
         goal: 'Say what you do on a normal day, and when.',
@@ -183,6 +191,14 @@ export const en: Messages = {
         title: 'Ordering in a café',
         goal: 'Order food and drink, ask the price and pay.',
       },
+      groceries: {
+        title: 'Doing the shopping',
+        goal: 'Ask for amounts, choose and ask the prices.',
+      },
+      home: {
+        title: 'Describing your home',
+        goal: "Say what rooms there are, what's in them and where it is.",
+      },
       directions: {
         title: 'Asking the way',
         goal: 'Ask where a place is and follow the directions.',
@@ -190,6 +206,14 @@ export const en: Messages = {
       tastes: {
         title: 'Talking about what you like',
         goal: "Say what you like and ask about someone else's tastes.",
+      },
+      abilities: {
+        title: 'Saying what you can do',
+        goal: "Say what you're good at, what you're not, and offer to help.",
+      },
+      now: {
+        title: "Saying what you're doing right now",
+        goal: "Describe what's happening now: where you are, what you're wearing and what you can see.",
       },
       weekend: {
         title: 'Talking about your weekend',
@@ -267,6 +291,9 @@ export const en: Messages = {
   },
 
   practice: {
+    how: 'How will you practise it?',
+    asTaught: { title: 'As in the lesson', hint: 'The situation you have just read.' },
+    surprise: { title: 'With a surprise', hint: "Something changes and you don't know what. For doing it again." },
     which: 'Which assistant will you practise with?',
     other: 'Another one',
     connected: 'Lacuna connected',
@@ -274,7 +301,7 @@ export const en: Messages = {
     saves: (name: string) => `What you can't say with ${name} will be saved in Words and come back in your reviews.`,
     savesNot: (name: string) => `You can practise, but Lacuna isn't connected to ${name}: what you can't say won't be saved.`,
     needs: "You don't need Lacuna to practise, but you do to save what you can't say: it has to be connected to your assistant.",
-    how: 'How to connect it',
+    howToConnect: 'How to connect it',
     helpPath: '/en/help#connect',
     start: { Claude: 'Practise with Claude', ChatGPT: 'Practise with ChatGPT', other: 'Copy the script' },
     copied: {

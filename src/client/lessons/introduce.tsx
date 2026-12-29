@@ -110,4 +110,9 @@ export const introduce: Lesson = {
       'I asked you at least two questions.',
     ],
   }),
+  variations: [
+    "You are Omar, not Emma, and it isn't a party: we're new neighbours who meet in the lift, and the lift has stopped for a few minutes. You're from Leeds, you live on the fifth floor, you're a bus driver and you have a baby son. At the end, the lift starts moving again.",
+    "Say my job or my country back wrong once, as if you hadn't heard it well because of the music, and wait for me to correct you.",
+    "It's the first day of an evening English class, not a party. You are Emma, the student sitting next to me. You're a student of music, you live with your aunt and you have a dog called Pepper. You're a little shy, so you answer my questions but often forget to ask me things: leave short silences.",
+  ],
 };

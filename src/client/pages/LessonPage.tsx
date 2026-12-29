@@ -126,7 +126,7 @@ export function LessonPage({ route, me, onUnauthorized }: Props) {
             ))}
           </ul>
         </div>
-        <PracticePanel me={me} script={lesson.script} onStart={() => me && start(route)} />
+        <PracticePanel me={me} lesson={lesson} repeating={(mine?.attempts ?? 0) > 0 || status === 'passed'} onStart={() => me && start(route)} />
         {failed && (
           <p className="notice" role="alert">
             {t.lessons.loadFailed}

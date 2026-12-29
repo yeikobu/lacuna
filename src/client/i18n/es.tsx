@@ -136,7 +136,7 @@ export const es = {
   copyPhrase: { idle: 'Copiar frase', copied: 'Frase copiada', failed: 'Cópiala a mano' },
 
   lessons: {
-    sub: 'El camino de A1 a B2, hablando: cada lección es una situación que practicas con tu asistente de IA.',
+    sub: 'Situaciones para practicar hablando con tu asistente de IA, de A1 a B2. Repítelas con sorpresa y no saldrán igual.',
     connectTitle: 'Conecta Lacuna para guardar lo que no te salga',
     connectText:
       'Puedes practicar sin conectarla, pero entonces nada se guarda en Palabras ni vuelve en los repasos. Se conecta una sola vez.',
@@ -179,6 +179,14 @@ export const es = {
         title: 'Pedir ayuda cuando no entiendes',
         goal: 'Pide que te repitan, que hablen más despacio o cómo se dice algo.',
       },
+      numbers: {
+        title: 'Entender números, precios y horas',
+        goal: 'Pide cita por teléfono sin confundir ni una cifra.',
+      },
+      family: {
+        title: 'Hablar de tu familia',
+        goal: 'Di quién es quién, qué hace y dónde vive.',
+      },
       routine: {
         title: 'Contar tu día a día',
         goal: 'Explica qué haces un día normal y a qué hora.',
@@ -187,6 +195,14 @@ export const es = {
         title: 'Pedir en una cafetería',
         goal: 'Pide algo de comer y de beber, pregunta el precio y paga.',
       },
+      groceries: {
+        title: 'Hacer la compra',
+        goal: 'Pide cantidades, elige y pregunta los precios.',
+      },
+      home: {
+        title: 'Describir tu casa',
+        goal: 'Cuenta qué habitaciones hay, qué tienen y dónde está.',
+      },
       directions: {
         title: 'Preguntar cómo llegar',
         goal: 'Pregunta dónde está un sitio y entiende las indicaciones.',
@@ -194,6 +210,14 @@ export const es = {
       tastes: {
         title: 'Hablar de lo que te gusta',
         goal: 'Cuenta tus gustos y pregunta por los de otra persona.',
+      },
+      abilities: {
+        title: 'Decir qué sabes hacer',
+        goal: 'Cuenta lo que se te da bien, lo que no, y ofrécete a ayudar.',
+      },
+      now: {
+        title: 'Contar qué estás haciendo',
+        goal: 'Describe lo que pasa ahora mismo: dónde estás, qué llevas y qué ves.',
       },
       weekend: {
         title: 'Contar tu fin de semana',
@@ -271,6 +295,9 @@ export const es = {
   },
 
   practice: {
+    how: '¿Cómo la practicas?',
+    asTaught: { title: 'Como en la lección', hint: 'La situación que acabas de leer.' },
+    surprise: { title: 'Con sorpresa', hint: 'Algo cambia y no sabes qué. Para repetirla.' },
     which: '¿Con qué asistente practicas?',
     other: 'Otro',
     connected: 'Lacuna conectada',
@@ -278,7 +305,7 @@ export const es = {
     saves: (name: string) => `Lo que no te salga con ${name} se guardará en Palabras y volverá en tus repasos.`,
     savesNot: (name: string) => `Puedes practicar, pero Lacuna no está conectada a ${name}: no se guardará lo que no te salga.`,
     needs: 'No necesitas Lacuna para practicar, pero sí para guardar lo que no te salga: tiene que estar conectada a tu asistente.',
-    how: 'Cómo conectarla',
+    howToConnect: 'Cómo conectarla',
     helpPath: '/ayuda#conectar',
     start: { Claude: 'Practicar con Claude', ChatGPT: 'Practicar con ChatGPT', other: 'Copiar el guion' },
     copied: {

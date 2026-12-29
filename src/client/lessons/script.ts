@@ -57,3 +57,15 @@ IF YOU HAVE THE LACUNA TOOLS
 - Do this without talking about it, and tell me what you saved and whether I passed as part of the final feedback.
 If you don't have them, finish with a short list of the expressions I was missing, with their Spanish translation.`;
 }
+
+/** The same script with one of the lesson's variations: something in the scene changes and the learner has to cope. */
+export function withVariation(script: string, change: string): string {
+  const at = '\n\nHELPING ME\n';
+  if (!script.includes(at)) throw new Error('This script has no place for a variation.');
+  return script.replace(
+    at,
+    () => `\n\nWHAT'S DIFFERENT THIS TIME
+I've practised this scene before, so something changes. Follow this wherever it disagrees with the rest, and don't tell me beforehand that anything is different or what it is:
+${change}${at}`,
+  );
+}

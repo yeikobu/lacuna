@@ -124,4 +124,9 @@ export const cafe: Lesson = {
       'I asked how much it was and said, or asked, how I could pay.',
     ],
   }),
+  variations: [
+    "The card machine isn't working today. Tell me only when I ask how to pay, or when I offer my card: say sorry and that it's cash only, and wait for me to answer.",
+    "Bring me the wrong drink: when you give me my order, say clearly a different drink from the one I asked for (\"Here's your tea!\" if I asked for coffee) and wait for me to notice. If I tell you, say sorry and change it.",
+    "The café is full and there are no tables. Tell me at the start and ask if I'd like my order to take away or if I can wait ten minutes. What isn't available today is the first food I ask for, as always.",
+  ],
 };
