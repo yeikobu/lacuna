@@ -7,6 +7,9 @@ import { Login } from './components/Login';
 import { LegalAccept } from './components/LegalLinks';
 import { SettingsForm } from './components/SettingsForm';
 import { useT } from './i18n';
+import { isLesson } from './lessons';
+import { useRoute } from './lib/router';
+import { LessonPage } from './pages/LessonPage';
 
 type State =
   | { kind: 'loading' }
@@ -18,6 +21,7 @@ type State =
 
 export function App() {
   const t = useT();
+  const route = useRoute();
   const [state, setState] = useState<State>({ kind: 'loading' });
 
   /** Loads who is signed in and their dashboard; resolves to whether the browser has a valid session. */
@@ -51,6 +55,20 @@ export function App() {
     case 'loading':
       return null;
     case 'signed-out':
+      // A lesson can be read and practised without an account; everything else asks to sign in.
+      if (isLesson(route)) {
+        return (
+          <main className="welcome lesson-public">
+            <div className="card-head">
+              <Brand href="/" />
+              <a className="button-secondary" href="/app/">
+                {t.login.signIn}
+              </a>
+            </div>
+            <LessonPage route={route} me={null} onUnauthorized={signOut} />
+          </main>
+        );
+      }
       return <Login onSignedIn={() => load()} />;
     case 'setup':
       return (

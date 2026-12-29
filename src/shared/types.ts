@@ -1,5 +1,7 @@
 // JSON contracts between the Worker's /api routes and the React app.
 
+import type { LessonProgress } from './lessons';
+
 export type WordStatus = 'new' | 'learning' | 'review' | 'suspended';
 export type WordFilter = '' | WordStatus | 'due';
 
@@ -47,6 +49,11 @@ export interface WordsResponse {
   words: WordView[];
   /** True when more words matched than were returned. */
   truncated: boolean;
+}
+
+/** Lecciones: the lessons this user has started. Any other has not been. */
+export interface LessonsResponse {
+  lessons: LessonProgress[];
 }
 
 /** Which sign-in methods this server offers. */

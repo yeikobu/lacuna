@@ -323,7 +323,8 @@ button.side-logout {
 
 .mobile-top, .tabbar { display: none; }
 @media (max-width: 860px) {
-  .shell { grid-template-columns: minmax(0, 1fr); }
+  /* The top bar keeps its height on a short section: only the content row stretches. */
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .sidebar { display: none; }
   .mobile-top {
     display: flex; align-items: center; position: sticky; top: 0; z-index: 5; padding: 12px 16px;
@@ -334,7 +335,7 @@ button.side-logout {
   .page-head { margin-bottom: 18px; }
   .page-head h1 { font-size: 26px; }
   .tabbar {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
     border-top: 1px solid var(--border);
@@ -488,4 +489,85 @@ button.theme-switch-boxed {
   .switch, .switch *, .theme-switch[aria-checked] .switch * { transition: opacity 150ms ease, color 150ms ease, background-color 150ms ease !important; }
   .switch-knob { transform: translateX(0) !important; }
   .theme-switch[aria-checked='true'] .switch-knob { transform: translateX(20px) !important; }
+}
+
+/* Lecciones: a lesson's cards, and the panel that opens the learner's assistant. */
+.lesson { padding: 22px 24px; }
+.lesson h2 { font-size: 18px; margin-bottom: 8px; }
+.lesson p, .lesson li, .lesson-rows span { color: var(--ink-2); text-wrap: pretty; }
+.lesson p { margin: 0; max-width: 680px; }
+.lesson strong, .lesson em, .lesson dd { color: var(--ink); }
+.lesson ol, .lesson ul { margin: 12px 0 0; padding-left: 20px; }
+.lesson li + li { margin-top: 6px; }
+.lesson .lesson-rows { list-style: none; padding: 0; margin-top: 8px; }
+.lesson .lesson-rows li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; margin: 0; padding: 12px 0; border-top: 1px solid var(--grid); }
+.lesson .lesson-rows li:first-child { border-top: 0; }
+.lesson-rows div > * { display: block; }
+.lesson-rows > li > em { font-style: normal; }
+.lesson-rows strong { font-weight: 600; }
+.lesson-rows s { color: var(--ink-2); text-decoration-color: var(--s-fail); }
+.dialogue { display: grid; gap: 10px; margin: 12px 0 0; }
+.dialogue div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 16px; }
+.dialogue dt { color: var(--ink-2); font-size: 13px; line-height: 22.5px; }
+.dialogue dd { margin: 0; max-width: 680px; }
+.exercises { margin-top: 8px; }
+.exercises details { border-top: 1px solid var(--grid); }
+.exercises details:first-child { border-top: 0; }
+.exercises summary { padding: 12px 0; font-weight: 500; cursor: pointer; }
+.exercises p { padding-bottom: 12px; color: var(--ink); }
+.practice-choice { margin-top: 22px; }
+.lesson .practice-note { margin: 14px 0 16px; }
+.practice-note .text-link { font-size: inherit; }
+.lesson .practice-status { min-height: 1.5em; margin: 10px 0 0; color: var(--ink); }
+.lesson-public { max-width: 912px; margin-top: 24px; }
+.lesson-public > .card-head { margin-bottom: 28px; }
+.lesson-public .page-head h1 { margin: 0; }
+@media (max-width: 640px) {
+  .lesson { padding: 18px 16px; }
+  .lesson .lesson-rows li, .dialogue div { grid-template-columns: minmax(0, 1fr); }
+  .dialogue div { gap: 0; }
+}
+
+/* The roadmap: a bar with a piece per lesson, then a card per level. A lesson's colour is its state's: the
+   word stages' blues while it moves on, orange when goals are missing. The words always say it too. */
+.lesson-todo { --state: var(--axis); } .lesson-soon { --state: var(--grid); }
+.lesson-studying { --state: var(--st-learning); } .lesson-retry { --state: var(--s-fail); } .lesson-passed { --state: var(--st-review); }
+.lesson-pill { font-size: 13px; white-space: nowrap; }
+.lesson-pill .dot { background: var(--state); }
+.lesson-pill.lesson-soon { color: var(--ink-2); font-weight: 400; }
+.lesson-pill.lesson-todo .dot, .lesson-pill.lesson-soon .dot { background: none; box-shadow: inset 0 0 0 1.5px var(--axis); }
+.path { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.path-bar { display: flex; gap: 3px; margin-bottom: 6px; }
+.path-bar span { flex: 1; height: 8px; border-radius: 3px; background: var(--state); }
+.roadmap { padding: 22px 24px 10px; }
+.roadmap h2 { font-size: 18px; margin-bottom: 4px; }
+.roadmap .sub { margin-bottom: 6px; font-size: 14px; }
+.roadmap ol { list-style: none; margin: 0; padding: 0; }
+.roadmap li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 14px; padding: 14px 0; border-top: 1px solid var(--grid); }
+.roadmap li:first-child { border-top: 0; }
+.lesson-mark {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; font-weight: 700;
+  font-variant-numeric: tabular-nums; color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--state);
+}
+.lesson-mark.lesson-studying, .lesson-mark.lesson-retry { color: var(--ink); box-shadow: inset 0 0 0 2px var(--state); }
+.lesson-mark.lesson-passed { background: var(--state); color: var(--st-review-ink); }
+.roadmap h3 { margin: 3px 0 2px; font-size: 15px; font-weight: 600; }
+.roadmap-text p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.roadmap details { margin-top: 6px; font-size: 13px; color: var(--ink-2); }
+.roadmap summary { width: fit-content; cursor: pointer; }
+.roadmap dl { margin: 8px 0 0; }
+.roadmap dt { font-weight: 600; }
+.roadmap dd { margin: 0 0 8px; color: var(--ink); }
+.roadmap-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-top: 3px; }
+.roadmap-goals { font-size: 12px; color: var(--ink-2); }
+.page-actions { align-items: center; }
+.page-actions .lesson-pill { margin-right: 6px; }
+.lesson-result { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--grid); }
+.lesson-result p { margin-top: 2px; }
+.lesson-result button { flex: none; }
+@media (max-width: 640px) {
+  .roadmap { padding: 18px 16px 6px; }
+  .roadmap li { grid-template-columns: 28px minmax(0, 1fr); gap: 10px 12px; }
+  .roadmap-side { grid-column: 2; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 0; }
+  .lesson-result { flex-direction: column; align-items: flex-start; }
 }

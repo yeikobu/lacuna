@@ -47,13 +47,14 @@ async function allGrants(oauth: Grants, userId: UserId) {
 
 /**
  * Everything stored about one user: the account and its settings, every word with its scheduling state,
- * every review, and the apps connected to the deck. Field names are English and dates are ISO 8601, so
+ * every review, the lessons, and the apps connected to the deck. Field names are English and dates are ISO 8601, so
  * the file reads the same whatever the interface language. Null when the user does not exist.
  */
 export async function accountExport(db: D1Database, userId: UserId, oauth: Grants | undefined) {
   const user = await db.prepare('SELECT * FROM users WHERE id = ?').bind(userId).first<UserRecord>();
   if (!user) return null;
-  const { words, reviews } = await new Deck(db, userId).exportAll();
+  const deck = new Deck(db, userId);
+  const [{ words, reviews }, lessons] = await Promise.all([deck.exportAll(), deck.lessons.rows()]);
   const grants = oauth ? await allGrants(oauth, userId).catch(() => null) : [];
   const terms = new Map(words.map((w) => [w.id, w.term]));
 
@@ -100,6 +101,15 @@ export async function accountExport(db: D1Database, userId: UserId, oauth: Grant
       reviewedAt: iso(r.reviewed_at),
       log: parsed(r.revlog),
     })),
+    lessons: lessons.map((l) => ({
+      lesson: l.lesson,
+      status: l.status,
+      goalsMet: l.goals_met,
+      attempts: l.attempts,
+      startedAt: iso(l.started_at),
+      passedAt: iso(l.passed_at),
+      updatedAt: iso(l.updated_at),
+    })),
     // Apps (Claude) allowed to read and change the deck; null if they could not be listed just now.
     connections:
       grants?.map((g) => ({ client: g.clientId, scope: g.scope, connectedAt: grantTime(g.createdAt) })) ?? null,
@@ -108,7 +118,7 @@ export async function accountExport(db: D1Database, userId: UserId, oauth: Grant
 
 /**
  * Deletes a user for good: first every Claude connection (its tokens stop working at once), then, in one
- * batch, the reviews, the words and the user. If revoking fails nothing is deleted, so it can be tried
+ * batch, the lessons, the reviews, the words and the user. If revoking fails nothing is deleted, so it can be tried
  * again. The signed session cookie can't be recalled, but it no longer finds a user: /api/me answers 401
  * and the MCP endpoint refuses tokens of a user that does not exist (src/worker/index.ts).
  */
@@ -117,6 +127,7 @@ export async function deleteAccount(db: D1Database, userId: UserId, oauth: Revok
     for (const grant of await allGrants(oauth, userId)) await oauth.revokeGrant(grant.id, userId);
   }
   await db.batch([
+    new Deck(db, userId).lessons.deleteAllStatement(),
     ...new Deck(db, userId).deleteAllStatements(),
     db.prepare('DELETE FROM users WHERE id = ?').bind(userId),
   ]);

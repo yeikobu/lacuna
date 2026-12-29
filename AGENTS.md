@@ -50,13 +50,15 @@ design language. A change to how something looks is made so that it holds everyw
   toggle landing, such as the knob of the "Modo oscuro" switch. Exits are faster than entrances. Animate
   transform and opacity (plus a small blur on entrances), never layout. Everything has a
   `prefers-reduced-motion` version (a short fade or nothing). No scroll-triggered reveals.
-- **App structure.** The app is a shell (`Dashboard.tsx`): a sidebar on wide screens (Inicio, Palabras,
-  Progreso, then Conectar asistente and Ajustes, the account at the bottom) and a tab bar at the bottom on
-  phones (Inicio, Palabras, Progreso, Ajustes; Conectar asistente is reached from Ajustes and from Inicio until
+- **App structure.** The app is a shell (`Dashboard.tsx`): a sidebar on wide screens (Inicio, Lecciones,
+  Palabras, Progreso, then Conectar asistente and Ajustes, the account at the bottom) and a tab bar at the bottom on
+  phones (Inicio, Lecciones, Palabras, Progreso, Ajustes; Conectar asistente is reached from Ajustes and from Inicio until
   an assistant is connected). Each section is a page with its own address under `/app/` (`lib/router.tsx`; the
   Worker serves `app/index.html` for them, see `APP_SECTION`), headed by `<PageHead>`, which takes focus
   after moving between sections. Moving between sections is instant: no page transitions. A new section
-  means a route, a sidebar item and, if it is one of the four most used, a tab.
+  means a route, a sidebar item and, if it is one of the five most used, a tab. The sidebar and the tab bar
+  never go away while someone is signed in: what a section opens (a lesson) is a page inside the shell, with its
+  section still marked, never a page of its own.
 - **Windows.** Short, focused tasks open as windows over the page (`Modal.tsx`, native `<dialog>`): editing
   or deleting a word. Whole areas (Ajustes, Conectar asistente) are sections, not windows. Windows come in at
   340ms and leave at 180ms, as a sheet from the bottom on phones. Esc, the close button and the backdrop
@@ -100,6 +102,11 @@ design language. A change to how something looks is made so that it holds everyw
 - Every SQL query on words and reviews goes through `Deck` (`src/worker/deck.ts`), scoped to one user. The
   one exception is the administrator's usage panel (`src/worker/usage.ts`): it only counts across users and
   never returns a row, a term, an email or an id. Keep it that way.
+- Lessons: the roadmap (order, levels, which are written) is `src/shared/lessons.ts`; each one's grammar and
+  words are in `src/client/lessons/roadmap.ts`, and a lesson is written from them. A lesson is passed only by
+  meeting every goal of its mission: the assistant records it (`record_lesson`) or the learner marks it. To
+  write one: its content in `src/client/lessons/` (added to `index.ts`) and its id in `READY`. A1 scripts share
+  `beginnerScript`. Try every new script in a real conversation before it ships.
 - Scheduled tasks (`scheduled` in `src/worker/index.ts`, crons in `wrangler.jsonc`): every 10 minutes the
   error check for the alert email (`src/worker/alerts.ts`), once a day the purge of expired OAuth data.
 - The demo video is a HyperFrames project in `video/`; see the README.

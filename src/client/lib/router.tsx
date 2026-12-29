@@ -1,11 +1,13 @@
 // The dashboard's sections, each at its own address under /app/ (the Worker serves app/index.html for them).
 // A tiny history router: links stay real links (open in a new tab, copy the address), plain clicks navigate here.
 
+import { READY, READY_LESSONS, type ReadyLesson } from '../../shared/lessons';
 import { useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 
 // The addresses are the same in both languages; the names are in the catalogues (i18n, `routes`).
-export const ROUTES = {
+const SECTIONS = {
   inicio: { path: '/app/' },
+  lecciones: { path: '/app/lecciones' },
   palabras: { path: '/app/palabras' },
   progreso: { path: '/app/progreso' },
   conectar: { path: '/app/conectar' },
@@ -14,11 +16,18 @@ export const ROUTES = {
   uso: { path: '/app/uso' },
 } as const;
 
-export type Route = keyof typeof ROUTES;
+export type Section = keyof typeof SECTIONS;
+/** A section, or a lesson that can be opened, by its id (shared/lessons.ts). */
+export type Route = Section | ReadyLesson;
+
+export const ROUTES = {
+  ...SECTIONS,
+  ...Object.fromEntries(READY_LESSONS.map((id) => [id, { path: `/app/lecciones/${READY[id].slug}` }])),
+} as Record<Route, { path: string }>;
 
 function routeOf(pathname: string): Route {
   const clean = pathname.replace(/\/+$/, '') || '/';
-  for (const [route, { path }] of Object.entries(ROUTES) as [Route, (typeof ROUTES)[Route]][]) {
+  for (const [route, { path }] of Object.entries(ROUTES) as [Route, { path: string }][]) {
     if (path.replace(/\/+$/, '') === clean) return route;
   }
   return 'inicio';
@@ -59,16 +68,18 @@ interface LinkProps {
   children: ReactNode;
   /** Marks the link of the section on screen (aria-current="page"). */
   current?: boolean;
+  /** For a screen reader, when the visible words are the same as other links'. */
+  label?: string;
 }
 
-export function Link({ to, search = '', className, children, current }: LinkProps) {
+export function Link({ to, search = '', className, children, current, label }: LinkProps) {
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // new tab, new window…
     e.preventDefault();
     navigate(to, search);
   };
   return (
-    <a href={ROUTES[to].path + search} className={className} onClick={onClick} aria-current={current ? 'page' : undefined}>
+    <a href={ROUTES[to].path + search} className={className} onClick={onClick} aria-label={label} aria-current={current ? 'page' : undefined}>
       {children}
     </a>
   );

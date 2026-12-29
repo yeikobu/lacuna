@@ -1,5 +1,6 @@
 import type { OAuthHelpers } from '@cloudflare/workers-oauth-provider';
-import type { AuthOptions, MeResponse, WordFilter } from '../shared/types';
+import type { AuthOptions, LessonsResponse, MeResponse, WordFilter } from '../shared/types';
+import { isReady } from '../shared/lessons';
 import { KNOWN_ASSISTANTS } from '../shared/assistants';
 import { accountExport, deleteAccount } from './account';
 import { Deck, view } from './deck';
@@ -132,6 +133,23 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
         'Cache-Control': 'no-store',
       },
     });
+  }
+
+  // Lecciones: how each one is going; setting off to practise one; marking it passed (or not) by hand.
+  if (route === 'GET /api/lessons') return json({ lessons: await deck.lessons.list() } satisfies LessonsResponse);
+  const lessonRoute = /^(PUT|POST) \/api\/lessons\/([a-z]{1,40})(\/start)?$/.exec(route);
+  if (lessonRoute) {
+    const [, method, lesson, start] = lessonRoute;
+    if (!isReady(lesson!) || (method === 'POST') !== Boolean(start)) return json({ error: 'not_found' }, 404);
+    // A session can outlive its account: no rows for a user that no longer exists.
+    if (!(await getUser(env.DB, userId))) return json({ error: 'unauthorized' }, 401);
+    if (start) await deck.lessons.start(lesson);
+    else {
+      const body = (await request.json().catch(() => null)) as { passed?: unknown } | null;
+      if (typeof body?.passed !== 'boolean') return json({ error: 'invalid_lesson' }, 400);
+      await deck.lessons.mark(lesson, body.passed);
+    }
+    return json({ lessons: await deck.lessons.list() } satisfies LessonsResponse);
   }
 
   // One word: edit, pause or resume (PATCH) and delete (DELETE), task 4.5. Only the user's own words.

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { MeResponse, StatsResponse, UserSettings } from '../../shared/types';
 import { useT } from '../i18n';
-import { Link, navigate, useRoute, type Route } from '../lib/router';
+import { isLesson } from '../lessons';
+import { Link, navigate, useRoute, type Section } from '../lib/router';
 import { derive } from '../lib/stats';
 import { Brand } from './Brand';
 import { CopyPhrase } from './CopyPhrase';
@@ -11,24 +12,27 @@ import { ThemeSwitch } from './ThemeSwitch';
 import { TooltipProvider } from './Tooltip';
 import { ConnectPage } from '../pages/ConnectPage';
 import { HomePage } from '../pages/HomePage';
+import { LessonPage } from '../pages/LessonPage';
+import { LessonsPage } from '../pages/LessonsPage';
 import { ProgressPage } from '../pages/ProgressPage';
 import { SettingsPage } from '../pages/SettingsPage';
 import { UsagePage } from '../pages/UsagePage';
 import { WordList } from './WordList';
 
-const LEARN: [Route, IconName][] = [
+const LEARN: [Section, IconName][] = [
   ['inicio', 'home'],
+  ['lecciones', 'lessons'],
   ['palabras', 'words'],
   ['progreso', 'progress'],
 ];
-const ACCOUNT: [Route, IconName][] = [
+const ACCOUNT: [Section, IconName][] = [
   ['conectar', 'connect'],
   ['ajustes', 'settings'],
 ];
 /** Only the administrator sees it (task 5.4). */
-const ADMIN: [Route, IconName][] = [['uso', 'usage']];
-/** The phone's tab bar: four places a thumb reaches. Conectar Claude lives in Ajustes (and on Inicio until done). */
-const TABS: [Route, IconName][] = [...LEARN, ['ajustes', 'settings']];
+const ADMIN: [Section, IconName][] = [['uso', 'usage']];
+/** The phone's tab bar: five places a thumb reaches. Conectar Claude lives in Ajustes (and on Inicio until done). */
+const TABS: [Section, IconName][] = [...LEARN, ['ajustes', 'settings']];
 
 interface Props {
   me: MeResponse;
@@ -51,7 +55,7 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
   const [guideAtPermission, setGuideAtPermission] = useState(false);
 
   useEffect(() => {
-    document.title = `${t.routes[route]} · Lacuna`;
+    document.title = `${isLesson(route) ? t.lessons.list[route].title : t.routes[route]} · Lacuna`;
   }, [route, t]);
 
   const openPermissionHelp = () => {
@@ -59,11 +63,16 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
     navigate('conectar');
   };
 
+  /** The section whose item is marked: a lesson is part of Lecciones. */
+  const section = isLesson(route) ? 'lecciones' : route;
   const due = stats.counts.due_now;
   const page = (() => {
+    if (isLesson(route)) return <LessonPage key={route} route={route} me={me} onUnauthorized={onUnauthorized} />;
     switch (route) {
       case 'inicio':
         return <HomePage me={me} stats={stats} derived={derived} onUnauthorized={onUnauthorized} onPermissionHelp={openPermissionHelp} />;
+      case 'lecciones':
+        return <LessonsPage me={me} onUnauthorized={onUnauthorized} />;
       case 'palabras':
         return <WordList onUnauthorized={onUnauthorized} onChanged={onDataChanged} />;
       case 'progreso':
@@ -102,7 +111,7 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
           <nav aria-label={t.shell.sections}>
             <ul className="nav">
               {LEARN.map(([r, icon]) => (
-                <NavItem key={r} route={r} icon={icon} current={route === r} />
+                <NavItem key={r} route={r} icon={icon} current={section === r} />
               ))}
             </ul>
             <div className="nav-sep" role="presentation" />
@@ -166,7 +175,7 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
 
         <nav className="tabbar" aria-label={t.shell.sections}>
           {TABS.map(([r, icon]) => (
-            <Link key={r} to={r} current={route === r || (r === 'ajustes' && (route === 'conectar' || route === 'uso'))}>
+            <Link key={r} to={r} current={section === r || (r === 'ajustes' && (route === 'conectar' || route === 'uso'))}>
               <Icon name={icon} size={22} />
               <span>{t.routes[r]}</span>
             </Link>
@@ -177,7 +186,7 @@ export function Dashboard({ me, stats, onLogout, onUnauthorized, onSettingsSaved
   );
 }
 
-function NavItem({ route, icon, current }: { route: Route; icon: IconName; current: boolean }) {
+function NavItem({ route, icon, current }: { route: Section; icon: IconName; current: boolean }) {
   const t = useT();
   return (
     <li>

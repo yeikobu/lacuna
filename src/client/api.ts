@@ -1,5 +1,6 @@
 import type {
   AuthOptions,
+  LessonsResponse,
   MeResponse,
   SettingsInput,
   StatsResponse,
@@ -10,6 +11,7 @@ import type {
   WordsResponse,
   WordView,
 } from '../shared/types';
+import type { ReadyLesson } from '../shared/lessons';
 
 export class UnauthorizedError extends Error {}
 
@@ -63,6 +65,15 @@ export const api = {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     return `/api/words.csv?${new URLSearchParams({ sep: decimalComma ? 'semicolon' : 'comma', tz })}`;
   },
+  /** Lecciones: how each lesson is going; setting off to practise one; marking it by hand. */
+  lessons: (signal?: AbortSignal) => request<LessonsResponse>('/api/lessons', { signal }),
+  startLesson: (lesson: ReadyLesson) => request<LessonsResponse>(`/api/lessons/${lesson}/start`, { method: 'POST' }),
+  markLesson: (lesson: ReadyLesson, passed: boolean) =>
+    request<LessonsResponse>(`/api/lessons/${lesson}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ passed }),
+    }),
   /** The usage panel, for the administrator (task 5.4), with days in this browser's time zone. */
   usage: (signal?: AbortSignal) =>
     request<UsageResponse>(`/api/admin/usage?offset=${-new Date().getTimezoneOffset()}`, { signal }),

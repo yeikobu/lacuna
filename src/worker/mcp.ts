@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
+import { READY, READY_LESSONS } from '../shared/lessons';
 import type { UserSettings } from '../shared/types';
 import { type Deck, present } from './deck';
 import { instructionsFor, translationFieldDescription } from './instructions';
@@ -191,6 +192,26 @@ export function createServer(deck: Deck, settings: UserSettings, options: Server
       annotations: READS,
     },
     guard(async () => text(await deck.stats())),
+  );
+
+  server.registerTool(
+    'record_lesson',
+    {
+      title: 'Record how a lesson went',
+      description:
+        "Record the result of one of Lacuna's lessons after its role-play: how many of the mission's goals the learner really met. With all of them the lesson is passed; otherwise it stays to try again. The best attempt is kept.",
+      inputSchema: z.object({
+        lesson: z.enum(READY_LESSONS).describe('Lesson id, as given in the practice script.'),
+        goals_met: z.number().int().min(0).max(10).describe('Goals of the mission the learner met in this attempt.'),
+      }),
+      annotations: { ...ADDS, idempotentHint: false },
+    },
+    guard(async ({ lesson, goals_met }) => {
+      const goals = READY[lesson].goals;
+      if (goals_met > goals) return failure(`This lesson has ${goals} goals.`);
+      const { status, goalsMet, attempts } = await deck.lessons.record(lesson, goals_met);
+      return text({ lesson, status, goals, best_goals_met: goalsMet, attempts });
+    }),
   );
 
   return server;

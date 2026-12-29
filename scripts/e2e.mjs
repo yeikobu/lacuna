@@ -188,10 +188,17 @@ const learnerLine = /a (\w+) speaker practising spoken English|native language i
 assert.ok(learnerLine, 'instructions describe the learner');
 const { tools } = await rpc('tools/list', {});
 const names = tools.map((t) => t.name).sort();
-assert.deepEqual(names, ['add_word', 'delete_word', 'get_practice_words', 'get_stats', 'review_word', 'search_words', 'update_word']);
+assert.deepEqual(names, ['add_word', 'delete_word', 'get_practice_words', 'get_stats', 'record_lesson', 'review_word', 'search_words', 'update_word']);
 const translationField = tools.find((t) => t.name === 'add_word').inputSchema.properties.translation.description;
 if (learnerLine[1]) assert.equal(translationField, `${learnerLine[1]} equivalent(s).`);
 step(`initialize + tools/list (${names.length} tools; instructions for ${learnerLine[1] ? `a ${learnerLine[1]} speaker` : 'a learner without settings'})`);
+
+// Lecciones: the assistant records a result; more goals than the lesson has is refused.
+const lesson = await call('record_lesson', { lesson: 'hotel', goals_met: 1 });
+assert.ok(['retry', 'passed'].includes(lesson.status), JSON.stringify(lesson));
+assert.equal(lesson.goals, 4);
+assert.ok((await call('record_lesson', { lesson: 'hotel', goals_met: 9 })).error);
+step('record_lesson: result kept, impossible result refused');
 
 const term = `run out of ${Date.now()}`;
 const added = await call('add_word', {
@@ -332,12 +339,13 @@ step('delete_word removes it; missing ids reported as errors');
   assert.match(await app.text(), /<div id="root">/);
   assert.equal((await page('/no-such-page')).status, 404);
   // Each section of the dashboard has its own address, all served by the same page; others under /app/ are 404.
-  for (const section of ['/app/palabras', '/app/progreso/', '/app/conectar', '/app/ajustes', '/app/uso']) {
+  for (const section of ['/app/lecciones', '/app/lecciones/quejarte-en-un-hotel', '/app/palabras', '/app/progreso/', '/app/conectar', '/app/ajustes', '/app/uso']) {
     const res = await page(section);
     assert.equal(res.status, 200, section);
     assert.match(await res.text(), /<div id="root">/, section);
   }
   assert.equal((await page('/app/no-such-section')).status, 404);
+  assert.equal((await page('/app/lecciones/no-such-lesson')).status, 404);
   const home = await page('/', { Cookie: session });
   assert.equal(home.status, 302);
   assert.equal(home.headers.get('Location'), '/app/');
@@ -492,7 +500,7 @@ const authorizeLimitedAt = await attemptsUntilLimited(() =>
 reportLimit('authorize page (own counter)', authorizeLimitedAt, 6);
 
 const stillWorks = await rpc('tools/list', {});
-assert.ok(stillWorks.tools.length === 7);
+assert.ok(stillWorks.tools.length === 8);
 step('MCP calls are not rate limited');
 
 // Task 5.3: MCP requests per user and minute (MCP_LIMITER, 120 a minute). Past it, a tool answers with what to

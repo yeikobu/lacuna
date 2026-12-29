@@ -9,6 +9,7 @@ import { createMcpHandler } from 'agents/mcp/server';
 import { handleApi } from './api';
 import { handleAuth } from './auth';
 import { asUserId, Deck, type UserId } from './deck';
+import { READY, READY_LESSONS } from '../shared/lessons';
 import {
   isLocale,
   localeCookie,
@@ -86,7 +87,8 @@ const mcpApi = {
   },
 };
 
-const APP_SECTION = /^\/app\/(palabras|progreso|conectar|ajustes|uso)\/?$/;
+const LESSON_SLUGS = READY_LESSONS.map((id) => READY[id].slug).join('|');
+const APP_SECTION = new RegExp(`^/app/(lecciones(/(${LESSON_SLUGS}))?|palabras|progreso|conectar|ajustes|uso)/?$`);
 
 /**
  * The public pages in each language (task 4.7): the landing, the privacy policy and terms (task 5.2) and the help (task 6.6).

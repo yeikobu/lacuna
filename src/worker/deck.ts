@@ -4,6 +4,7 @@
 // read or change another user's rows by forgetting a WHERE clause. Keep all SQL on words and reviews in
 // this file; review any new query for `user_id = ?` before merging.
 
+import { Lessons } from './lessons';
 import type { StatsResponse, WordFilter, WordStatus, WordView, WordsResponse } from '../shared/types';
 import { humanInterval, newCard, parseCard, reviewCard, STATE_NAMES, type RatingValue } from './srs';
 
@@ -70,10 +71,15 @@ export function termKey(term: string): string {
 const likePattern = (q: string) => `%${q.trim().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 export class Deck {
+  /** The same user's lessons (src/worker/lessons.ts). */
+  readonly lessons: Lessons;
+
   constructor(
     private readonly db: D1Database,
     readonly userId: UserId,
-  ) {}
+  ) {
+    this.lessons = new Lessons(db, userId);
+  }
 
   // ----------------------------------------------------------------------------------------------
   // Single words

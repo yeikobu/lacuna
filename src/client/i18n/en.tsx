@@ -1,6 +1,7 @@
 // Every word the app shows, in English (British spelling: "practise" the verb, "practice" the noun). The
 // type makes it match the Spanish catalogue (es.tsx) key for key.
 
+import { READY, type LessonLevel, type ReadyLesson } from '../../shared/lessons';
 import type { ReactNode } from 'react';
 import { KIND_LABELS, STATUS_LABELS } from '../../shared/labels';
 import type { Messages } from './es';
@@ -51,6 +52,7 @@ export const en: Messages = {
 
   routes: {
     inicio: 'Home',
+    lecciones: 'Lessons',
     palabras: 'Words',
     progreso: 'Progress',
     conectar: 'Connect assistant',
@@ -128,6 +130,162 @@ export const en: Messages = {
   },
 
   copyPhrase: { idle: 'Copy phrase', copied: 'Phrase copied', failed: 'Copy it by hand' },
+
+  lessons: {
+    sub: 'The way from A1 to B2, speaking: each lesson is a situation you practise with your AI assistant.',
+    connectTitle: "Connect Lacuna to save what you couldn't say",
+    connectText:
+      "You can practise without connecting it, but then nothing is saved in Words or comes back in your reviews. You only connect it once.",
+    connectButton: 'See how to connect it',
+    connected: (names: string) => `Lacuna is connected to ${names}: practise there and what you couldn't say is saved in Words.`,
+    open: 'Open lesson',
+    all: 'All lessons',
+    expressions: "Expressions you'll use",
+    mistakes: 'Common mistakes for Spanish speakers',
+    dialogue: 'How it sounds',
+    exercises: 'Warm up before you speak',
+    exercisesHint: 'Say it out loud before you open the answer. More than one way is right.',
+    openNamed: (title: string) => `Open lesson: ${title}`,
+    contents: 'Grammar and words',
+    grammar: 'Grammar',
+    words: 'Words and expressions',
+    passedOf: (n: number, total: number) => `${n} of ${total} lessons passed`,
+    status: { todo: 'Not started', studying: 'Studying', retry: 'Try again', passed: 'Passed', soon: 'In preparation' },
+    levels: {
+      A1: { name: 'Beginner', goal: 'You introduce yourself, ask for what you need and get by.' },
+      A2: { name: 'Elementary', goal: 'You say what you did, make plans and deal with everyday errands.' },
+      B1: { name: 'Intermediate', goal: 'You hold a conversation, tell stories and give your opinion.' },
+      B2: { name: 'Upper intermediate', goal: 'You argue your case, add nuance and feel at ease at work.' },
+    },
+    levelLine: (level: LessonLevel) => `Level ${level}. Written in Spanish.`,
+    goalsMet: (n: number, lesson: ReadyLesson) => `${n} of ${READY[lesson].goals} goals`,
+    howToPass: (goals: number) =>
+      `You pass by meeting all ${goals} goals in one practice. With Lacuna connected, your assistant records it at the end.`,
+    retryNote: (n: number, goals: number) => `Your best practice: ${n} of ${goals} goals. Do it again to pass.`,
+    passedNote: 'You can do it again whenever you like: it stays passed.',
+    markPassed: 'Mark as passed',
+    unmark: 'Study it again',
+    loadFailed: "Couldn't load or save how your lessons are going. Try again.",
+    list: {
+      introduce: {
+        title: 'Introducing yourself',
+        goal: "Say who you are, where you're from and what you do.",
+      },
+      repair: {
+        title: "Asking for help when you don't understand",
+        goal: 'Ask people to repeat, to slow down or how to say something.',
+      },
+      routine: {
+        title: 'Talking about your day',
+        goal: 'Say what you do on a normal day, and when.',
+      },
+      cafe: {
+        title: 'Ordering in a café',
+        goal: 'Order food and drink, ask the price and pay.',
+      },
+      directions: {
+        title: 'Asking the way',
+        goal: 'Ask where a place is and follow the directions.',
+      },
+      tastes: {
+        title: 'Talking about what you like',
+        goal: "Say what you like and ask about someone else's tastes.",
+      },
+      weekend: {
+        title: 'Talking about your weekend',
+        goal: 'Say what you did, who with and how it went.',
+      },
+      shopping: {
+        title: 'Buying clothes',
+        goal: 'Ask for another size, compare and decide whether to take it.',
+      },
+      plans: {
+        title: 'Making plans with someone',
+        goal: 'Suggest a plan, find a time and confirm it.',
+      },
+      doctor: {
+        title: 'Explaining what hurts',
+        goal: 'Describe your symptoms and understand what you have to do.',
+      },
+      trip: {
+        title: 'Sorting out a train journey',
+        goal: 'Buy a ticket, ask for the platform and deal with a delay.',
+      },
+      people: {
+        title: 'Describing people you know',
+        goal: 'Say what someone is like and how you get on.',
+      },
+      experiences: {
+        title: 'Talking about experiences',
+        goal: "Say what you've done in your life and give details when asked.",
+      },
+      hotel: {
+        title: 'Complaining at a hotel',
+        goal: "Explain a problem, ask for a solution and don't settle for the first answer.",
+      },
+      story: {
+        title: 'Telling a story',
+        goal: 'Set the scene, build it up and finish the story well.',
+      },
+      advice: {
+        title: 'Giving advice',
+        goal: 'Listen to a problem, imagine options and recommend one.',
+      },
+      opinion: {
+        title: 'Giving your opinion',
+        goal: 'Say what you think, give reasons and answer someone who disagrees.',
+      },
+      interview: {
+        title: 'Doing well in a job interview',
+        goal: 'Talk about your experience and back up your skills with examples.',
+      },
+      negotiate: {
+        title: 'Negotiating a deal',
+        goal: 'Set conditions, give some ground and close a deal.',
+      },
+      news: {
+        title: 'Passing on what you were told',
+        goal: 'Report a conversation and make clear who said what.',
+      },
+      guesses: {
+        title: 'Making guesses',
+        goal: "Work out what's going on, or what happened, and say how sure you are.",
+      },
+      regrets: {
+        title: "Talking about what you'd do differently",
+        goal: "Describe a decision you'd change and what would have happened.",
+      },
+      presentation: {
+        title: 'Presenting an idea at work',
+        goal: 'Structure a short presentation and answer questions.',
+      },
+      debate: {
+        title: 'Defending a point of view',
+        goal: "Argue your case, disagree politely and give way when it's fair.",
+      },
+    },
+  },
+
+  practice: {
+    which: 'Which assistant will you practise with?',
+    other: 'Another one',
+    connected: 'Lacuna connected',
+    notConnected: 'Lacuna not connected',
+    saves: (name: string) => `What you can't say with ${name} will be saved in Words and come back in your reviews.`,
+    savesNot: (name: string) => `You can practise, but Lacuna isn't connected to ${name}: what you can't say won't be saved.`,
+    needs: "You don't need Lacuna to practise, but you do to save what you can't say: it has to be connected to your assistant.",
+    how: 'How to connect it',
+    helpPath: '/en/help#connect',
+    start: { Claude: 'Practise with Claude', ChatGPT: 'Practise with ChatGPT', other: 'Copy the script' },
+    copied: {
+      Claude: 'Script copied. If Claude opens empty, paste it and send it.',
+      ChatGPT: 'Script copied. Paste it into ChatGPT and send it.',
+      other: 'Script copied. Paste it into your assistant and send it.',
+    },
+    copyFailed: "Couldn't copy it. Open “See the script” and copy it by hand.",
+    seeScript: 'See the script',
+    script: 'Practice script',
+  },
 
   home: {
     hello: (name) => `Hi, ${name}.`,

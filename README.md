@@ -28,6 +28,7 @@ conversations.
 | `update_word` | Fix an entry or suspend it |
 | `delete_word` | Remove an entry (only when you ask) |
 | `get_stats` | Progress: totals, reviews, success rate, most-forgotten words |
+| `record_lesson` | Record how many goals of a lesson's mission you met; with all of them it is passed |
 
 The server also sends the assistant usage instructions (`src/worker/instructions.ts`), so it knows how to
 weave the words into conversation and when to capture new ones.
@@ -53,7 +54,9 @@ their language (`src/worker/limits.ts`), and nothing is saved.
   Spanish is sent from `/` to `/en/`; the language link on each page remembers the choice in a cookie.
   Someone already signed in who opens either is sent to `/app/`.
 - `/app/` is the React dashboard, after signing in with Google, in sections with their own addresses:
-  Inicio (`/app/`: the words due today and the phrase to start practising with your assistant), Palabras
+  Inicio (`/app/`: the words due today and the phrase to start practising with your assistant), Lecciones
+  (`/app/lecciones`: the roadmap from A1 to B2 and how each lesson is going; a lesson is a situation to prepare and
+  then practise with your assistant, at its own address and open without an account), Palabras
   (`/app/palabras`: search, edit, pause, delete, CSV), Progreso (`/app/progreso`: activity calendar, stages,
   reviews per day, upcoming reviews, the words you forget most), Conectar asistente (`/app/conectar`) and
   Ajustes (`/app/ajustes`: the interface language, the CSV, all your data as JSON, and deleting the
@@ -79,7 +82,8 @@ in git), and `pnpm dlx hyperframes@0.10.10 render video` renders it.
 | `src/worker` | The Cloudflare Worker: OAuth, MCP server and tools, JSON API (`/api/*`), FSRS scheduling. All SQL on words and reviews lives in `deck.ts`, scoped to one user |
 | `src/client` | The React app (Vite), served as static assets by the same Worker |
 | `src/shared` | Types shared by both: the `/api` contracts |
-| `migrations` | D1 schema: `0001` words and reviews, `0002` users (every word and review belongs to one) |
+| `src/shared/lessons.ts` | The roadmap of lessons and which are written; their content is in `src/client/lessons`, how each user is doing in `src/worker/lessons.ts` |
+| `migrations` | D1 schema: `0001` words and reviews, `0002` users (every word and review belongs to one), `0005` how each user's lessons are going |
 | `tests` | Vitest: isolation between users |
 | `scripts/e2e.mjs` | End-to-end check of the OAuth flow and every MCP tool |
 

@@ -2,6 +2,7 @@
 // Copy rules (AGENTS.md): "tú", plain and specific; buttons are a verb and an object; an assistant's own UI is named
 // with the labels the learner really sees.
 
+import { READY, type LessonId, type LessonLevel, type ReadyLesson } from '../../shared/lessons';
 import type { ReactNode } from 'react';
 import { KIND_LABELS, STATUS_LABELS } from '../../shared/labels';
 import type { Locale } from '../../shared/locale';
@@ -53,6 +54,7 @@ export const es = {
 
   routes: {
     inicio: 'Inicio',
+    lecciones: 'Lecciones',
     palabras: 'Palabras',
     progreso: 'Progreso',
     conectar: 'Conectar asistente',
@@ -132,6 +134,162 @@ export const es = {
   },
 
   copyPhrase: { idle: 'Copiar frase', copied: 'Frase copiada', failed: 'Cópiala a mano' },
+
+  lessons: {
+    sub: 'El camino de A1 a B2, hablando: cada lección es una situación que practicas con tu asistente de IA.',
+    connectTitle: 'Conecta Lacuna para guardar lo que no te salga',
+    connectText:
+      'Puedes practicar sin conectarla, pero entonces nada se guarda en Palabras ni vuelve en los repasos. Se conecta una sola vez.',
+    connectButton: 'Ver cómo conectarla',
+    connected: (names: string) => `Lacuna está conectada a ${names}: si practicas ahí, lo que no te salga se guarda en Palabras.`,
+    open: 'Abrir lección',
+    all: 'Todas las lecciones',
+    expressions: 'Expresiones que te van a servir',
+    mistakes: 'Errores típicos si hablas español',
+    dialogue: 'Así suena',
+    exercises: 'Calienta antes de hablar',
+    exercisesHint: 'Dilo en voz alta antes de abrir la respuesta. Hay más de una forma correcta.',
+    openNamed: (title: string) => `Abrir lección: ${title}`,
+    contents: 'Gramática y palabras',
+    grammar: 'Gramática',
+    words: 'Palabras y expresiones',
+    passedOf: (n: number, total: number) => `${n} de ${total} lecciones aprobadas`,
+    status: { todo: 'Sin empezar', studying: 'Estudiando', retry: 'Por repetir', passed: 'Aprobada', soon: 'En preparación' },
+    levels: {
+      A1: { name: 'Principiante', goal: 'Te presentas, pides lo que necesitas y sales del paso.' },
+      A2: { name: 'Elemental', goal: 'Cuentas lo que hiciste, haces planes y resuelves gestiones del día a día.' },
+      B1: { name: 'Intermedio', goal: 'Mantienes una conversación, cuentas historias y das tu opinión.' },
+      B2: { name: 'Intermedio alto', goal: 'Argumentas, matizas y te mueves con soltura en el trabajo.' },
+    } satisfies Record<LessonLevel, { name: string; goal: string }>,
+    levelLine: (level: LessonLevel) => `Nivel ${level}.`,
+    goalsMet: (n: number, lesson: ReadyLesson) => `${n} de ${READY[lesson].goals} objetivos`,
+    howToPass: (goals: number) =>
+      `Se aprueba cumpliendo los ${goals} objetivos en una misma práctica. Con Lacuna conectada, tu asistente lo anota al terminar.`,
+    retryNote: (n: number, goals: number) => `Tu mejor práctica: ${n} de ${goals} objetivos. Repítela para aprobarla.`,
+    passedNote: 'Puedes repetirla cuando quieras: seguirá aprobada.',
+    markPassed: 'Marcar como aprobada',
+    unmark: 'Volver a estudiarla',
+    loadFailed: 'No se pudo cargar o guardar el estado de las lecciones. Inténtalo de nuevo.',
+    list: {
+      introduce: {
+        title: 'Presentarte',
+        goal: 'Di quién eres, de dónde vienes y a qué te dedicas.',
+      },
+      repair: {
+        title: 'Pedir ayuda cuando no entiendes',
+        goal: 'Pide que te repitan, que hablen más despacio o cómo se dice algo.',
+      },
+      routine: {
+        title: 'Contar tu día a día',
+        goal: 'Explica qué haces un día normal y a qué hora.',
+      },
+      cafe: {
+        title: 'Pedir en una cafetería',
+        goal: 'Pide algo de comer y de beber, pregunta el precio y paga.',
+      },
+      directions: {
+        title: 'Preguntar cómo llegar',
+        goal: 'Pregunta dónde está un sitio y entiende las indicaciones.',
+      },
+      tastes: {
+        title: 'Hablar de lo que te gusta',
+        goal: 'Cuenta tus gustos y pregunta por los de otra persona.',
+      },
+      weekend: {
+        title: 'Contar tu fin de semana',
+        goal: 'Cuenta qué hiciste, con quién y cómo fue.',
+      },
+      shopping: {
+        title: 'Comprar ropa',
+        goal: 'Pide otra talla, compara y decide si te lo llevas.',
+      },
+      plans: {
+        title: 'Quedar con alguien',
+        goal: 'Propón un plan, busca un hueco y confirma la cita.',
+      },
+      doctor: {
+        title: 'Explicar qué te duele',
+        goal: 'Describe tus síntomas y entiende qué tienes que hacer.',
+      },
+      trip: {
+        title: 'Resolver un viaje en tren',
+        goal: 'Compra un billete, pregunta por el andén y reacciona a un retraso.',
+      },
+      people: {
+        title: 'Describir a tu gente',
+        goal: 'Explica cómo es alguien y qué relación tenéis.',
+      },
+      experiences: {
+        title: 'Hablar de experiencias',
+        goal: 'Cuenta qué has hecho en tu vida y da detalles cuando te pregunten.',
+      },
+      hotel: {
+        title: 'Quejarte en un hotel',
+        goal: 'Explica un problema, pide una solución y no te conformes con la primera respuesta.',
+      },
+      story: {
+        title: 'Contar una anécdota',
+        goal: 'Pon en situación, crea intriga y remata la historia.',
+      },
+      advice: {
+        title: 'Dar consejos',
+        goal: 'Escucha un problema, imagina opciones y recomienda una.',
+      },
+      opinion: {
+        title: 'Dar tu opinión',
+        goal: 'Di qué piensas, razónalo y responde a quien no está de acuerdo.',
+      },
+      interview: {
+        title: 'Superar una entrevista de trabajo',
+        goal: 'Habla de tu experiencia y demuestra con ejemplos lo que sabes hacer.',
+      },
+      negotiate: {
+        title: 'Negociar un acuerdo',
+        goal: 'Pon condiciones, cede en algo y cierra un trato.',
+      },
+      news: {
+        title: 'Contar lo que te dijeron',
+        goal: 'Transmite una conversación y deja claro quién dijo qué.',
+      },
+      guesses: {
+        title: 'Hacer conjeturas',
+        goal: 'Deduce qué está pasando, o qué pasó, y di lo seguro que estás.',
+      },
+      regrets: {
+        title: 'Hablar de lo que harías distinto',
+        goal: 'Cuenta una decisión que cambiarías y qué habría pasado.',
+      },
+      presentation: {
+        title: 'Presentar una idea en el trabajo',
+        goal: 'Estructura una presentación corta y responde a las preguntas.',
+      },
+      debate: {
+        title: 'Defender una postura',
+        goal: 'Argumenta, rebate con respeto y cede cuando toca.',
+      },
+    } satisfies Record<LessonId, { title: string; goal: string }>,
+  },
+
+  practice: {
+    which: '¿Con qué asistente practicas?',
+    other: 'Otro',
+    connected: 'Lacuna conectada',
+    notConnected: 'Lacuna sin conectar',
+    saves: (name: string) => `Lo que no te salga con ${name} se guardará en Palabras y volverá en tus repasos.`,
+    savesNot: (name: string) => `Puedes practicar, pero Lacuna no está conectada a ${name}: no se guardará lo que no te salga.`,
+    needs: 'No necesitas Lacuna para practicar, pero sí para guardar lo que no te salga: tiene que estar conectada a tu asistente.',
+    how: 'Cómo conectarla',
+    helpPath: '/ayuda#conectar',
+    start: { Claude: 'Practicar con Claude', ChatGPT: 'Practicar con ChatGPT', other: 'Copiar el guion' },
+    copied: {
+      Claude: 'Guion copiado. Si Claude se abre vacío, pégalo y envíalo.',
+      ChatGPT: 'Guion copiado. Pégalo en ChatGPT y envíalo.',
+      other: 'Guion copiado. Pégalo en tu asistente y envíalo.',
+    },
+    copyFailed: 'No se pudo copiar. Abre «Ver el guion» y cópialo a mano.',
+    seeScript: 'Ver el guion',
+    script: 'Guion de la práctica',
+  },
 
   home: {
     hello: (name: string) => `Hola, ${name}.`,
