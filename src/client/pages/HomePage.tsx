@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { MeResponse, StatsResponse, WordView } from '../../shared/types';
 import { api, UnauthorizedError } from '../api';
-import { ActivityCard } from '../components/Activity';
 import { CopyPhrase } from '../components/CopyPhrase';
 import { PageHead } from '../components/PageHead';
 import { PracticeWords } from '../components/PracticeWords';
+import { CardSkeleton } from '../components/Skeleton';
+import { Week } from '../components/Week';
 import { useT } from '../i18n';
 import { Link } from '../lib/router';
 import { PRACTICE_PHRASE, type Derived } from '../lib/stats';
@@ -23,8 +24,8 @@ interface Props {
 }
 
 /**
- * Inicio: what to do now, one press away (the words due, or else the lesson to go on with), the figures small
- * underneath, the latest words last. Only one of its buttons is the primary one.
+ * Inicio: what to do now, one press away (the words due, or else the lesson to go on with), then the week and the
+ * latest words. Only one of its buttons is the primary one.
  */
 export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp }: Props) {
   const t = useT();
@@ -53,7 +54,7 @@ export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp 
   const savesBlocked = me.assistants.length > 0 && counts.total === 0;
   // The assistant to name, when there is just one.
   const onlyAssistant = me.assistants.length === 1 ? me.assistants[0]!.name : null;
-  const { progress } = useLessons(true, onUnauthorized);
+  const { progress, failed } = useLessons(true, onUnauthorized);
   const lesson = progress && nextLesson(Object.values(progress), me.settings.level);
 
   return (
@@ -86,7 +87,7 @@ export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp 
       {counts.total > 0 && (
         <section className="card today" aria-labelledby="today-title">
           <h2 id="today-title" className="today-title">
-            <span className="piece" aria-hidden="true" />
+            {counts.due_now > 0 && <span className="piece" aria-hidden="true" />}
             {counts.due_now > 0 ? t.home.dueTitle(counts.due_now) : t.home.nothingDue}
           </h2>
           {counts.due_now > 0 ? (
@@ -119,16 +120,10 @@ export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp 
         </section>
       )}
 
+      {!progress && !failed && <CardSkeleton lines={2} button />}
       {lesson && <NextLesson id={lesson} progress={progress} secondary={counts.due_now > 0 || notConnected || savesBlocked} />}
 
-      <section className="figures" aria-label={t.home.summary}>
-        <Figure label={t.home.saved} value={t.number(counts.total)} />
-        <Figure label={t.home.reviewsToday} value={t.number(derived.today)} />
-        <Figure label={t.home.rate} value={derived.rate === null ? '–' : t.percent(derived.rate)} />
-        <Figure label={t.home.learned} value={t.number(counts.review)} />
-      </section>
-
-      {counts.total > 0 && <ActivityCard derived={derived} />}
+      {(counts.total > 0 || derived.streak > 0) && <Week counts={counts} derived={derived} />}
 
       {latest && latest.length > 0 && (
         <section className="card">
@@ -150,14 +145,5 @@ export function HomePage({ me, stats, derived, onUnauthorized, onPermissionHelp 
         </section>
       )}
     </>
-  );
-}
-
-function Figure({ label, value }: { label: string; value: string | number }) {
-  return (
-    <div className="figure">
-      <span className="figure-label">{label}</span>
-      <span className="figure-value">{value}</span>
-    </div>
   );
 }

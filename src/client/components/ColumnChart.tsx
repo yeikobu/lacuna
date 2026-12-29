@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useT } from '../i18n';
 import { capitalize } from '../lib/days';
 import { useTooltip, type TipRow } from './Tooltip';
@@ -23,8 +24,9 @@ interface Props {
   unit?: [one: string, many: string];
 }
 
-const W = 560;
 const H = 200;
+/** Narrower than this, day labels would touch: every other one stays. */
+const NARROW = 400;
 const PAD = { left: 28, right: 4, top: 8, bottom: 22 };
 
 /** Counts: the top tick and the midline must both be whole numbers. */
@@ -38,11 +40,23 @@ function niceMax(m: number): number {
 /**
  * Stacked columns, one per day. Bars cap at 24px, 4px rounded top on the topmost segment only,
  * square at the baseline, 2px surface gap between stacked segments. Each day's full-height band is
- * its hover/focus target.
+ * its hover/focus target. Drawn at the width it has on screen, so its text keeps its size on a phone.
  */
 export function ColumnChart({ columns, series, labelEvery, ariaLabel, unit }: Props) {
   const t = useT();
   const tooltip = useTooltip();
+  const svg = useRef<SVGSVGElement>(null);
+  const [W, setW] = useState(560);
+  useLayoutEffect(() => {
+    const el = svg.current;
+    if (!el) return;
+    const measure = () => setW((w) => Math.round(el.clientWidth) || w);
+    measure();
+    const watcher = new ResizeObserver(measure);
+    watcher.observe(el);
+    return () => watcher.disconnect();
+  }, []);
+  const every = Math.abs(labelEvery) * (W < NARROW ? 2 : 1);
   const plotW = W - PAD.left - PAD.right;
   const plotH = H - PAD.top - PAD.bottom;
   const max = niceMax(Math.max(1, ...columns.map((c) => c.values.reduce((a, b) => a + b, 0))));
@@ -63,7 +77,7 @@ export function ColumnChart({ columns, series, labelEvery, ariaLabel, unit }: Pr
   ];
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="cols" role="group" aria-label={ariaLabel}>
+    <svg ref={svg} viewBox={`0 0 ${W} ${H}`} height={H} className="cols" role="group" aria-label={ariaLabel}>
       {[0, max / 2, max].map((v) => (
         <g key={v}>
           <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} className={v === 0 ? 'axis' : 'grid'} />
@@ -106,8 +120,8 @@ export function ColumnChart({ columns, series, labelEvery, ariaLabel, unit }: Pr
               base = top;
               return <path key={s} d={d} className={`bar ${series[s]!.className}`} />;
             })}
-            {fromAnchor % Math.abs(labelEvery) === 0 && (
-              <text x={x + barW / 2} y={H - 6} className="tick" textAnchor="middle">
+            {fromAnchor % every === 0 && (
+              <text x={x + barW / 2} y={H - 6} className="tick" textAnchor={i === columns.length - 1 ? 'end' : i === 0 ? 'start' : 'middle'}>
                 {t.fmt.short.format(c.day)}
               </text>
             )}

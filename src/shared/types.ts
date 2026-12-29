@@ -14,6 +14,8 @@ export interface StatsResponse {
   /** Due times of active words due within the next 15 days (overdue included). */
   upcoming: number[];
   hardest: { term: string; forgotten: number }[];
+  /** When a lesson was practised, over the same ~400 days. */
+  lessons: number[];
 }
 
 export interface WordView {

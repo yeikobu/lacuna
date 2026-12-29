@@ -4,22 +4,19 @@ import { capitalize } from '../lib/days';
 import type { ActivityDay, Derived } from '../lib/stats';
 import { useTooltip } from './Tooltip';
 
-/** The habit at a glance, on Inicio and Progreso: the streak and a year of practice days. */
+/** The habit at a glance (Progreso): the streak and the practice days since the first, up to a year. */
 export function ActivityCard({ derived }: { derived: Derived }) {
   const t = useT();
   return (
     <section className="card">
-      <div className="card-head">
-        <h2>{t.activity.title}</h2>
-        <span className="muted small">{derived.streak > 0 ? t.activity.streak(derived.streak) : t.activity.noStreak}</span>
-      </div>
+      <h2>{derived.streak > 0 ? t.activity.streak(derived.streak) : t.activity.title}</h2>
       <p className="sub">{derived.activeDays > 0 ? t.activity.activeDays(derived.activeDays) : t.activity.empty}</p>
       <Activity weeks={derived.activity} activeDays={derived.activeDays} />
     </section>
   );
 }
 
-/** Reviews per day, a week per column (Monday on top), in four steps of the brand blue. It fills the card's
+/** Words reviewed and lessons practised per day, a week per column (Monday on top), in four steps of the brand blue. It fills the card's
     width; on a narrow screen it scrolls sideways and starts at the most recent weeks. */
 function Activity({ weeks, activeDays }: { weeks: ActivityDay[][]; activeDays: number }) {
   const t = useT();
@@ -55,10 +52,10 @@ function Activity({ weeks, activeDays }: { weeks: ActivityDay[][]; activeDays: n
           </span>
         ))}
         {weeks.map((week, w) =>
-          week.map(({ day, reviews }, d) => (
+          week.map(({ day, reviews, lessons }, d) => (
             <span
               key={day}
-              className={`cell ${level(reviews)}`}
+              className={`cell ${level(reviews + lessons)}`}
               style={{ gridRow: d + 2, gridColumn: w + 2 }}
               onMouseEnter={
                 reviews < 0
@@ -67,6 +64,7 @@ function Activity({ weeks, activeDays }: { weeks: ActivityDay[][]; activeDays: n
                       tooltip.show(e.currentTarget, [
                         { value: capitalize(t.fmt.day.format(day)) },
                         { value: reviews, label: t.activity.reviewUnit[reviews === 1 ? 0 : 1] },
+                        ...(lessons > 0 ? [{ value: lessons, label: t.activity.lessonUnit[lessons === 1 ? 0 : 1] }] : []),
                       ])
               }
               onMouseLeave={tooltip.hide}

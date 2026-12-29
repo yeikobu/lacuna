@@ -335,6 +335,7 @@ export const es = {
   },
 
   home: {
+    summary: 'Resumen',
     hello: (name: string) => `Hola, ${name}.`,
     startTitle: 'Conecta Lacuna a tu asistente de IA',
     startText:
@@ -357,11 +358,6 @@ export const es = {
         O díselo tú, mejor en modo voz: <q lang="en">{phrase}</q>
       </>
     ),
-    summary: 'Resumen',
-    saved: 'Guardadas',
-    reviewsToday: 'Repasos hoy',
-    rate: 'Acierto, 30 días',
-    learned: 'Consolidadas',
     latest: 'Últimas guardadas',
     seeAll: 'Ver todas',
   },
@@ -431,6 +427,13 @@ export const es = {
 
   progress: {
     standing: 'En qué punto están',
+    standingIs: (n: number, total: number) => `Has consolidado ${n} de tus ${p(total, 'palabra', 'palabras')}`,
+    rateIs: (rate: string) => `Aciertas el ${rate} de tus repasos`,
+    soonIs: (n: number) => (n === 1 ? 'Te toca 1 palabra en 7 días' : `Te tocan ${n} palabras en 7 días`),
+    hardestIs: (term: string) => `«${term}» se te resiste`,
+    practiseThese: 'Practicar estas palabras',
+    lessonsPassed: (n: number, total: number) => `${n} de ${total} lecciones aprobadas`,
+    seeLessons: 'Ver lecciones',
     stages: { new: 'Nuevas', learning: 'Aprendiendo', review: 'Consolidadas' },
     paused: 'Pausadas',
     noWords: 'Aún no hay palabras. Aparecerán aquí cuando tu asistente las guarde durante tus conversaciones.',
@@ -452,22 +455,35 @@ export const es = {
 
   activity: {
     title: 'Actividad',
-    streak: (n: number) => `Racha: ${p(n, 'día', 'días')}`,
-    noStreak: 'Sin racha ahora mismo',
-    activeDays: (n: number) => `Has repasado ${p(n, 'día', 'días')} en el último año.`,
-    empty: 'Aquí verás los días en que repasas con tu asistente.',
-    label: (n: number) => `Calendario de actividad: ${p(n, 'día', 'días')} con repasos en el último año.`,
+    streak: (n: number) => `${p(n, 'día seguido', 'días seguidos')}`,
+    noStreak: 'Practica hoy y empieza una racha',
+    today: (reviews: number, lessons: number) =>
+      `Hoy llevas ${[reviews > 0 && p(reviews, 'repaso', 'repasos'), lessons > 0 && p(lessons, 'lección', 'lecciones')].filter(Boolean).join(' y ')}.`,
+    notToday: 'Hoy aún no has practicado.',
+    seeProgress: 'Ver progreso',
+    weekLabel: (n: number) => `Has practicado ${n} de los últimos 7 días.`,
+    /** Sunday first, like Date.getDay(). */
+    days: ['D', 'L', 'M', 'X', 'J', 'V', 'S'],
+    totals: (saved: number, learned: number) =>
+      `${p(saved, 'palabra guardada', 'palabras guardadas')} · ${p(learned, 'consolidada', 'consolidadas')}`,
+    rate: (rate: string) => `${rate} de acierto en 30 días`,
+    activeDays: (n: number) => `Has practicado ${p(n, 'día', 'días')} en el último año.`,
+    empty: 'Aquí verás los días en que practicas con tu asistente.',
+    label: (n: number) => `Calendario de actividad: ${p(n, 'día', 'días')} con práctica en el último año.`,
     /** Monday first; every other day is labelled. */
     weekdays: ['L', '', 'X', '', 'V', '', 'D'],
     reviewUnit: ['repaso', 'repasos'] as [string, string],
+    lessonUnit: ['lección', 'lecciones'] as [string, string],
     less: 'Menos',
     more: 'Más',
   },
 
   settings: {
     claudeTitle: 'Cómo te habla tu asistente',
-    claudeSub: 'Tu asistente lee estos ajustes cada vez que empieza una conversación con Lacuna.',
-    saved: 'Cambios guardados.',
+    saved: 'Guardado. Tu asistente lo tendrá en cuenta en la próxima conversación.',
+    autosave: 'Los cambios se guardan solos.',
+    appTitle: 'La app',
+    accountTitle: 'Tu cuenta',
     claude: 'Asistente de IA',
     connected: (names: string) => `Conectado: ${names}. La guía sigue aquí por si conectas otro.`,
     notConnected: 'Aún no hay ningún asistente conectado.',
@@ -528,6 +544,9 @@ export const es = {
         Palabras nuevas al día: <strong>{n}</strong>
       </>
     ),
+    newPerDayTitle: 'Palabras nuevas al día',
+    fewer: 'Una menos',
+    more: 'Una más',
     newPerDayHint: 'Tu asistente anota todas las palabras que te falten; esto solo limita cuántas empieza a practicar contigo cada día.',
     newPerDayValue: (n: number) => `${p(n, 'palabra nueva', 'palabras nuevas')} al día`,
     failed: 'No se pudieron guardar los ajustes. Inténtalo de nuevo.',

@@ -83,7 +83,7 @@ in git), and `pnpm dlx hyperframes@0.10.10 render video` renders it.
 | `src/client` | The React app (Vite), served as static assets by the same Worker |
 | `src/shared` | Types shared by both: the `/api` contracts |
 | `src/shared/lessons.ts` | The roadmap of lessons and which are written; their content is in `src/client/lessons`, how each user is doing in `src/worker/lessons.ts` |
-| `migrations` | D1 schema: `0001` words and reviews, `0002` users (every word and review belongs to one), `0005` how each user's lessons are going |
+| `migrations` | D1 schema: `0001` words and reviews, `0002` users (every word and review belongs to one), `0005` how each user's lessons are going, `0006` each time they practised one |
 | `tests` | Vitest: isolation between users |
 | `scripts/e2e.mjs` | End-to-end check of the OAuth flow and every MCP tool |
 

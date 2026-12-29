@@ -55,6 +55,10 @@ design language. A change to how something looks is made so that it holds everyw
   "your assistant" and asks which one on pressing it (`<PracticeButton>`); then it opens that assistant itself,
   with the text copied in case it opens empty. A row that opens or leads somewhere
   is pressable whole and says so with a chevron; it shows one state, and the rest on opening it.
+- **Say it, save it, show it.** A card about figures is headed by its conclusion ("Aciertas el 91 % de tus
+  repasos"), with the chart as the proof. Settings save themselves and say so: no save buttons in Ajustes. While
+  something loads, its shape is there (`Skeleton.tsx`), never a blank page. Anything pressed by a finger is 44px
+  tall, fields are 16px, and the text of a chart keeps its size on a phone.
 - **App structure.** The app is a shell (`Dashboard.tsx`): a sidebar on wide screens (Inicio, Lecciones,
   Palabras, Progreso, then Conectar asistente and Ajustes, the account at the bottom) and a tab bar at the bottom on
   phones (Inicio, Lecciones, Palabras, Progreso, Ajustes; Conectar asistente is reached from Ajustes and from Inicio until

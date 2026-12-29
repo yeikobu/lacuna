@@ -4,11 +4,13 @@ import { api, UnauthorizedError } from './api';
 import { Brand } from './components/Brand';
 import { Dashboard } from './components/Dashboard';
 import { Login } from './components/Login';
+import { LoadingShell } from './components/Shell';
 import { LegalAccept } from './components/LegalLinks';
 import { SettingsForm } from './components/SettingsForm';
 import { useT } from './i18n';
 import { isLesson } from './lessons';
 import { useRoute } from './lib/router';
+import { rememberSignedIn, wasSignedIn } from './lib/session';
 import { LessonPage } from './pages/LessonPage';
 
 type State =
@@ -44,6 +46,26 @@ export function App() {
     return () => controller.abort();
   }, [load]);
 
+  useEffect(() => {
+    if (state.kind === 'ready') rememberSignedIn(true);
+    if (state.kind === 'signed-out' || state.kind === 'deleted') rememberSignedIn(false);
+  }, [state.kind]);
+
+  // Back from the assistant, what it recorded meanwhile: quietly, and if it fails what is on screen stays.
+  const ready = state.kind === 'ready';
+  useEffect(() => {
+    if (!ready) return;
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return;
+      api.stats().then(
+        (stats) => setState((s) => (s.kind === 'ready' ? { ...s, stats } : s)),
+        () => undefined,
+      );
+    };
+    document.addEventListener('visibilitychange', refresh);
+    return () => document.removeEventListener('visibilitychange', refresh);
+  }, [ready]);
+
   const signOut = useCallback(() => setState({ kind: 'signed-out' }), []);
 
   const logout = async () => {
@@ -53,7 +75,7 @@ export function App() {
 
   switch (state.kind) {
     case 'loading':
-      return null;
+      return wasSignedIn() ? <LoadingShell /> : null;
     case 'signed-out':
       // A lesson can be read and practised without an account; everything else asks to sign in.
       if (isLesson(route)) {
@@ -73,7 +95,7 @@ export function App() {
     case 'setup':
       return (
         <main className="welcome">
-          <Brand />
+          <Brand href="/app/" />
           <h1>{t.app.welcomeTitle}</h1>
           <p className="sub">{t.app.welcomeSub}</p>
           <SettingsForm
@@ -89,7 +111,7 @@ export function App() {
       return (
         <main className="narrow">
           <h1>
-            <Brand />
+            <Brand href="/app/" />
           </h1>
           <p className="notice">{t.app.loadFailed}</p>
           <button onClick={() => void load()}>{t.app.retry}</button>

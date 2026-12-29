@@ -22,7 +22,7 @@ export function StatusBar({ counts }: { counts: StatsResponse['counts'] }) {
     <>
       <div className="segbar" role="img" aria-label={parts.map((p) => `${p.label}: ${p.n}`).join(', ')}>
         {parts.map((p) => {
-          const rows = [{ value: `${p.n} (${p.share}%)`, label: p.label }];
+          const rows = [{ value: `${p.n} (${t.percent(p.share)})`, label: p.label }];
           return (
             <div
               key={p.key}
@@ -33,9 +33,7 @@ export function StatusBar({ counts }: { counts: StatsResponse['counts'] }) {
               onPointerLeave={tooltip.hide}
               onFocus={(e) => tooltip.show(e.currentTarget, rows)}
               onBlur={tooltip.hide}
-            >
-              {p.share >= 12 && <span className="seg-text">{p.share}%</span>}
-            </div>
+            />
           );
         })}
       </div>
@@ -43,7 +41,7 @@ export function StatusBar({ counts }: { counts: StatsResponse['counts'] }) {
         {parts.map((p) => (
           <li key={p.key}>
             <span className={`swatch seg-${p.key}`} />
-            {p.label} <strong>{p.n}</strong>
+            {p.label} <strong>{p.n}</strong> {t.percent(p.share)}
           </li>
         ))}
         {counts.suspended > 0 && (

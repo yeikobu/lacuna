@@ -98,6 +98,15 @@ describe('progress', () => {
     expect((await lessons(ANA))[0]!.status).toBe('passed');
   });
 
+  it('dates each practice the assistant records, for the streak: not setting off, nor marking it by hand', async () => {
+    const { lessons: practised } = await new Deck(db, ANA).dashboardStats();
+    expect(practised).toHaveLength(4);
+    expect(Date.now() - practised.at(-1)!).toBeLessThan(60_000);
+    await call('PUT', '/api/lessons/hotel', BRUNO, { passed: true });
+    expect((await new Deck(db, BRUNO).dashboardStats()).lessons).toEqual([]);
+    await db.prepare('DELETE FROM lesson_progress WHERE user_id = ?').bind(BRUNO).run();
+  });
+
   it("belongs to one user: another's is untouched", async () => {
     expect(await lessons(BRUNO)).toEqual([]);
   });
@@ -121,8 +130,10 @@ describe('progress', () => {
     const data = await accountExport(db, ANA, undefined);
     expect(data!.lessons).toHaveLength(1);
     expect(data!.lessons[0]).toMatchObject({ lesson: 'hotel', status: 'passed', goalsMet: 4 });
+    expect(data!.lessons[0]!.practices.map((p) => p.goalsMet)).toEqual([3, 1, 4, 0]);
     await deleteAccount(db, ANA, undefined);
     const left = await db.prepare('SELECT user_id FROM lesson_progress').all<{ user_id: string }>();
     expect(left.results).toEqual([{ user_id: 'bruno' }]);
+    expect((await db.prepare('SELECT COUNT(*) AS n FROM lesson_practices').first<{ n: number }>())!.n).toBe(0);
   });
 });

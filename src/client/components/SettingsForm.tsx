@@ -11,9 +11,21 @@ import { api, UnauthorizedError } from '../api';
 import { useT } from '../i18n';
 
 /** The browser's language, when it is one of ours; otherwise Spanish. */
-function guessNativeLanguage(): NativeLanguage {
+export function guessNativeLanguage(): NativeLanguage {
   const code = (navigator.language || 'es').split('-')[0]!.toLowerCase();
   return (NATIVE_LANGUAGES as readonly string[]).includes(code) ? (code as NativeLanguage) : 'es';
+}
+
+export function useNativeLanguages() {
+  const t = useT();
+  // Language names in the interface language, sorted the way its readers expect.
+  return useMemo(() => {
+    const names = new Intl.DisplayNames([t.locale], { type: 'language' });
+    return NATIVE_LANGUAGES.map((code) => {
+      const name = names.of(code) ?? code;
+      return { code, name: name.charAt(0).toUpperCase() + name.slice(1) };
+    }).sort((a, b) => a.name.localeCompare(b.name, t.locale));
+  }, [t.locale]);
 }
 
 interface Props {
@@ -24,6 +36,7 @@ interface Props {
   onUnauthorized: () => void;
 }
 
+/** The three questions of the welcome page. In Ajustes each saves itself (AssistantSettings). */
 export function SettingsForm({ initial, submitLabel, onSaved, onCancel, onUnauthorized }: Props) {
   const t = useT();
   const [nativeLanguage, setNativeLanguage] = useState<NativeLanguage>(initial.nativeLanguage ?? guessNativeLanguage());
@@ -32,14 +45,7 @@ export function SettingsForm({ initial, submitLabel, onSaved, onCancel, onUnauth
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  // Language names in the interface language, sorted the way its readers expect.
-  const languages = useMemo(() => {
-    const names = new Intl.DisplayNames([t.locale], { type: 'language' });
-    return NATIVE_LANGUAGES.map((code) => {
-      const name = names.of(code) ?? code;
-      return { code, name: name.charAt(0).toUpperCase() + name.slice(1) };
-    }).sort((a, b) => a.name.localeCompare(b.name, t.locale));
-  }, [t.locale]);
+  const languages = useNativeLanguages();
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();

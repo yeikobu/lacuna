@@ -302,7 +302,7 @@ export class Deck {
 
   async dashboardStats(): Promise<StatsResponse> {
     const now = Date.now();
-    const [counts, reviews, upcoming, hardest] = await this.db.batch([
+    const [counts, reviews, upcoming, hardest, lessons] = await this.db.batch([
       this.db
         .prepare(
           `SELECT COUNT(*) AS total,
@@ -321,6 +321,7 @@ export class Deck {
         .prepare('SELECT due_at AS t FROM words WHERE user_id = ? AND suspended = 0 AND state != 0 AND due_at < ?')
         .bind(this.userId, now + 15 * DAY),
       this.hardestQuery(),
+      this.lessons.practisedSinceStatement(now - 400 * DAY),
     ]);
     return {
       now,
@@ -328,6 +329,7 @@ export class Deck {
       reviews: reviews!.results as StatsResponse['reviews'],
       upcoming: (upcoming!.results as { t: number }[]).map((row) => row.t),
       hardest: hardest!.results as StatsResponse['hardest'],
+      lessons: (lessons!.results as { t: number }[]).map((row) => row.t),
     };
   }
 

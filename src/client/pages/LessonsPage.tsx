@@ -3,6 +3,7 @@ import { isReady, LESSON_LEVELS, levelOf, nextLesson, READY, ROADMAP, type Lesso
 import type { MeResponse } from '../../shared/types';
 import { LessonMark, LessonPill, stateOf } from '../components/LessonStatus';
 import { PageHead } from '../components/PageHead';
+import { CardSkeleton } from '../components/Skeleton';
 import { useT } from '../i18n';
 import { SYLLABUS } from '../lessons/roadmap';
 import { useLessons, type LessonsState } from '../lib/lessons';
@@ -24,6 +25,7 @@ export function LessonsPage({ me, onUnauthorized }: { me: MeResponse; onUnauthor
           {t.lessons.loadFailed}
         </p>
       )}
+      {!progress && !failed && <CardSkeleton lines={2} button />}
       {next && <NextLesson id={next} progress={progress} />}
       {/* Practising needs nothing; saving needs Lacuna connected. Said before the first lesson, not after it. */}
       {me.assistants.length === 0 && (

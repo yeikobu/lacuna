@@ -331,6 +331,7 @@ export const en: Messages = {
   },
 
   home: {
+    summary: 'Summary',
     hello: (name) => `Hi, ${name}.`,
     startTitle: 'Connect Lacuna to your AI assistant',
     startText:
@@ -352,11 +353,6 @@ export const en: Messages = {
         Or say it yourself, best in voice mode: <q>{phrase}</q>
       </>
     ),
-    summary: 'Summary',
-    saved: 'Saved',
-    reviewsToday: 'Reviews today',
-    rate: 'Right, last 30 days',
-    learned: 'Learned',
     latest: 'Latest saved',
     seeAll: 'See all',
   },
@@ -426,6 +422,13 @@ export const en: Messages = {
 
   progress: {
     standing: 'Where your words stand',
+    standingIs: (n, total) => `You've learned ${n} of your ${p(total, 'word', 'words')}`,
+    rateIs: (rate) => `You get ${rate} of your reviews right`,
+    soonIs: (n) => `${p(n, 'word', 'words')} due in 7 days`,
+    hardestIs: (term) => `You keep missing “${term}”`,
+    practiseThese: 'Practise these words',
+    lessonsPassed: (n, total) => `${n} of ${total} lessons passed`,
+    seeLessons: 'See lessons',
     stages: { new: 'New', learning: 'Learning', review: 'Learned' },
     paused: 'Paused',
     noWords: "No words yet. They'll appear here when your assistant saves them during your conversations.",
@@ -447,21 +450,32 @@ export const en: Messages = {
 
   activity: {
     title: 'Activity',
-    streak: (n) => `Streak: ${p(n, 'day', 'days')}`,
-    noStreak: 'No streak right now',
-    activeDays: (n) => `You've reviewed on ${p(n, 'day', 'days')} in the past year.`,
-    empty: "Here you'll see the days you review with your assistant.",
-    label: (n) => `Activity calendar: ${p(n, 'day', 'days')} with reviews in the past year.`,
+    streak: (n) => `${p(n, 'day', 'days')} in a row`,
+    noStreak: 'Practise today and start a streak',
+    today: (reviews, lessons) =>
+      `${[reviews > 0 && p(reviews, 'review', 'reviews'), lessons > 0 && p(lessons, 'lesson', 'lessons')].filter(Boolean).join(' and ')} so far today.`,
+    notToday: "You haven't practised today yet.",
+    seeProgress: 'See progress',
+    weekLabel: (n) => `You've practised on ${n} of the last 7 days.`,
+    days: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+    totals: (saved, learned) => `${p(saved, 'word', 'words')} saved · ${learned} learned`,
+    rate: (rate) => `${rate} right in 30 days`,
+    activeDays: (n) => `You've practised on ${p(n, 'day', 'days')} in the past year.`,
+    empty: "Here you'll see the days you practise with your assistant.",
+    label: (n) => `Activity calendar: ${p(n, 'day', 'days')} with practice in the past year.`,
     weekdays: ['M', '', 'W', '', 'F', '', 'S'],
     reviewUnit: ['review', 'reviews'],
+    lessonUnit: ['lesson', 'lessons'],
     less: 'Less',
     more: 'More',
   },
 
   settings: {
     claudeTitle: 'How your assistant talks to you',
-    claudeSub: 'Your assistant reads these settings every time it starts a conversation with Lacuna.',
-    saved: 'Changes saved.',
+    saved: 'Saved. Your assistant will use it from the next conversation.',
+    autosave: 'Changes save themselves.',
+    appTitle: 'The app',
+    accountTitle: 'Your account',
     claude: 'AI assistant',
     connected: (names) => `Connected: ${names}. The guide is still here in case you connect another.`,
     notConnected: 'No assistant connected yet.',
@@ -521,6 +535,9 @@ export const en: Messages = {
         New words a day: <strong>{n}</strong>
       </>
     ),
+    newPerDayTitle: 'New words a day',
+    fewer: 'One fewer',
+    more: 'One more',
     newPerDayHint: "Your assistant notes down every word you're missing; this only limits how many it starts practising with you each day.",
     newPerDayValue: (n) => `${p(n, 'new word', 'new words')} a day`,
     failed: "Couldn't save the settings. Try again.",

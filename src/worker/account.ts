@@ -54,7 +54,11 @@ export async function accountExport(db: D1Database, userId: UserId, oauth: Grant
   const user = await db.prepare('SELECT * FROM users WHERE id = ?').bind(userId).first<UserRecord>();
   if (!user) return null;
   const deck = new Deck(db, userId);
-  const [{ words, reviews }, lessons] = await Promise.all([deck.exportAll(), deck.lessons.rows()]);
+  const [{ words, reviews }, lessons, practices] = await Promise.all([
+    deck.exportAll(),
+    deck.lessons.rows(),
+    deck.lessons.practices(),
+  ]);
   const grants = oauth ? await allGrants(oauth, userId).catch(() => null) : [];
   const terms = new Map(words.map((w) => [w.id, w.term]));
 
@@ -109,6 +113,9 @@ export async function accountExport(db: D1Database, userId: UserId, oauth: Grant
       startedAt: iso(l.started_at),
       passedAt: iso(l.passed_at),
       updatedAt: iso(l.updated_at),
+      practices: practices
+        .filter((p) => p.lesson === l.lesson)
+        .map((p) => ({ goalsMet: p.goals_met, practisedAt: iso(p.practised_at) })),
     })),
     // Apps (Claude) allowed to read and change the deck; null if they could not be listed just now.
     connections:
@@ -127,7 +134,7 @@ export async function deleteAccount(db: D1Database, userId: UserId, oauth: Revok
     for (const grant of await allGrants(oauth, userId)) await oauth.revokeGrant(grant.id, userId);
   }
   await db.batch([
-    new Deck(db, userId).lessons.deleteAllStatement(),
+    ...new Deck(db, userId).lessons.deleteAllStatements(),
     ...new Deck(db, userId).deleteAllStatements(),
     db.prepare('DELETE FROM users WHERE id = ?').bind(userId),
   ]);

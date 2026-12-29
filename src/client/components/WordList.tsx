@@ -4,6 +4,7 @@ import { api, UnauthorizedError } from '../api';
 import { useT } from '../i18n';
 import { Modal } from './Modal';
 import { PageHead } from './PageHead';
+import { RowsSkeleton } from './Skeleton';
 import { WordEditor } from './WordEditor';
 
 const FILTERS: WordFilter[] = ['', 'due', 'new', 'learning', 'review', 'suspended'];
@@ -111,6 +112,7 @@ export function WordList({ counts, onUnauthorized, onChanged }: Props) {
         ))}
       </div>
       {failed && <p className="notice">{t.words.loadFailed}</p>}
+      {!data && !failed && <RowsSkeleton />}
       {data &&
         (data.words.length ? (
           <>

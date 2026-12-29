@@ -13,6 +13,12 @@ interface LessonRow {
   updated_at: number;
 }
 
+interface PracticeRow {
+  lesson: string;
+  goals_met: number;
+  practised_at: number;
+}
+
 const COLUMNS = 'lesson, status, goals_met, attempts, started_at, passed_at, updated_at';
 
 export class Lessons {
@@ -28,6 +34,22 @@ export class Lessons {
       .bind(this.userId)
       .all<LessonRow>();
     return results;
+  }
+
+  /** Every practice recorded, oldest first: for the data download. */
+  async practices(): Promise<PracticeRow[]> {
+    const { results } = await this.db
+      .prepare('SELECT lesson, goals_met, practised_at FROM lesson_practices WHERE user_id = ? ORDER BY practised_at')
+      .bind(this.userId)
+      .all<PracticeRow>();
+    return results;
+  }
+
+  /** When lessons were practised since a moment (`t`): the dashboard batches it with its other figures. */
+  practisedSinceStatement(since: number): D1PreparedStatement {
+    return this.db
+      .prepare('SELECT practised_at AS t FROM lesson_practices WHERE user_id = ? AND practised_at >= ? ORDER BY practised_at')
+      .bind(this.userId, since);
   }
 
   async list(): Promise<LessonProgress[]> {
@@ -48,12 +70,13 @@ export class Lessons {
 
   /**
    * An attempt judged by the assistant: passed with every goal met, otherwise to try again. A lesson passed
-   * once stays passed, and the best attempt is the one kept.
+   * once stays passed, and its progress keeps the best attempt; each one is also kept with its date, for the
+   * streak and the calendar.
    */
   async record(lesson: ReadyLesson, goalsMet: number): Promise<LessonProgress> {
     const now = Date.now();
     const passed = goalsMet >= READY[lesson].goals;
-    const row = await this.db
+    const progress = this.db
       .prepare(
         `INSERT INTO lesson_progress (user_id, lesson, status, goals_met, attempts, started_at, passed_at, updated_at)
          VALUES (?1, ?2, ?3, ?4, 1, ?5, ?6, ?5)
@@ -65,9 +88,13 @@ export class Lessons {
            updated_at = excluded.updated_at
          RETURNING ${COLUMNS}`,
       )
-      .bind(this.userId, lesson, passed ? 'passed' : 'retry', goalsMet, now, passed ? now : null)
-      .first<LessonRow>();
-    return { lesson, status: row!.status, goalsMet: row!.goals_met, attempts: row!.attempts };
+      .bind(this.userId, lesson, passed ? 'passed' : 'retry', goalsMet, now, passed ? now : null);
+    const practice = this.db
+      .prepare('INSERT INTO lesson_practices (user_id, lesson, goals_met, practised_at) VALUES (?, ?, ?, ?)')
+      .bind(this.userId, lesson, goalsMet, now);
+    const [recorded] = await this.db.batch<LessonRow>([progress, practice]);
+    const row = recorded!.results[0]!;
+    return { lesson, status: row.status, goalsMet: row.goals_met, attempts: row.attempts };
   }
 
   /** The learner decides: passed, or back to studying (for whoever practises without Lacuna connected). */
@@ -82,7 +109,9 @@ export class Lessons {
       .run();
   }
 
-  deleteAllStatement(): D1PreparedStatement {
-    return this.db.prepare('DELETE FROM lesson_progress WHERE user_id = ?').bind(this.userId);
+  deleteAllStatements(): D1PreparedStatement[] {
+    return ['lesson_practices', 'lesson_progress'].map((table) =>
+      this.db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).bind(this.userId),
+    );
   }
 }
