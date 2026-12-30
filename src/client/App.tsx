@@ -68,9 +68,13 @@ export function App() {
 
   const signOut = useCallback(() => setState({ kind: 'signed-out' }), []);
 
+  /** Signing out leaves the app for the landing (the Worker picks its language); a session that expires asks to sign in. */
   const logout = async () => {
     await api.logout();
-    setState({ kind: 'signed-out' });
+    rememberSignedIn(false);
+    // Should the Back button bring this page back as it was, it must not show the account that has just left.
+    window.addEventListener('pageshow', () => setState({ kind: 'signed-out' }), { once: true });
+    window.location.replace('/');
   };
 
   switch (state.kind) {
