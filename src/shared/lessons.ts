@@ -32,6 +32,12 @@ export const READY = {
   tastes: { slug: 'hablar-de-lo-que-te-gusta', goals: 4 },
   abilities: { slug: 'decir-que-sabes-hacer', goals: 4 },
   now: { slug: 'contar-que-estas-haciendo', goals: 4 },
+  weekend: { slug: 'contar-tu-fin-de-semana', goals: 4 },
+  shopping: { slug: 'comprar-ropa', goals: 4 },
+  plans: { slug: 'quedar-con-alguien', goals: 4 },
+  doctor: { slug: 'explicar-que-te-duele', goals: 4 },
+  trip: { slug: 'resolver-un-viaje-en-tren', goals: 4 },
+  people: { slug: 'describir-a-tu-gente', goals: 4 },
   hotel: { slug: 'quejarte-en-un-hotel', goals: 4 },
 } as const satisfies Partial<Record<LessonId, { slug: string; goals: number }>>;
 

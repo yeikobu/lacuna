@@ -1,4 +1,4 @@
-interface BeginnerScene {
+interface Scene {
   /** The lesson's id, for record_lesson. */
   id: string;
   /** Who the assistant is, where we are and what I want, addressed to the assistant. */
@@ -10,28 +10,62 @@ interface BeginnerScene {
   goals: string[];
 }
 
+/** What changes from one level to the next in the rules of the scene. */
+interface Rules {
+  learner: string;
+  speech: string;
+  /** How the assistant draws more out of the learner, where the level asks for it. */
+  draw: string[];
+  turns: string;
+  stuck: string;
+}
+
+const A1: Rules = {
+  learner: 'a beginner (A1)',
+  speech: 'Be warm and patient. Use very common words and short, simple sentences in British English: one or two per turn, and only one question at a time.',
+  draw: [],
+  turns: 'ten',
+  stuck:
+    'If I get stuck or answer in Spanish, step out for a moment, in Spanish: give me one short sentence in English with its translation and invite me to say it. Then go straight back to the scene.',
+};
+
+const A2: Rules = {
+  learner: 'an elementary learner (A2)',
+  speech:
+    'Be friendly and natural. Use everyday words and fairly short sentences in British English: one to three per turn, and only one question at a time. React to what I say before you go on.',
+  draw: ["If I answer in one or two words when there is more to say, ask me for a little more, once. Don't turn it into an interview."],
+  turns: 'twelve',
+  stuck:
+    'If I get stuck or answer in Spanish, first ask me again in easier English. If I still can\'t, step out for a moment, in Spanish: give me one short sentence in English with its translation and invite me to say it. Then go straight back to the scene.',
+};
+
+/** The practice script of an A1 lesson. */
+export const beginnerScript = (scene: Scene): string => sceneScript(A1, scene);
+/** The practice script of an A2 lesson: longer turns, more to say and a hint before the answer. */
+export const elementaryScript = (scene: Scene): string => sceneScript(A2, scene);
+
 /**
- * The practice script of a beginner's lesson (A1): the same rules for all of them, around each one's scene.
- * It is read by the assistant, so it is in English; its feedback comes in Spanish.
+ * The practice script of a lesson: the same rules for all of a level, around each one's scene. It is read by
+ * the assistant, so it is in English; its feedback comes in Spanish.
  */
-export function beginnerScript({ id, scene, play, expressions, goals }: BeginnerScene): string {
+function sceneScript(rules: Rules, { id, scene, play, expressions, goals }: Scene): string {
   const list = (items: string[]) => items.map((item) => `- ${item}`).join('\n');
-  return `Let's do a role-play so I can practise spoken English. I'm a Spanish speaker and a beginner (A1), so for this practice follow the level here even if my settings say another one.
+  return `Let's do a role-play so I can practise spoken English. I'm a Spanish speaker and ${rules.learner}, so for this practice follow the level here even if my settings say another one.
 
 THE SCENE
 ${scene}
 
 HOW TO PLAY IT
-- Stay in character. Be warm and patient. Use very common words and short, simple sentences in British English: one or two per turn, and only one question at a time. We may be using voice, so no lists or formatting.
+- Stay in character. ${rules.speech} We may be using voice, so no lists or formatting.
 - Start by greeting me. Don't call me sir or madam.
-${list(play)}
+${list([...rules.draw, ...play])}
 - Don't do my part for me: if there is something I have to ask or say, wait for me to do it.
-- When everything in the scene is done, say goodbye in character and wait for my reply. The scene ends after that, or whenever I ask to stop. If I'm still missing something after about ten turns, end it kindly.
+- When everything in the scene is done, say goodbye in character and wait for my reply. The scene ends after that, or whenever I ask to stop. If I'm still missing something after about ${rules.turns} turns, end it kindly.
 
 HELPING ME
 - Don't correct me during the scene, unless you really can't understand me.
 - If I'm only missing a word, or say one in Spanish inside an English sentence, just give me that word in English and carry on: let me build the sentence.
-- If I get stuck or answer in Spanish, step out for a moment, in Spanish: give me one short sentence in English with its translation and invite me to say it. Then go straight back to the scene.
+- ${rules.stuck}
 - Later in the scene, give me a natural chance to need that sentence, or one like it, again, without giving it to me.
 
 EXPRESSIONS I'M LEARNING

@@ -60,6 +60,7 @@ describe('the lesson to go on with', () => {
   });
   it('follows the last one started, then fills the gaps, then ends', () => {
     expect(nextLesson([at('introduce', 'passed'), at('cafe', 'passed')], 'beginner')).toBe('groceries');
+    expect(nextLesson([at('now', 'passed')], 'beginner')).toBe('weekend');
     expect(nextLesson([at('hotel', 'passed')], 'intermediate')).toBe('introduce');
     expect(nextLesson([at('cafe', 'passed')], 'beginner', 'cafe')).toBe('groceries');
     expect(nextLesson(READY_LESSONS.map((id) => at(id, 'passed')), 'beginner')).toBeNull();
