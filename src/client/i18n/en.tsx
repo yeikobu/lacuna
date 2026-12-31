@@ -225,6 +225,10 @@ export const en: Messages = {
         title: 'Talking about your weekend',
         goal: 'Say what you did, who with and how it went.',
       },
+      restaurant: {
+        title: 'Having dinner at a restaurant',
+        goal: 'Ask what is in a dish, order and check the bill.',
+      },
       shopping: {
         title: 'Buying clothes',
         goal: 'Ask for another size, compare and decide whether to take it.',
@@ -233,17 +237,37 @@ export const en: Messages = {
         title: 'Making plans with someone',
         goal: 'Suggest a plan, find a time and confirm it.',
       },
+      phone: {
+        title: 'Making a phone call',
+        goal: 'Change an appointment and leave a message.',
+      },
       doctor: {
         title: 'Explaining what hurts',
         goal: 'Describe your symptoms and understand what you have to do.',
+      },
+      childhood: {
+        title: 'Talking about your childhood',
+        goal: 'Say where you grew up, what you were like and what you could do.',
       },
       trip: {
         title: 'Sorting out a train journey',
         goal: 'Buy a ticket, ask for the platform and deal with a delay.',
       },
+      sightseeing: {
+        title: 'Sightseeing',
+        goal: 'Ask for the best of a city and plan your day.',
+      },
+      lost: {
+        title: 'Getting back something you lost',
+        goal: 'Describe what you lost and prove it is yours.',
+      },
       people: {
         title: 'Describing people you know',
         goal: 'Say what someone is like and how you get on.',
+      },
+      job: {
+        title: 'Your first day at work',
+        goal: 'Ask what you have to do and what you can do.',
       },
       experiences: {
         title: 'Talking about experiences',

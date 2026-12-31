@@ -61,6 +61,10 @@ export const SYLLABUS: Record<LessonId, { grammar: string[]; words: string[] }> 
     grammar: ['Past simple, regular and irregular', 'did in questions and negatives'],
     words: ['went', 'had', 'saw', 'met', 'stayed in', 'last night', 'ago', 'then', 'after that', 'have a good time'],
   },
+  restaurant: {
+    grammar: ["I'll have… to order", 'some, any, no', "What's in it?"],
+    words: ['starter', 'main course', 'dessert', 'bill', 'order', 'allergic to', 'recommend', 'come with', 'mistake', 'nuts'],
+  },
   shopping: {
     grammar: ['Comparatives', 'too / enough', 'this, that, these, those'],
     words: ['try on', 'size', 'fit', 'cheap', 'expensive', 'smaller', 'another one', 'just looking', 'receipt', 'take it back'],
@@ -69,17 +73,37 @@ export const SYLLABUS: Record<LessonId, { grammar: string[]; words: string[] }> 
     grammar: ['be going to', 'Present continuous for plans', "let's, shall we, how about + -ing"],
     words: ['meet up', 'free', 'busy', 'tonight', 'tomorrow', 'later', 'sounds good', "I'd love to", 'pick up', 'see you there'],
   },
+  phone: {
+    grammar: ["will for offers and promises: I'll call back", "I'd like to + verb", 'tell someone something'],
+    words: ['speak to', 'leave a message', 'call back', 'hold on', "can't make it", 'change', 'appointment', 'spell', 'surname', "who's calling?"],
+  },
   doctor: {
     grammar: ["should / shouldn't", "have to / don't have to", 'have got for symptoms'],
     words: ['hurt', 'feel', 'tired', 'headache', 'cold', 'cough', 'take medicine', 'appointment', 'get better', 'worried'],
+  },
+  childhood: {
+    grammar: ['was / were, there was / there were', "could / couldn't", 'when I was ten'],
+    words: ['grow up', 'village', 'primary school', 'play outside', 'be good at', 'be afraid of', 'remember', 'noisy', 'as a child', 'neighbour'],
   },
   trip: {
     grammar: ['Polite requests: could you…?', 'Infinitive of purpose: to visit, to see', 'Prepositions of movement'],
     words: ['ticket', 'return', 'platform', 'leave', 'arrive', 'miss', 'change trains', 'delayed', 'get on', 'get off'],
   },
+  sightseeing: {
+    grammar: ['Superlatives: the oldest, the most famous', 'the best, the worst', 'How long does it take to…?'],
+    words: ['castle', 'museum', 'view', 'guided tour', 'book', 'on foot', 'close', 'free', 'old town', 'only'],
+  },
+  lost: {
+    grammar: ['mine, yours, his, hers', "it's made of, it's got", 'Past simple: I lost, I left'],
+    words: ['lose', 'leave', 'find', 'backpack', 'pocket', 'inside', 'leather', 'wallet', 'umbrella', 'the one with'],
+  },
   people: {
     grammar: ['as … as, not as … as', 'Adjectives in -ed and -ing', "What's he like?"],
     words: ['tall', 'kind', 'funny', 'quiet', 'boring', 'interested in', 'get on with', 'look like', 'best friend', 'both'],
+  },
+  job: {
+    grammar: ["must / mustn't", 'Do I have to…? Can I…?', "don't have to"],
+    words: ['first day', 'new here', 'uniform', 'have a break', 'on time', 'rule', 'customer', 'lock', 'borrow', 'show'],
   },
   // B1
   experiences: {

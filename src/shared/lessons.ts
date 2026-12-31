@@ -9,7 +9,10 @@ export const ROADMAP = {
     'introduce', 'repair', 'numbers', 'family', 'routine', 'cafe',
     'groceries', 'home', 'directions', 'tastes', 'abilities', 'now',
   ],
-  A2: ['weekend', 'shopping', 'plans', 'doctor', 'trip', 'people'],
+  A2: [
+    'weekend', 'restaurant', 'shopping', 'plans', 'phone', 'doctor',
+    'childhood', 'trip', 'sightseeing', 'lost', 'people', 'job',
+  ],
   B1: ['experiences', 'hotel', 'story', 'advice', 'opinion', 'interview'],
   B2: ['negotiate', 'news', 'guesses', 'regrets', 'presentation', 'debate'],
 } as const;
@@ -33,11 +36,17 @@ export const READY = {
   abilities: { slug: 'decir-que-sabes-hacer', goals: 4 },
   now: { slug: 'contar-que-estas-haciendo', goals: 4 },
   weekend: { slug: 'contar-tu-fin-de-semana', goals: 4 },
+  restaurant: { slug: 'cenar-en-un-restaurante', goals: 4 },
   shopping: { slug: 'comprar-ropa', goals: 4 },
   plans: { slug: 'quedar-con-alguien', goals: 4 },
+  phone: { slug: 'llamar-por-telefono', goals: 4 },
   doctor: { slug: 'explicar-que-te-duele', goals: 4 },
+  childhood: { slug: 'contar-como-era-tu-infancia', goals: 4 },
   trip: { slug: 'resolver-un-viaje-en-tren', goals: 4 },
+  sightseeing: { slug: 'hacer-turismo', goals: 4 },
+  lost: { slug: 'recuperar-algo-perdido', goals: 4 },
   people: { slug: 'describir-a-tu-gente', goals: 4 },
+  job: { slug: 'tu-primer-dia-de-trabajo', goals: 4 },
   hotel: { slug: 'quejarte-en-un-hotel', goals: 4 },
 } as const satisfies Partial<Record<LessonId, { slug: string; goals: number }>>;
 

@@ -229,6 +229,10 @@ export const es = {
         title: 'Contar tu fin de semana',
         goal: 'Cuenta qué hiciste, con quién y cómo fue.',
       },
+      restaurant: {
+        title: 'Cenar en un restaurante',
+        goal: 'Pregunta qué lleva un plato, pide y revisa la cuenta.',
+      },
       shopping: {
         title: 'Comprar ropa',
         goal: 'Pide otra talla, compara y decide si te lo llevas.',
@@ -237,17 +241,37 @@ export const es = {
         title: 'Quedar con alguien',
         goal: 'Propón un plan, busca un hueco y confirma la cita.',
       },
+      phone: {
+        title: 'Llamar por teléfono',
+        goal: 'Cambia una cita y deja un recado.',
+      },
       doctor: {
         title: 'Explicar qué te duele',
         goal: 'Describe tus síntomas y entiende qué tienes que hacer.',
+      },
+      childhood: {
+        title: 'Contar cómo era tu infancia',
+        goal: 'Cuenta dónde creciste, cómo eras y qué sabías hacer.',
       },
       trip: {
         title: 'Resolver un viaje en tren',
         goal: 'Compra un billete, pregunta por el andén y reacciona a un retraso.',
       },
+      sightseeing: {
+        title: 'Hacer turismo',
+        goal: 'Pregunta por lo mejor de una ciudad y organiza tu día.',
+      },
+      lost: {
+        title: 'Recuperar algo perdido',
+        goal: 'Describe lo que perdiste y demuestra que es tuyo.',
+      },
       people: {
         title: 'Describir a tu gente',
         goal: 'Explica cómo es alguien y qué relación tenéis.',
+      },
+      job: {
+        title: 'Tu primer día de trabajo',
+        goal: 'Pregunta qué tienes que hacer y qué puedes hacer.',
       },
       experiences: {
         title: 'Hablar de experiencias',
